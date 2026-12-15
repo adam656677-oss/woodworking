@@ -382,6 +382,19 @@ export const MASTER_TOPICS: HelpTopic[] = [
     labels: ['Drawings', 'Extras', 'Finishing School', 'Finishing', 'Finish', 'Lessons', 'Choose a finish', 'Mohawk products', 'Can I put…?', 'My finishing schedule', 'Add a step', 'Start over']
   },
   {
+    id: 'plan-library', group: 'More of the Studio', title: 'How do I find a ready-made plan?',
+    summary: 'Search the plan library for something to build, look it over, and open it as your own design.',
+    keywords: ['plan library', 'find a plan', 'search', 'ideas', 'project ideas', 'catalog', 'ready-made', 'beginner', 'weekend'],
+    steps: [
+      'Open **My Plans** and press **Plan library**, or press **📖 Find a plan in the library** on the empty design screen.',
+      'Type what you want to make, or pick a kind of project, a **Skill** level and a **Time**. Tick **Good to build with kids** for family projects.',
+      'Press a plan to see its size, parts, wood and tools.',
+      'Press **Open as a design** to make it your own: change its sizes, check the cut list, and press **Create Build Plan** for drawings and steps.'
+    ],
+    tip: 'Every plan is built by the app itself, so its cut list and joints always match its sizes.',
+    labels: ['My Plans', 'Plan library', '📖 Find a plan in the library', 'Skill', 'Time', 'Good to build with kids', 'Open as a design', 'Create Build Plan']
+  },
+  {
     id: 'plans', group: 'More of the Studio', title: 'How do I bring in a plan I already have?',
     summary: 'My Plans keeps plans from PDFs, photos or web pages, checks them with you, and can run them in Shop Mode.',
     keywords: ['plans', 'import', 'pdf', 'photo', 'scan', 'web', 'website', 'build guide', 'kid-friendly', 'ocr', 'check', 'accept', 'draft'],

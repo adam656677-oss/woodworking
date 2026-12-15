@@ -1,6 +1,11 @@
 import { useMemo, useState } from 'react'
 import { plans, usePlans, visiblePlans } from '../plansStore'
 import { PlanPicture } from './PlanPicture'
+import { PlanCatalog } from './PlanCatalog'
+
+let startTab: 'mine' | 'catalog' = 'mine'
+/** The next time My Plans opens, it starts on the plan library. */
+export function showPlanLibraryNext() { startTab = 'catalog' }
 
 /** The My Plans library: every plan as a card, plus New plan and Bring in a plan. */
 export function PlansLibrary() {
@@ -12,6 +17,8 @@ export function PlansLibrary() {
   const [sort, setSort] = useState<'name' | 'recent'>('name')
   const [bringing, setBringing] = useState(false)
   const [url, setUrl] = useState('')
+  const [tab, setTab] = useState<'mine' | 'catalog'>(() => { const t = startTab; startTab = 'mine'; return t })
+  const catalog = tab === 'catalog' && !kidsView
   const p = plans.getState()
 
   const shown = useMemo(() => {
@@ -26,19 +33,26 @@ export function PlansLibrary() {
       <header className="flex flex-wrap items-center gap-3 border-b border-stone-300 bg-white px-4 py-2">
         <button onClick={() => p.back()} className={`rounded px-3 py-1 font-semibold ${kidsView ? 'bg-sky-600 text-lg text-white' : 'hover:bg-stone-200'}`}>← Back</button>
         <h1 className={`${kidsView ? 'text-3xl' : 'text-xl'} font-bold`}>My Plans</h1>
+        {!kidsView && <div role="tablist" aria-label="Plans" className="flex gap-1">
+          {([['mine', 'My plans'], ['catalog', 'Plan library']] as const).map(([k, label]) =>
+            <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className="rounded px-3 py-1 text-sm font-semibold aria-selected:bg-amber-100 aria-selected:text-amber-900 hover:bg-stone-100">{label}</button>)}
+        </div>}
+        {!catalog && <>
         <input aria-label="Search plans" placeholder="Search" value={query} onChange={e => setQuery(e.target.value)} className={`ml-4 rounded border border-stone-300 px-2 py-1 ${big}`} />
         <select aria-label="Sort" value={sort} onChange={e => setSort(e.target.value as 'name' | 'recent')} className={`rounded border border-stone-300 px-1 py-1 ${big}`}>
           <option value="name">By name</option>
           <option value="recent">By folder order</option>
         </select>
-        {!kidsView && (
+        </>}
+        {!kidsView && !catalog && (
           <div className="ml-auto flex gap-2">
             <button onClick={() => void p.create()} className="rounded bg-amber-700 px-3 py-1 text-sm font-semibold text-white">New plan</button>
             <button onClick={() => setBringing(b => !b)} aria-expanded={bringing} className="rounded border border-amber-700 px-3 py-1 text-sm font-semibold">Bring in a plan ▾</button>
           </div>
         )}
       </header>
-      {bringing && !kidsView && (
+      {catalog && <PlanCatalog />}
+      {bringing && !kidsView && !catalog && (
         <section aria-label="Bring in a plan" className="flex flex-wrap items-center gap-2 border-b border-amber-200 bg-amber-50 px-4 py-2 text-sm">
           <button onClick={() => { setBringing(false); void p.startImport('pdf') }} className="rounded bg-white px-3 py-1 shadow hover:bg-amber-100">PDF…</button>
           <button onClick={() => { setBringing(false); void p.startImport('photos') }} className="rounded bg-white px-3 py-1 shadow hover:bg-amber-100">Photos or scans…</button>
@@ -53,7 +67,7 @@ export function PlansLibrary() {
           <button aria-label="Dismiss" onClick={() => plans.setState({ notice: null })} className="font-bold">✕</button>
         </p>
       )}
-      <div className="min-h-0 flex-1 overflow-y-auto p-4">
+      {!catalog && <div className="min-h-0 flex-1 overflow-y-auto p-4">
         {shown.length === 0 ? (
           <p className={`mt-16 text-center ${kidsView ? 'text-2xl' : 'text-lg'} text-stone-500`}>
             {kidsView ? 'No plans yet. Ask your grown-up to mark one as kid-friendly.' : 'No plans yet. Start one with New plan, or Bring in a plan you already have.'}
@@ -85,7 +99,7 @@ export function PlansLibrary() {
             ))}
           </ul>
         )}
-      </div>
+      </div>}
       {importing && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
           <div role="dialog" aria-label="Bringing in a plan" className="w-96 rounded-xl bg-white p-6 shadow-xl">

@@ -3,6 +3,8 @@ import { studio, useStudio } from '../store'
 import { openHelper } from '../../smart/ui/SmartDialogs'
 import { modeling } from '../../modeling/modelStore'
 import { openChat } from '../../smart/ui/DesignChat'
+import { showPlanLibraryNext } from '../../plans/ui/PlansLibrary'
+import { goToWorkspace } from '../WorkspaceNavigation'
 
 /** Start a custom sketch, use a live template, or open an existing project. */
 export function StartPanel() {
@@ -35,6 +37,7 @@ export function StartPanel() {
         <button type="button" disabled={pending || !!recovery} onClick={() => s.setView({ cabinet: 'case' })} className="rounded border border-amber-700 px-3 py-1 text-sm hover:bg-amber-50 disabled:opacity-50">New case… (bookcase or cabinet, with a preview)</button>
         <div className="flex flex-wrap justify-center gap-2">
           <button onClick={() => openChat()} className="rounded bg-amber-700 px-3 py-1 text-sm font-semibold text-white hover:bg-amber-800">💬 Chat to design it</button>
+          <button type="button" disabled={pending || !!recovery} onClick={() => { showPlanLibraryNext(); void goToWorkspace('plans', studio.getState().screen) }} className="rounded border border-amber-700 px-3 py-1 text-sm hover:bg-amber-50 disabled:opacity-50">📖 Find a plan in the library</button>
           <button onClick={() => openHelper('describe')} className="rounded border border-amber-700 px-3 py-1 text-sm hover:bg-amber-50">✨ Describe what you want to make…</button>
         </div>
         <p className="text-sm text-stone-500">You can also use Add board in the toolbar or Open a saved project.</p>
