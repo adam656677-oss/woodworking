@@ -1,3 +1,4 @@
+import { downloadModel, loadModel, modelReady, removeModel } from './woodModel'
 import { app, BrowserWindow, dialog, ipcMain, nativeImage, net, powerSaveBlocker, safeStorage, shell } from 'electron'
 import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises'
 import { basename, join } from 'node:path'
@@ -263,6 +264,10 @@ function register(): void {
   })
   handle('smart:setKey', async (_e, key: string | null) => writeKey(await aiDir(), crypt, typeof key === 'string' ? key : null))
   handle('smart:setModel', async (_e, model: string) => writeSettings(await aiDir(), { model: String(model ?? '').slice(0, 80) }))
+  handle('wood:status', async () => ({ ready: await modelReady(app.getPath('userData')) }))
+  handle('wood:download', e => downloadModel(app.getPath('userData'), (done, total) => { if (!e.sender.isDestroyed()) e.sender.send('wood:progress', done, total) }))
+  handle('wood:load', () => loadModel(app.getPath('userData')))
+  handle('wood:remove', () => removeModel(app.getPath('userData')))
   handle('smart:ask', async (_e, t: Task) => {
     const d = await aiDir()
     const key = await readKey(d, crypt)

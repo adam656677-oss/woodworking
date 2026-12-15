@@ -2,6 +2,8 @@
 // the browser. Projects, plans, the kids' progress and settings are kept in this browser's storage; files the user
 // saves (projects, cut lists, 3D files, patterns) are downloaded, or written straight to a file where the browser
 // allows it; files are opened with the phone's or computer's own file picker.
+import { WOOD_MODEL } from '../identify/model/info'
+import { fetchModel } from '../identify/model/download'
 import type { AaApi, OpenedProject } from '../ui/aa-api'
 import { isPlan, type Plan } from '../plans/types'
 import { isProgress, newProgress, type Progress } from '../kids/progress'
@@ -99,6 +101,11 @@ const NO_PRINT = "Printing isn't in the phone app yet. Open the same project in 
 const printNow = () => { if (inNativeApp()) throw new Error(NO_PRINT); window.print() }
 
 // ─── The API ──────────────────────────────────────────────────────────────────────────────────────────────────
+
+// The offline photo ID model is kept in this browser's storage under one key (it is never put in a backup).
+const WOOD_PREFIX = 'wood:model:'
+const woodKey = () => `${WOOD_PREFIX}${WOOD_MODEL.name}`
+let woodProgress: ((done: number, total: number) => void) | undefined
 
 export type WebDeps = { kv?: Kv; fetch?: typeof fetch; aiBase?: string }
 
@@ -220,10 +227,21 @@ export function createWebApi(deps: WebDeps = {}): AaApi {
       } finally { clearTimeout(timer) }
     },
 
+    woodModelStatus: async () => ({ ready: !!WOOD_MODEL.name && (await kv.keys(woodKey())).includes(woodKey()) }),
+    woodModelDownload: async () => {
+      const bytes = await fetchModel(WOOD_MODEL, fetchFn, (d, t) => woodProgress?.(d, t))
+      void navigator.storage?.persist?.().catch(() => false)
+      for (const k of await kv.keys(WOOD_PREFIX)) await kv.del(k)
+      await kv.set(woodKey(), bytes)
+    },
+    onWoodModelProgress: cb => { woodProgress = cb },
+    woodModelLoad: async () => (WOOD_MODEL.name && (await kv.get<Uint8Array>(woodKey()))) || null,
+    woodModelRemove: async () => { for (const k of await kv.keys(WOOD_PREFIX)) await kv.del(k) },
+
     backup: async () => {
       const keys = await kv.keys()
       const entries: Record<string, unknown> = {}
-      for (const k of keys) if (k !== 'smart:key') entries[k] = await kv.get(k)
+      for (const k of keys) if (k !== 'smart:key' && !k.startsWith(WOOD_PREFIX)) entries[k] = await kv.get(k)
       const day = new Date().toISOString().slice(0, 10)
       const name = `A&A Woodworking backup ${day}.aawebbackup`
       download(name, await gzip(JSON.stringify({ format: 'aa-web-backup', version: 1, entries })))

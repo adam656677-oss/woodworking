@@ -1,13 +1,15 @@
 // Tree & wood ID: answer a few questions about a standing tree or a board (the key narrows the Library's woods
-// down, asking the most useful question next), and, with an API key, show the online helper photos of the
-// leaves, bark or end grain. Works offline without photos; photos open the phone's camera directly.
+// down, asking the most useful question next), read photos of a tree's leaves, bark or fruit offline once the photo
+// model is downloaded, and, with an API key, show the online helper photos of a tree or a board's end grain.
 import { useEffect, useMemo, useState } from 'react'
 import { SPECIES, type Species } from '../../library/species'
 import { cleanError, smart, useSmart } from '../../smart/smartStore'
 import { checkWoodAnswer, type WoodGuess } from '../../smart/wood'
 import { thumbnail } from '../../tools/store'
 import { answersInWords, fromTreeToBoard, nextQuestion, questionsFor, rank, type Answers, type Match, type Mode } from '../key'
+import { photoIdBuilt } from '../photoId'
 import { QUESTIONS, TELLS, type Q } from '../traits'
+import { OfflinePhotoId } from './OfflinePhotoId'
 
 const PHOTO_PARTS: Record<Mode, { id: string; label: string; tip: string }[]> = {
   tree: [
@@ -192,17 +194,19 @@ export function Identify({ onLibrary }: { onLibrary(speciesId: string): void }) 
         </div>
       </div>
 
-      <section aria-label="Photos for the online helper" className="flex flex-col gap-2 rounded-lg border bg-stone-100 p-3">
-        <h3 className="font-semibold">✨ Photos for the online helper</h3>
-        <p className="text-sm text-stone-600">Up to three photos. On a phone, 📷 Take opens the camera. The helper picks from the Library's woods and uses your answers too.</p>
+      <section aria-label="Photos" className="flex flex-col gap-2 rounded-lg border bg-stone-100 p-3">
+        <h3 className="font-semibold">📷 Photos</h3>
+        <p className="text-sm text-stone-600">Up to three photos. On a phone, 📷 Take opens the camera. {photoIdBuilt() ? 'Read them offline on this device, or with the online helper.' : "The online helper picks from the Library's woods and uses your answers too."}</p>
         <div className="grid gap-2 sm:grid-cols-3">
           {PHOTO_PARTS[mode].map(p => <PhotoSlot key={p.id} label={p.label} tip={p.tip} photo={photos[p.id]} setPhoto={v => setPhotos(ph => ({ ...ph, [p.id]: v }))} />)}
         </div>
+        <OfflinePhotoId mode={mode} photos={photoList.map(p => p.image)} answers={answers}
+          card={(sp, note) => <WoodCard key={sp.id} sp={sp} mode={mode} onLibrary={onLibrary} note={note} />} />
         {hasKey ? <>
           <button disabled={!photoList.length || busy} onClick={() => void ask()} className="self-start rounded bg-amber-700 px-3 py-1 text-sm font-semibold text-white disabled:opacity-40">{busy ? 'Looking…' : 'Ask the online helper'}</button>
           <p className="text-xs text-stone-500">{PRIVACY}</p>
         </> : (
-          <p className="rounded bg-amber-50 p-2 text-sm text-amber-900">Reading photos needs the online helper and an Anthropic API key. <button className="underline" onClick={() => smart.getState().set({ open: 'settings' })}>Add a key in Smart Helpers settings</button>. The questions above work without one.</p>
+          <p className="rounded bg-amber-50 p-2 text-sm text-amber-900">{photoIdBuilt() && mode === 'tree' ? 'The online helper (for a second opinion) needs an Anthropic API key.' : 'Reading photos needs the online helper and an Anthropic API key.'} <button className="underline" onClick={() => smart.getState().set({ open: 'settings' })}>Add a key in Smart Helpers settings</button>. The questions above work without one.</p>
         )}
         {guesses && (
           <ol aria-label="Helper's guesses" className="flex flex-col gap-1">

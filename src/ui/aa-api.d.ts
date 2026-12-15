@@ -111,6 +111,16 @@ export type AaApi = {
   plansOcr(bytes: Uint8Array, page: number): Promise<TextLine[]>
   /** Open a web page once and save it as a PDF; rejects with 'web' on failure. */
   plansCapture(url: string): Promise<Uint8Array>
+  /** Offline photo ID: whether its model is downloaded and kept on this device. */
+  woodModelStatus?(): Promise<{ ready: boolean }>
+  /** Download and keep the photo ID model (checked before it is kept); rejects with a plain-words message. */
+  woodModelDownload?(): Promise<void>
+  /** Download progress for woodModelDownload, in bytes. */
+  onWoodModelProgress?(cb: (done: number, total: number) => void): void
+  /** The kept model's bytes, or null when it isn't downloaded. */
+  woodModelLoad?(): Promise<Uint8Array | null>
+  /** Delete the kept model to free the space. */
+  woodModelRemove?(): Promise<void>
 }
 
 declare global {
