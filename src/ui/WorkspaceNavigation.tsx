@@ -6,13 +6,14 @@ import { openShopTools } from '../tools/ui/ShopTools'
 import { openScrollStudio } from '../scroll/ui/ScrollStudio'
 import { openLibrary } from '../library/ui/Library'
 import { openJointDesigner } from '../joinery/ui/JointDesigner'
+import { openJoinerySchool } from '../joinery/ui/JoinerySchool'
 import { plans } from '../plans/plansStore'
 import { LiveBuildPlanAction } from '../drawings/ui/LiveBuildPlanAction'
 import { DesignTools } from './designer/DesignTools'
 
 const destinations = [
   ['home', 'Dashboard'], ['master', 'Design'],
-  ['plans', 'My Plans'], ['library', 'Library'], ['joints', 'Joinery'],
+  ['plans', 'My Plans'], ['library', 'Library'], ['school', 'Joinery'],
   ['finish', 'Finishing'], ['scroll', 'Scroll Saw'], ['tools', 'Shop Tools']
 ] as const
 
@@ -36,6 +37,7 @@ export async function goToWorkspace(target: Screen, screen: Screen): Promise<str
       case 'scroll': openScrollStudio(screen); break
       case 'library': openLibrary(screen); break
       case 'joints': openJointDesigner(screen); break
+      case 'school': openJoinerySchool(screen); break
       default: s.goto(target)
     }
     return null
@@ -65,7 +67,7 @@ export function WorkspaceNavigation() {
     <div className="flex flex-wrap items-center gap-x-2 px-3">
       <nav aria-label="Workspace" aria-busy={busy} className="flex items-center gap-1 overflow-x-auto py-2">
         {destinations.map(([target, label]) => {
-          const active = target === screen || (target === 'master' && inDesign)
+          const active = target === screen || (target === 'master' && inDesign) || (target === 'school' && screen === 'joints')
           return <button key={target} type="button" role="link"
             aria-current={active ? 'page' : undefined} aria-disabled={busy || pending}
             disabled={busy || pending} onClick={() => void navigate(target)}

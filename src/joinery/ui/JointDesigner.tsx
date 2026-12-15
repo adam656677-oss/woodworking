@@ -11,8 +11,10 @@ import { at, idx, preset, report, setCell, type Dir, type Grid } from '../voxel'
 
 const NONE: CustomJoint[] = []
 let backTo: Screen = 'master'
-export function openJointDesigner(from: Screen) {
+let startFrom: Parameters<typeof preset>[0] = 'lap'
+export function openJointDesigner(from: Screen, start: Parameters<typeof preset>[0] = 'lap') {
   backTo = from
+  startFrom = start
   studio.getState().goto('joints')
 }
 
@@ -20,7 +22,7 @@ const A_COLOUR = '#d9a066', B_COLOUR = '#6b8fc7', BAD = '#e53935'
 const DIR_NAMES: Record<Dir, string> = { 'x+': 'B pulls out along the beams', 'x-': 'into A (not possible)', 'y+': 'B slides out sideways (+)', 'y-': 'B slides out sideways (−)', 'z+': 'B lifts out upward', 'z-': 'B drops out downward' }
 
 export function JointDesigner() {
-  const [g, setG] = useState<Grid>(() => preset('lap', 'inline', 4))
+  const [g, setG] = useState<Grid>(() => preset(startFrom, 'inline', 4))
   const [size, setSize] = useState(3.5)
   const [layer, setLayer] = useState(0)
   const [name, setName] = useState('My joint')
