@@ -4,9 +4,11 @@ import { KID_WOODS } from '../../kids/kidWords'
 import { studio, useStudio } from '../../ui/store'
 import { toDxf } from '../dxf'
 import { useDraw } from '../drawStore'
-import { outlineFromSketch } from '../geometry'
+import { MSG_JUNCTION, outlineFromSketch } from '../geometry'
 import { toSvg } from '../svg'
 import { FullSizePrint } from './FullSizePrint'
+import { readFrontView } from '../frontView'
+import { ToProjectDialog } from './ToProject'
 import { cutBoardFromDrawing, deleteDrawing, saveDrawing } from './session'
 
 export function Outputs({ kids = false }: { kids?: boolean }) {
@@ -18,6 +20,8 @@ export function Outputs({ kids = false }: { kids?: boolean }) {
   const profileOf = useStudio(s => s.project.boards.find(b => b.turning?.sketchId === sketch.id))
   const [choosing, setChoosing] = useState(false)
   const [printing, setPrinting] = useState(false)
+  const [toProject, setToProject] = useState(false)
+  const manyParts = useMemo(() => readFrontView(sketch).pieces.filter(p => p.kind === 'board').length > 1, [sketch])
   const [note, setNote] = useState<string | null>(null)
   const result = useMemo(() => outlineFromSketch(sketch), [sketch])
   const problem = 'error' in result ? result.error : null
@@ -47,7 +51,7 @@ export function Outputs({ kids = false }: { kids?: boolean }) {
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      {problem && !profileOf && sketch.entities.length > 0 && <span role="note" className="text-sm text-red-700">{problem}</span>}
+      {problem && !profileOf && !(manyParts && problem === MSG_JUNCTION) && sketch.entities.length > 0 && <span role="note" className="text-sm text-red-700">{problem}</span>}
       {note && <span role="status" className="text-sm text-stone-600">{note}</span>}
       {profileOf && <span className="text-sm text-stone-600">Turning profile for {profileOf.name} — the leg follows it when you go back</span>}
       <div className={`relative ${profileOf ? 'hidden' : ''}`}>
@@ -73,6 +77,7 @@ export function Outputs({ kids = false }: { kids?: boolean }) {
           </div>
         )}
       </div>
+      {!kids && !profileOf && <button disabled={sketch.entities.length === 0} onClick={() => setToProject(true)} className={`${btn} ${manyParts ? 'bg-amber-700 text-white' : 'border border-amber-700 bg-white text-amber-800 hover:bg-amber-50'}`} title="Read the drawing as the front of a piece: each board becomes a part, then see it in 3D with blueprints">Turn my drawing into a project…</button>}
       <button disabled={sketch.entities.length === 0} onClick={() => setPrinting(true)} className={`${btn} ${kids ? 'bg-sky-500 text-white' : 'border border-stone-300 bg-white hover:bg-stone-100'}`}>
         {kids ? 'Print it' : 'Print full size'}
       </button>
@@ -85,6 +90,7 @@ export function Outputs({ kids = false }: { kids?: boolean }) {
       {!kids && saved && (
         <button onClick={deleteDrawing} className={`${btn} border border-red-300 bg-white text-red-700 hover:bg-red-50`} title="Delete this drawing; parts cut from it become rectangles again (Undo brings it back)">Delete drawing</button>
       )}
+      {toProject && <ToProjectDialog onClose={() => setToProject(false)} />}
       {printing && <FullSizePrint sketch={sketch} onBack={() => setPrinting(false)} />}
     </div>
   )

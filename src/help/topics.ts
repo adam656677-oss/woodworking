@@ -447,6 +447,19 @@ export const MASTER_TOPICS: HelpTopic[] = [
     labels: ['💬 Chat to design it', '✨ Helpers', '💬 Design chat', 'Undo this']
   },
   {
+    id: 'drawing-to-project', group: 'Saving and sharing', title: 'How do I turn a drawing into a project with blueprints?',
+    summary: 'Draw the front of a piece with lines or rectangles; the app makes each board a part, builds it in 3D and opens the blueprints.',
+    keywords: ['draw', 'drawing', 'sketch', 'lines', 'shapes', 'blueprints', 'front view', 'fusion', 'make a project', 'convert'],
+    steps: [
+      'Press **Custom** (a new project) or **New sketch**, and draw the front of the piece with **Line** or **Rectangle**. Type sizes as you draw ("30@90" is 30" straight up).',
+      'Draw it either way: plain lines (every line becomes a board, laid inside the outline) or boards at their real thickness as thin rectangles.',
+      'Press **Turn my drawing into a project…**. Check the parts, type the depth front to back, and choose what each bigger rectangle is: an opening, a door or a back.',
+      'Press **Make the project**. The parts appear in 3D with the blueprints open. Your drawing stays in the project: go back to **Sketch**, change it, and make it again.'
+    ],
+    tip: 'Only level and upright straight lines count. For a curved part, draw it on its own and use Cut a board to this shape.',
+    labels: ['Custom', 'New sketch', 'Line', 'Rectangle', 'Turn my drawing into a project…', 'Make the project', 'Sketch']
+  },
+  {
     id: 'tree-id', group: 'Saving and sharing', title: 'How do I find out what tree or wood I have?',
     summary: 'Answer a few questions about the leaves and bark, or the end grain of a board. Add photos for the online helper.',
     keywords: ['tree', 'identify', 'species', 'leaf', 'leaves', 'bark', 'end grain', 'pores', 'camera', 'photo', 'what wood', 'log'],

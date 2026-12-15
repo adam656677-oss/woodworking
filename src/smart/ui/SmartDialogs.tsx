@@ -37,7 +37,7 @@ const NoKey = () => (
 )
 
 /** Opens a design the helper made, as a new unsaved project, with its steps (and any warning) beside it. */
-function openDesign(text: string, note?: Omit<HelperNote, 'projectKey'>, blueprints = false) {
+export function openDesign(text: string, note?: Omit<HelperNote, 'projectKey'>, blueprints = false) {
   studio.getState().enterMasterShop()
   studio.getState().openDesignText(text, { dirty: true, onOpened: note || blueprints ? () => {
     if (note) smart.getState().set({ steps: { ...note, projectKey: studio.getState().projectKey } })
