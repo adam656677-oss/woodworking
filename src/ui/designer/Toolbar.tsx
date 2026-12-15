@@ -88,7 +88,8 @@ export function Toolbar() {
       {kidsMode && (
         <div className="flex items-center gap-1 pr-1">
           <Btn onClick={() => studio.getState().goto('kids')} title="Back to the Kids' Workshop">⌂ Kids&apos; Workshop</Btn>
-          <span className="px-2 text-sm font-bold text-violet-700">Simple Designer</span>
+          <Btn onClick={() => studio.getState().goto('blocks')} title="Change the blocks this is made from" className="font-semibold">🧱 Back to my blocks</Btn>
+          <span className="px-2 text-sm font-bold text-violet-700">In wood</span>
         </div>
       )}
       {sections.map((sec, i) => (

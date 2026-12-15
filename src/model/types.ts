@@ -1,6 +1,7 @@
 import type { Outline, Sketch } from '../sketch/types'
 import type { EdgeProfile, Taper, Turning } from '../shaping/types'
 import type { Rule, SizeDef } from '../formulas/types'
+import type { BlockBuild } from '../kids/blocks/blocks'
 // The project model: plain data shared by every part of the app. Sizes are inches.
 
 export type Vec3 = { x: number; y: number; z: number }
@@ -286,6 +287,8 @@ export type Project = {
   finish?: FinishSchedule
   /** The 3D modeling timeline: every modeling step in order, so an earlier one can be changed (see modeling/history). */
   history?: ModelHistory
+  /** The kids' Block Builder build this design's parts were made from (blocks on a stud grid). */
+  blocks?: BlockBuild
 }
 
 /** The parts of a design the modeling timeline rebuilds; everything else (finish, notes, prices…) is left alone. */

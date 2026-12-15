@@ -327,6 +327,14 @@ function check(raw: any): Project {
       h.steps.every((s: any) => isObj(s) && isStr(s.id) && oneOf(s.kind, KINDS)) && isNum(h.marker) && h.marker >= 0 && h.marker <= h.steps.length
     if (!okH) delete raw.history
   }
+  if (raw.blocks !== undefined) {
+    // A damaged block is dropped; the rest of the build still opens.
+    const COLOR_IDS = ['red', 'blue', 'yellow', 'green', 'orange', 'white', 'black', 'wood']
+    const whole = (v: any, lo: number) => Number.isInteger(v) && v >= lo
+    const okB = (b: any) => isObj(b) && isStr(b.id) && whole(b.x, 0) && whole(b.y, 0) && whole(b.z, 0) && whole(b.w, 1) && whole(b.d, 1) && (b.h === 1 || b.h === 2) && oneOf(b.color, COLOR_IDS)
+    if (!isObj(raw.blocks) || !Array.isArray(raw.blocks.blocks)) delete raw.blocks
+    else raw.blocks = { blocks: raw.blocks.blocks.filter(okB) }
+  }
   if (raw.shopProgress !== undefined) {
     const sp = raw.shopProgress
     if (!isObj(sp) || !Array.isArray(sp.done) || !sp.done.every(isStr) || !isObj(sp.minutes) || !Object.values(sp.minutes).every((m: any) => isNum(m) && m >= 0)) delete raw.shopProgress

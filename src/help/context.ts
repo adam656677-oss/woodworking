@@ -16,7 +16,7 @@ const KIDS_BY_PAGE: Record<string, string> = {
 
 export function helpFor({ screen, kidsMode, kidsPage }: HelpContext): HelpTarget {
   if (screen === 'kids') return { audience: 'kids', topicId: kidsPage ? KIDS_BY_PAGE[kidsPage] : undefined }
-  // The Simple Designer and Draw It! are the kids' tools, even though they are separate screens.
-  if (kidsMode) return { audience: 'kids', topicId: screen === 'draw' ? 'draw-it' : screen === 'master' ? 'designer' : undefined }
+  // The Block Builder, the Simple Designer and Draw It! are the kids' tools, even though they are separate screens.
+  if (kidsMode) return { audience: 'kids', topicId: screen === 'draw' ? 'draw-it' : screen === 'blocks' ? 'block-builder' : screen === 'master' ? 'designer' : undefined }
   return { audience: 'master', topicId: MASTER_BY_SCREEN[screen] }
 }

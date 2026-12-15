@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { cutListRows, enterMasterShop, kill, launch, newDirs } from './helpers'
+import { cutListRows, enterMasterShop, kill, launch, newDirs, openKidsWood } from './helpers'
 
 const SHOTS = process.env.AA_SHOTS
 
@@ -85,11 +85,10 @@ test('shaping 3. roundover a tabletop\'s top edges, and an arched apron\'s outli
   }
 })
 
-test('shaping 4. kids round the edges in the Simple Designer', async () => {
+test('shaping 4. kids round the edges of a board in wood', async () => {
   const { app, win } = await launch(newDirs())
   try {
-    await win.getByRole('button', { name: /Kids' Workshop/ }).click()
-    await win.getByRole('button', { name: 'Simple Designer' }).click()
+    await openKidsWood(win)
     await win.getByRole('button', { name: 'Add board' }).click()
     await expect(win.getByText(/sand, or router with a grown-up/)).toBeVisible()
     await expect(win.getByRole('button', { name: 'Turn this leg' })).toHaveCount(0)
@@ -98,7 +97,7 @@ test('shaping 4. kids round the edges in the Simple Designer', async () => {
     await win.getByRole('button', { name: 'Add roundover' }).click()
     if (SHOTS) await win.screenshot({ path: `${SHOTS}/kids-edges.png` })
     const rows = await cutListRows(win)
-    expect(rows[0][7]).toContain('1/8" roundover — top edges (all 4)')
+    expect(rows.map(r => r[7]).join(' | ')).toContain('1/8" roundover — top edges (all 4)')
   } finally {
     kill(app)
   }
