@@ -6,6 +6,7 @@ export const DEFAULT_MODEL = 'claude-sonnet-5-5'
 export type Task =
   | { task: 'photoPlan'; image: string; known: string; sketch?: boolean }
   | { task: 'woodId'; image: string }
+  | { task: 'treeId'; mode: 'tree' | 'board'; photos: { part: string; image: string }[]; answers: string; woods: string }
   | { task: 'describe'; text: string; templates: string }
   | { task: 'chat'; text: string; design: string; templates: string; species: string; history: { from: 'user' | 'helper'; text: string }[] }
 
@@ -45,6 +46,14 @@ export function buildRequest(t: Task, model: string): { model: string; max_token
     model, max_tokens: 800,
     system: `You identify wood species from a photo of a board for a home woodworker. Give up to three guesses, most likely first, as species names (common North American names). For each say how sure ("likely", "maybe" or "unsure") and what to look at to tell (grain, pores, colour, smell, weight). ${json} Shape: {"guesses": [{"species": string, "sure": string, "look": string}]}`,
     messages: [{ role: 'user', content: [image(t.image), { type: 'text', text: 'What wood is this?' }] }]
+  }
+  if (t.task === 'treeId') return {
+    model, max_tokens: 1000,
+    system: `You identify trees and woods from photos for a home woodworker${t.mode === 'tree' ? ' who found a standing tree (photos of its leaves, bark, fruit or the whole tree)' : ' who has a board or log (photos of its face or freshly cut end grain)'}. Leaves, fruit and end grain are the surest signs; bark alone is weak, so say so when it is all you have. Choose only from these woods: ${t.woods.slice(0, 6000)}. Give up to three guesses, most likely first. For each say how sure ("likely", "maybe" or "unsure") and, in one or two plain sentences, what in the photos points to it and what to check to be sure. If the photos don't show a tree or wood, give no guesses. ${json} Shape: {"guesses": [{"species": string, "sure": string, "look": string}]}`,
+    messages: [{ role: 'user', content: [
+      ...t.photos.slice(0, 3).flatMap(p => [{ type: 'text', text: `Photo of the ${p.part.slice(0, 40)}:` }, image(p.image)]),
+      { type: 'text', text: t.answers ? `What I can see:\n${t.answers.slice(0, 2000)}\nWhat is it?` : 'What is it?' }
+    ] }]
   }
   if (t.task === 'chat') return {
     model, max_tokens: 8000,

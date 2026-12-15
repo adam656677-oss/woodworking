@@ -1,6 +1,5 @@
 // The Deep Library: species, wood movement and shelf sag calculators, glues, techniques and safety, lumber
 // grades and sizes, drill-press speeds and the glossary.
-import { openHelper } from '../../smart/ui/SmartDialogs'
 import { useMemo, useState } from 'react'
 import { formatInches, parseInches } from '../../model/units'
 import { studio, type Screen } from '../../ui/store'
@@ -9,8 +8,9 @@ import { GLOSSARY } from '../glossary'
 import { MOVE_LIMIT } from '../advice'
 import { ARTICLES, DRILL_SPEEDS, GLUES, HARDWOOD_GRADES, NOMINAL, SOFTWOOD_GRADES } from '../reference'
 import { SHEET_MOE, SPECIES, speciesById, type Species } from '../species'
+import { Identify } from '../../identify/ui/Identify'
 
-export type LibPage = 'species' | 'movement' | 'sag' | 'glues' | 'techniques' | 'lumber' | 'drill' | 'glossary'
+export type LibPage = 'species' | 'identify' | 'movement' | 'sag' | 'glues' | 'techniques' | 'lumber' | 'drill' | 'glossary'
 export type LibParams = { speciesId?: string; width?: number; span?: number; depth?: number; thickness?: number; moe?: number; material?: string; term?: string }
 
 let backTo: Screen = 'master'
@@ -22,23 +22,24 @@ export function openLibrary(from: Screen, page: LibPage = 'species', params: Lib
   studio.getState().goto('library')
 }
 
-const TABS: [LibPage, string][] = [['species', 'Species'], ['movement', 'Wood movement'], ['sag', 'Shelf sag'], ['glues', 'Glues'], ['techniques', 'Techniques & safety'], ['lumber', 'Grades & sizes'], ['drill', 'Drill speeds'], ['glossary', 'Glossary']]
+const TABS: [LibPage, string][] = [['species', 'Species'], ['identify', 'Tree & wood ID'], ['movement', 'Wood movement'], ['sag', 'Shelf sag'], ['glues', 'Glues'], ['techniques', 'Techniques & safety'], ['lumber', 'Grades & sizes'], ['drill', 'Drill speeds'], ['glossary', 'Glossary']]
 
 export function Library() {
   const [page, setPage] = useState<LibPage>(start.page)
-  const [params] = useState<LibParams>(start.params)
+  const [params, setParams] = useState<LibParams>(start.params)
   return (
     <main className="flex h-full flex-col bg-stone-50">
       <header className="flex flex-wrap items-center gap-4 border-b border-stone-300 bg-white px-4 py-2">
         <button className="rounded border px-3 py-1 text-sm hover:bg-stone-100" onClick={() => studio.getState().goto(backTo)}>← Back</button>
         <h1 className="text-xl font-bold text-stone-800">Library</h1>
-        <button className="rounded border px-3 py-1 text-sm hover:bg-stone-100" onClick={() => openHelper('woodId')}>✨ What wood is this?</button>
-        <nav role="tablist" className="flex flex-wrap gap-1">
-          {TABS.map(([k, l]) => <button key={k} role="tab" aria-selected={page === k} onClick={() => setPage(k)} className={`px-3 py-1 text-sm ${page === k ? 'border-b-2 border-amber-700 font-semibold' : 'text-stone-600'}`}>{l}</button>)}
+        {page !== 'identify' && <button className="rounded border px-3 py-1 text-sm hover:bg-stone-100" onClick={() => setPage('identify')}>🌳 What tree or wood is this?</button>}
+        <nav role="tablist" className="flex flex-wrap gap-1 max-md:w-full max-md:flex-nowrap max-md:overflow-x-auto">
+          {TABS.map(([k, l]) => <button key={k} role="tab" aria-selected={page === k} onClick={() => setPage(k)} className={`shrink-0 px-3 py-1 text-sm ${page === k ? 'border-b-2 border-amber-700 font-semibold' : 'text-stone-600'}`}>{l}</button>)}
         </nav>
       </header>
       <div className="flex-1 overflow-auto p-6">
-        {page === 'species' && <SpeciesPage first={params.speciesId} />}
+        {page === 'species' && <SpeciesPage key={params.speciesId} first={params.speciesId} />}
+        {page === 'identify' && <Identify onLibrary={id => { setParams({ speciesId: id }); setPage('species') }} />}
         {page === 'movement' && <Movement init={params} />}
         {page === 'sag' && <Sag init={params} />}
         {page === 'glues' && <Glues />}

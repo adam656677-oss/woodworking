@@ -1,3 +1,4 @@
+import { openLibrary } from '../library/ui/Library'
 import { useEffect, useState } from 'react'
 import { lowStock, tools, useTools } from '../tools/store'
 import { openShopTools } from '../tools/ui/ShopTools'
@@ -93,6 +94,11 @@ export function Home() {
               <span className="text-xs font-semibold uppercase tracking-wider text-amber-800">Prepare the shop</span>
               <span id="shop-tools-title" className="text-xl font-semibold">Shop Tools</span>
               <span id="shop-tools-description" className="text-sm text-stone-600">Open calculators, inventory, and shop utilities.</span>
+            </button>
+            <button type="button" aria-labelledby="tree-id-title" aria-describedby="tree-id-description" onClick={() => openLibrary('home', 'identify')} className={card}>
+              <span className="text-xs font-semibold uppercase tracking-wider text-lime-800">Know your wood</span>
+              <span id="tree-id-title" className="text-xl font-semibold">Tree &amp; Wood ID</span>
+              <span id="tree-id-description" className="text-sm text-stone-600">Name a tree from its leaves and bark, or a board from its end grain.</span>
             </button>
           </div>
         </section>

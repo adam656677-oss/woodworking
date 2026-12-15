@@ -445,5 +445,18 @@ export const MASTER_TOPICS: HelpTopic[] = [
     ],
     tip: 'Changing a single part turns a template into plain parts, so its size settings go away. "Make it 40 wide" still stretches the whole piece.',
     labels: ['💬 Chat to design it', '✨ Helpers', '💬 Design chat', 'Undo this']
+  },
+  {
+    id: 'tree-id', group: 'Saving and sharing', title: 'How do I find out what tree or wood I have?',
+    summary: 'Answer a few questions about the leaves and bark, or the end grain of a board. Add photos for the online helper.',
+    keywords: ['tree', 'identify', 'species', 'leaf', 'leaves', 'bark', 'end grain', 'pores', 'camera', 'photo', 'what wood', 'log'],
+    steps: [
+      'Press **Tree & Wood ID** on the start screen, or open the Library and choose **Tree & wood ID**.',
+      'Choose **🌳 A standing tree** or **🪵 A board or log**, then answer the question shown. The next question is always the one that narrows it down most; press **I can\'t tell, skip it** when you aren\'t sure.',
+      'The list on the right keeps only the woods that fit. Press **How to be sure** on one for the tell-tale sign and its Library page.',
+      'With an API key, add up to three photos (📷 Take opens a phone\'s camera) and press **Ask the online helper**.'
+    ],
+    tip: 'Leaves and fruit tell trees apart best; bark alone is often a guess. For a board, pare the end grain clean with a sharp knife and look with a 10× magnifier.',
+    labels: ['Tree & Wood ID', 'Tree & wood ID', '🌳 A standing tree', '🪵 A board or log', "I can't tell, skip it", 'How to be sure', 'Ask the online helper']
   }
 ]

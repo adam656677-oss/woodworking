@@ -58,7 +58,7 @@ test('command palette searches, executes, and closes with Escape', async ({ work
   const search = palette.getByRole('combobox', { name: 'Search commands' })
   await expect(search).toBeFocused()
   await search.fill('camera')
-  await expect(palette.getByRole('option')).toHaveCount(5)
+  await expect(palette.getByRole('option')).toHaveCount(6) // five view commands and Tree & wood ID
   await search.fill('no-such-workspace-command')
   await expect(palette.getByRole('status')).toHaveText('No matching commands.')
   await search.fill('reference pictures')

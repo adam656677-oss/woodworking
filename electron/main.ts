@@ -272,6 +272,8 @@ function register(): void {
     const ok = t && typeof t === 'object' && (
       (t.task === 'photoPlan' && img(t.image) && str(t.known, 200) && (t.sketch === undefined || typeof t.sketch === 'boolean')) ||
       (t.task === 'woodId' && img(t.image)) ||
+      (t.task === 'treeId' && (t.mode === 'tree' || t.mode === 'board') && Array.isArray(t.photos) && t.photos.length >= 1 && t.photos.length <= 3 &&
+        t.photos.every(p => p && str(p.part, 40) && img(p.image)) && str(t.answers, 2000) && str(t.woods, 6000)) ||
       (t.task === 'describe' && str(t.text, 4000) && str(t.templates, 20_000)) ||
       (t.task === 'chat' && str(t.text, 4000) && str(t.design, 60_000) && str(t.templates, 20_000) && str(t.species, 20_000) &&
         Array.isArray(t.history) && t.history.length <= 20 && t.history.every(h => h && (h.from === 'user' || h.from === 'helper') && str(h.text, 4000))))

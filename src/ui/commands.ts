@@ -89,6 +89,7 @@ export function buildCommands(): StudioCommand[] {
     { id: 'helper-describe', label: 'Describe a project to a helper', short: 'Describe a project…', keywords: 'smart ai suggest', tooltip: 'Describe what you want to make', run: () => openHelper('describe') },
     { id: 'helper-photo', label: 'Turn a photo into a plan', short: 'Photo → plan…', keywords: 'smart ai trace picture sketch drawing blueprint', tooltip: 'Turn a photo, or your own drawing with sizes on it, into a plan and blueprints', run: () => openHelper('photoPlan') },
     { id: 'helper-wood', label: 'Identify a wood from a photo', short: 'What wood is this?…', keywords: 'smart ai species', tooltip: 'Find out what wood a board is', run: () => openHelper('woodId') },
+    { id: 'identify', label: 'Identify a tree or wood', short: '🌳 Tree & wood ID…', keywords: 'species tree leaf bark end grain camera photo identify', tooltip: 'Find out what tree or wood you have, from a few questions and photos', run: () => openLibrary('master', 'identify') },
     { id: 'helper-settings', label: 'Open helper settings', short: 'Settings…', keywords: 'smart ai key', tooltip: 'Smart Helper settings', run: () => openHelper('settings') }
   )
 
@@ -195,7 +196,7 @@ export const TOOLBAR_LAYOUT: ToolbarSection[] = [
     { menu: 'Cabinet', title: 'New cases, doors, drawers, face frames and shelf pins', items: ['case-new', 'cabinet-door', 'cabinet-drawer', 'cabinet-frame', 'cabinet-pins'] },
     { menu: '✏️ Draw a shape', title: 'Draw a shape to cut a board to', items: ['draw-new', 'draw-open:*'] },
     { id: 'edit-shape' }, { id: 'pictures' }, { id: 'library' },
-    { menu: '✨ Helpers', title: 'Smart Helpers', items: ['helper-chat', 'helper-describe', 'helper-photo', 'helper-wood', 'helper-settings'] }
+    { menu: '✨ Helpers', title: 'Smart Helpers', items: ['helper-chat', 'helper-describe', 'helper-photo', 'helper-wood', 'identify', 'helper-settings'] }
   ] },
   { group: 'Modify', entries: [
     { id: 'duplicate' },
