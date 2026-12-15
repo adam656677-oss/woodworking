@@ -344,13 +344,27 @@ export const MASTER_TOPICS: HelpTopic[] = [
     keywords: ['export', 'import', 'stl', 'obj', '3mf', 'glb', 'step', 'dxf', 'csv', 'reference model', '3d print', 'cad', 'millimetres', 'mm', 'png'],
     steps: [
       'To send the design out: open the **3D files** menu and choose **Export…**.',
-      'Pick a **Format**: STL, OBJ, 3MF, glTF, STEP, or DXF flat patterns. Choose all parts or just the selected ones, and the **Units**.',
+      'Pick a **Format**: STL, OBJ, 3MF, glTF, STEP, DXF flat patterns, or G-code for a CNC router. Choose all parts or just the selected ones, and the **Units**.',
       'Press **Export…** and choose where to save.',
       'To bring a model in: open **3D files** and choose **Import reference model…**, pick the file, check **Model units**, then press **Add to the design**.',
       'A reference model shows in grey and counts in the interference and clearance checks. It is not a part, so it is not in the cut list.'
     ],
     tip: 'Other ways out: **Save as CSV** in the cut list, **Export DXF** and **Export SVG** on the Drawing Board, and **📷 Picture…** for a PNG.',
     labels: ['3D files', 'Export…', 'Format', 'Units', 'Import reference model…', 'Model units', 'Add to the design', 'Save as CSV', 'Export DXF', 'Export SVG', '📷 Picture…']
+  },
+  {
+    id: 'cnc', group: 'Cut list and building', title: 'How do I cut my parts on a CNC router?',
+    summary: 'Turn the design into G-code: each sheet of parts with its holes, pockets, grooves and outlines, ready for the router.',
+    keywords: ['cnc', 'g-code', 'gcode', 'nc', 'toolpath', 'router', 'shapeoko', 'x-carve', 'grbl', 'tabs', 'end mill', 'bit', 'feed'],
+    steps: [
+      'Open the **3D files** menu, choose **Export…**, and pick G-code toolpaths as the **Format**.',
+      'Type your **Bit (flat end mill)** size, **Depth per pass**, **Feed (in/min)** and **Plunge (in/min)** speeds, and your sheet size. Untick **Tabs** to cut parts loose. The app remembers them.',
+      'Check the picture of each sheet with ◀ and ▶. Holes are red, pockets and grooves blue, cut-outs purple, outlines green.',
+      'Press the save button under the picture for each sheet in turn.',
+      'On the router: set zero at the front-left corner of the sheet, on top of the sheet, then run the file. Cut the tabs and sand them flush.'
+    ],
+    tip: 'Cuts the machine can\'t reach from above (joints in an edge, bevels, holes smaller than the bit) are listed under the picture for doing by hand.',
+    labels: ['3D files', 'Export…', 'Format', 'Bit (flat end mill)', 'Depth per pass', 'Feed (in/min)', 'Plunge (in/min)', 'Tabs']
   },
 
   // ---------------------------------------------------------------- More of the Studio
