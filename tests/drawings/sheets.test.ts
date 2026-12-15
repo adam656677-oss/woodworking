@@ -78,3 +78,19 @@ test('a design too big for the paper at the chosen scale says so', () => {
   const [s] = drawingSheets(p, { views: true }, { paper: 'letter', scale: 1, hidden: true, date: 'd' })
   expect(s.svg).toContain('Too big for this paper')
 }, 60000)
+
+test('the views chain shelf heights to their tops and widths to the inside faces', async () => {
+  const { stationsAlong } = await import('../../src/drawings/views')
+  const p = bookshelf()
+  const up = stationsAlong(p, 'z')!, across = stationsAlong(p, 'x')!
+  expect(up.start).toBe(0)
+  expect(up.at.at(-1)).toBe(36)
+  expect(up.at.length).toBeGreaterThanOrEqual(5) // the bottom, three shelves, the top
+  // The sides' inside faces, then the far end.
+  expect(across.at).toHaveLength(3)
+  expect(across.at[2]).toBe(30)
+  expect(30 - across.at[1]).toBe(across.at[0]) // the two sides are the same thickness
+  const views = drawingSheets(p, { views: true }, { paper: 'letter', scale: 'auto', hidden: true, date: '2026-10-30' })[0].svg
+  expect(views).toContain('28-9/16&quot;')
+  expect(stationsAlong({ ...p, boards: p.boards.slice(0, 1) }, 'z')).toBeNull()
+})
