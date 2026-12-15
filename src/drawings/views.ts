@@ -22,6 +22,37 @@ export const FACE: View = { toViewer: { x: 0, y: 0, z: 1 }, right: { x: 0, y: 1,
 export const EDGE: View = { toViewer: { x: 1, y: 0, z: 0 }, right: { x: 0, y: 1, z: 0 }, up: { x: 0, y: 0, z: 1 } }
 
 const GAP = 0.9
+/** Most positions a chain shows; past that it is clutter, and the part sheets carry the sizes. */
+const MAX_STATIONS = 10
+/** Positions closer than this are one (a 23/32" plywood edge beside a 3/4" one). */
+const MERGE = 0.25
+
+/**
+ * The positions a shop drawing chains along one axis (world inches), from the design's near end. Only parts lying
+ * across that axis (thinnest that way: shelves for heights, sides and dividers for widths) mark a position:
+ * heights go to the top of each shelf; widths and depths to each panel's inside face (the face toward the middle),
+ * so a case reads 3/4" | opening | 3/4". Null when there is nothing between the two ends, or too much.
+ */
+export function stationsAlong(p: Project, axis: 'x' | 'y' | 'z'): { start: number; at: number[] } | null {
+  if (!p.boards.length) return null
+  const boxes = p.boards.map(b => worldBox(b))
+  const lo = Math.min(...boxes.map(w => w.min[axis])), hi = Math.max(...boxes.map(w => w.max[axis]))
+  const mid = (lo + hi) / 2
+  const r = (v: number) => Math.round(v * 64) / 64
+  const marks: number[] = []
+  for (const w of boxes) {
+    const size = { x: w.max.x - w.min.x, y: w.max.y - w.min.y, z: w.max.z - w.min.z }
+    if (size[axis] > Math.min(size.x, size.y, size.z) + 1e-6) continue // not lying across this axis
+    const inner = axis === 'z' ? w.max.z : (w.min[axis] + w.max[axis]) / 2 < mid ? w.max[axis] : w.min[axis]
+    marks.push(r(inner))
+  }
+  const at: number[] = []
+  for (const v of [...marks, r(hi)].sort((a, b) => a - b)) if (v - r(lo) >= MERGE && (!at.length || v - at[at.length - 1] >= MERGE)) at.push(v)
+  if (at.length && r(hi) - at[at.length - 1] < MERGE) at[at.length - 1] = r(hi)
+  if (at.length < 2 || at.length > MAX_STATIONS) return null
+  return { start: r(lo), at }
+}
+
 /** A note in red at the top of the sheet when the drawing doesn't fit at the chosen scale. */
 const tooBig = (A: ReturnType<typeof drawArea>, s: number) => text(A.x + A.w, A.y + 0.05, `Too big for this paper at ${scaleText(s)} — choose a smaller scale or bigger paper`, { anchor: 'end', size: 0.12, fill: '#c62828', bold: true })
 const dot = (q: Vec3, d: Vec3) => q.x * d.x + q.y * d.y + q.z * d.z
@@ -47,20 +78,35 @@ export function viewsSheet(c: Ctx): Sheet {
   const front = viewLines(p, VIEWS.front, { hidden: c.hidden, solids: c.solids })
   const top = viewLines(p, VIEWS.top, { hidden: c.hidden, solids: c.solids })
   const side = viewLines(p, VIEWS.side, { hidden: c.hidden, solids: c.solids })
+  // Front view: u is x (across), v is z (up). Side view: u is y (depth).
+  const across = stationsAlong(p, 'x'), up = stationsAlong(p, 'z'), deep = stationsAlong(p, 'y')
+  // Room for a row of position dimensions inside the overall ones (each row is 0.3" on paper).
+  const padL = up ? 0.3 : 0, padB = across || deep ? 0.3 : 0
   const fx = front.max[0] - front.min[0], fz = front.max[1] - front.min[1], dy = side.max[0] - side.min[0]
-  const availW = A.w - 0.6 - GAP - 0.3, availH = A.h - 0.6 - GAP - 0.2
+  const availW = A.w - 0.6 - GAP - 0.3 - padL, availH = A.h - 0.6 - GAP - 0.2 - padB
   const s = c.scale === 'auto' ? fitScale(fx + dy, dy + fz, availW, availH) : c.scale
-  const x0 = A.x + 0.6, yTop = A.y + 0.2, yFront = yTop + dy / s + GAP
+  const x0 = A.x + 0.6 + padL, yTop = A.y + 0.2, yFront = yTop + dy / s + GAP
   const mf = mapper(front, s, x0, yFront), mt = mapper(top, s, x0, yTop), ms = mapper(side, s, x0 + fx / s + GAP, yFront)
   let body = viewSvg(front, mf) + viewSvg(top, mt) + viewSvg(side, ms)
   if (!fits(fx + dy, dy + fz, s, availW, availH)) body += tooBig(A, s)
   const fs = viewSize(front, s), ss = viewSize(side, s)
-  // Overall sizes.
-  body += dimension(mf(front.min[0], front.min[1]), mf(front.max[0], front.min[1]), -0.35, dimText(fx))
-  body += dimension(mf(front.min[0], front.min[1]), mf(front.min[0], front.max[1]), 0.35, dimText(fz))
-  body += dimension(ms(side.min[0], side.min[1]), ms(side.max[0], side.min[1]), -0.35, dimText(dy))
-  body += label(x0 + fs.w / 2, yFront + fs.h + 0.72, 'FRONT') + label(x0 + fs.w / 2, yFront - GAP + 0.3, 'TOP')
-  body += label(x0 + fx / s + GAP + ss.w / 2, yFront + ss.h + 0.72, 'RIGHT SIDE')
+  // Positions: heights up the left of the front view, widths under it, depths under the side view; each chain
+  // runs from the near end of the design, so every number is what a tape hooked on that end reads.
+  let deepest = -1
+  const row = (lv: number) => { deepest = Math.max(deepest, lv); return 0.35 + lv * 0.3 }
+  if (up) body += chain(up.start, up.at, 1, (a, b, t, lv) => dimension(mf(front.min[0], a), mf(front.min[0], b), row(lv), t))
+  const upRows = deepest + 1
+  deepest = -1
+  if (across) body += chain(across.start, across.at, 1, (a, b, t, lv) => dimension(mf(a, front.min[1]), mf(b, front.min[1]), -row(lv), t))
+  if (deep) body += chain(deep.start, deep.at, 1, (a, b, t, lv) => dimension(ms(a, side.min[1]), ms(b, side.min[1]), -row(lv), t))
+  const downRows = deepest + 1
+  // Overall sizes, outside the chains.
+  body += dimension(mf(front.min[0], front.min[1]), mf(front.max[0], front.min[1]), -0.35 - downRows * 0.3, dimText(fx))
+  body += dimension(mf(front.min[0], front.min[1]), mf(front.min[0], front.max[1]), 0.35 + upRows * 0.3, dimText(fz))
+  body += dimension(ms(side.min[0], side.min[1]), ms(side.max[0], side.min[1]), -0.35 - downRows * 0.3, dimText(dy))
+  const below = 0.72 + downRows * 0.3
+  body += label(x0 + fs.w / 2, yFront + fs.h + below, 'FRONT') + label(x0 + fs.w / 2, yFront - GAP + 0.3, 'TOP')
+  body += label(x0 + fx / s + GAP + ss.w / 2, yFront + ss.h + below, 'RIGHT SIDE')
   // Where section A–A cuts (front to back, through the middle).
   const cx = (front.min[0] + front.max[0]) / 2
   const [ax, ay0] = mf(cx, front.max[1]), [, ay1] = mf(cx, front.min[1])
