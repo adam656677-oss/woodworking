@@ -7,6 +7,8 @@
     "test": "vitest run --exclude \"tests/perf/**\" && vitest run tests/perf",
     "dev": "electron-vite dev",
     "build": "electron-vite build",
+    "build:web": "vite build --config vite.web.config.ts",
+    "web": "vite --config vite.web.config.ts",
     "e2e": "npm run build && playwright test",
     "dist": "npm run build && electron-builder --win nsis --publish never",
     "typecheck": "tsc"

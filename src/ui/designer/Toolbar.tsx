@@ -84,7 +84,7 @@ export function Toolbar() {
   }
 
   return (
-    <nav aria-label="Toolbar" className="flex flex-wrap items-stretch gap-x-0.5 gap-y-1 border-b border-stone-300 bg-white px-2 py-1">
+    <nav aria-label="Toolbar" className="flex flex-wrap items-stretch max-md:flex-nowrap max-md:overflow-x-auto gap-x-0.5 gap-y-1 border-b border-stone-300 bg-white px-2 py-1">
       {kidsMode && (
         <div className="flex items-center gap-1 pr-1">
           <Btn onClick={() => studio.getState().goto('kids')} title="Back to the Kids' Workshop">⌂ Kids&apos; Workshop</Btn>
@@ -92,16 +92,16 @@ export function Toolbar() {
         </div>
       )}
       {sections.map((sec, i) => (
-        <div key={sec.group} role="group" aria-label={sec.group} className={`flex flex-col justify-between ${i > 0 || kidsMode ? 'border-l border-stone-200 pl-1' : ''}`}>
-          <div className="flex flex-wrap items-center gap-1">
+        <div key={sec.group} role="group" aria-label={sec.group} className={`flex shrink-0 flex-col justify-between ${i > 0 || kidsMode ? 'border-l border-stone-200 pl-1' : ''}`}>
+          <div className="flex flex-wrap items-center gap-1 max-md:flex-nowrap max-md:whitespace-nowrap">
             {sec.entries.map(entry)}
             {kidsMode && sec.group === 'Inspect' && <KidsLookButton />}
           </div>
-          <span aria-hidden className="select-none pt-0.5 text-center text-[10px] leading-3 uppercase tracking-wide text-stone-400">{sec.group}</span>
+          <span aria-hidden className="select-none pt-0.5 max-md:hidden text-center text-[10px] leading-3 uppercase tracking-wide text-stone-400">{sec.group}</span>
         </div>
       ))}
       {/* Help (F1) at the right-hand end. */}
-      <div className="ml-auto flex items-center gap-1" data-toolbar-slot="help"><HelpButton className="rounded px-2 py-1 text-sm hover:bg-stone-200" /></div>
+      <div className="ml-auto flex shrink-0 items-center gap-1" data-toolbar-slot="help"><HelpButton className="rounded px-2 py-1 text-sm hover:bg-stone-200" /></div>
       {sharing && <ShareDialog onClose={() => setSharing(false)} />}
       {shared && <span role="status" className="self-center rounded bg-green-100 px-2 text-xs text-green-900">{shared}<button aria-label="Dismiss" className="ml-1" onClick={() => setShared(null)}>✕</button></span>}
       {naming && !whole && <GroupNameDialog onDone={n => { setNaming(false); makeGroup(n) }} />}

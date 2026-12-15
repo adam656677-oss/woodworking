@@ -116,5 +116,7 @@ export type AaApi = {
 declare global {
   interface Window {
     aa: AaApi
+    /** Set by the web version (phone, tablet and browser), so text can say "this browser" instead of Windows. */
+    aaWeb?: boolean
   }
 }

@@ -24,3 +24,6 @@ jobs:
       - name: Production build
         if: success() || failure()
         run: npm run build
+      - name: Web version build (phone, tablet and browser)
+        if: success() || failure()
+        run: npm run build:web

@@ -104,7 +104,7 @@ export function Designer() {
           {recovery.savedText === null ? 'Dismiss' : 'Open saved version'}
         </button>
       </div>}
-      <div className="flex min-h-0 flex-1 overflow-hidden">
+      <div className="relative flex min-h-0 flex-1 overflow-hidden">
         {kidsMode ? <aside className="flex w-60 flex-col border-r border-stone-300 bg-white">{parts}</aside> :
           <WorkspacePanel title="Parts" side="left" initialWidth={240}>{parts}</WorkspacePanel>}
         <section className="relative min-w-0 flex-1" data-testid="viewport">
@@ -113,7 +113,7 @@ export function Designer() {
             <Suspense fallback={<div className="p-4 text-stone-500">Loading 3D view…</div>}><Scene /></Suspense>
           </SceneBoundary>}
         </section>
-        {!kidsMode && chatOpen && <WorkspacePanel title="Design chat" side="right" initialWidth={320}><DesignChat /></WorkspacePanel>}
+        {!kidsMode && chatOpen && <WorkspacePanel title="Design chat" side="right" initialWidth={320} openOnPhone><DesignChat /></WorkspacePanel>}
         {kidsMode ? <aside className="w-72 overflow-y-auto border-l border-stone-300 bg-white p-3">{properties}</aside> :
           <WorkspacePanel title="Inspector" side="right" initialWidth={288}>
             <InspectorTabs properties={properties}

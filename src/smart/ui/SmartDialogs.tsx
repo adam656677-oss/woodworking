@@ -76,7 +76,7 @@ export function SmartSettings() {
   return (
     <Frame title="Smart Helpers settings" onClose={() => smart.getState().set({ open: null })}>
       <p className="text-sm">Photo → plan, What wood is this? and Describe a project can use Anthropic’s Claude service. You need your own API key from console.anthropic.com; you pay Anthropic directly, a few cents a request, nothing when unused.</p>
-      <p className="text-sm text-stone-600">The key is stored on this computer, encrypted with Windows’ own protection, and only used to call the service. A picture or text is sent only when you press a helper’s button. Kids’ Workshop has no online helpers.</p>
+      <p className="text-sm text-stone-600">{window.aaWeb ? 'The key is kept in this browser on this device, and only sent to the service itself.' : 'The key is stored on this computer, encrypted with Windows’ own protection, and only used to call the service.'} A picture or text is sent only when you press a helper’s button. Kids’ Workshop has no online helpers.</p>
       <p role="status" aria-label="Helper status" className="text-sm font-semibold">{hasKey ? '✅ A key is set — the online helpers are on.' : 'No key — the online helpers are off. Describe a project still works offline.'}</p>
       <label className="flex flex-col text-sm">Anthropic API key<input aria-label="API key" type="password" autoComplete="off" value={key} onChange={e => setKey(e.target.value)} placeholder={hasKey ? '(saved — type a new one to replace it)' : 'sk-ant-…'} className="rounded border px-2 py-1" /></label>
       <label className="flex flex-col text-sm">Model<input aria-label="Model" value={m} onChange={e => setM(e.target.value)} className="rounded border px-2 py-1" /></label>
