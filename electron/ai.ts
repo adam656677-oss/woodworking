@@ -32,9 +32,22 @@ export type Task =
   | { task: 'photoPlan'; image: string; known: string }
   | { task: 'woodId'; image: string }
   | { task: 'describe'; text: string; templates: string }
+  | { task: 'chat'; text: string; design: string; templates: string; species: string; history: { from: 'user' | 'helper'; text: string }[] }
 
 const SPACE = 'Inches. World axes: x left→right, y front→back, z up; x, y, z are the part\'s lowest corner. Each part has width, length and thickness (thickness is the smallest), and "lies": one of flat-x (lying flat, length along x), flat-y, wall-x (standing like a front panel: length along x, width up), wall-y, upright-x (length up, width along x), upright-y.'
 const PLAN = '{"name": string, "parts": [{"name": string, "width": number, "length": number, "thickness": number, "x": number, "y": number, "z": number, "lies": string}], "steps": [string]}'
+
+/** Chat turns as the service takes them: starting with the user, and never two from the same side in a row. */
+export function alternate(turns: { role: 'user' | 'assistant'; text: string }[]): { role: 'user' | 'assistant'; content: { type: 'text'; text: string }[] }[] {
+  const out: { role: 'user' | 'assistant'; content: { type: 'text'; text: string }[] }[] = []
+  for (const t of turns) {
+    if (!out.length && t.role === 'assistant') continue
+    const last = out[out.length - 1]
+    if (last && last.role === t.role) last.content[0].text += `\n\n${t.text}`
+    else out.push({ role: t.role, content: [{ type: 'text', text: t.text }] })
+  }
+  return out
+}
 
 export function buildRequest(t: Task, model: string): { model: string; max_tokens: number; system: string; messages: unknown[] } {
   const image = (data: string) => {
@@ -52,6 +65,27 @@ export function buildRequest(t: Task, model: string): { model: string; max_token
     model, max_tokens: 800,
     system: `You identify wood species from a photo of a board for a home woodworker. Give up to three guesses, most likely first, as species names (common North American names). For each say how sure ("likely", "maybe" or "unsure") and what to look at to tell (grain, pores, colour, smell, weight). ${json} Shape: {"guesses": [{"species": string, "sure": string, "look": string}]}`,
     messages: [{ role: 'user', content: [image(t.image), { type: 'text', text: 'What wood is this?' }] }]
+  }
+  if (t.task === 'chat') return {
+    model, max_tokens: 8000,
+    system: `You are the design helper in a woodworking app. The user chats to build and change the design shown in the 3D view. Answer with a short, friendly reply in plain words (no jargon, inches only) and the changes to make. ${SPACE}
+Change kinds (part is a part id from the design, a part name such as "the shelves" for every shelf, or "*" for everything):
+{"kind":"template","id":string,"params":{key:value}} starts over from a template (use when the user asks for a new piece one fits);
+{"kind":"params","patch":{key:value}} changes the live template's settings (prefer this while the design is a live template);
+{"kind":"overall","axis":"x"|"y"|"z","size":number} makes the whole design that size (x wide, y deep, z tall);
+{"kind":"resize","part":string,"width"?:number,"length"?:number,"thickness"?:number};
+{"kind":"move","part":string,"dx":number,"dy":number,"dz":number};
+{"kind":"remove","part":string}; {"kind":"rename","part":string,"name":string};
+{"kind":"species","part":string,"species":species id};
+{"kind":"add","part":{"name":string,"width":number,"length":number,"thickness":number,"x":number,"y":number,"z":number,"lies":string}}.
+Templates:
+${t.templates.slice(0, 6000)}
+Species ids: ${t.species.slice(0, 6000)}
+If the user only asks a question, answer it with no changes. If something can't be done, say so in the reply. ${json} Shape: {"reply": string, "actions": [change]}`,
+    messages: alternate([
+      ...t.history.slice(-10).map(h => ({ role: h.from === 'user' ? 'user' as const : 'assistant' as const, text: h.text.slice(0, 2000) })),
+      { role: 'user', text: `The design now:\n${t.design.slice(0, 30000)}\n\nMy message: ${t.text.slice(0, 2000)}` }
+    ])
   }
   return {
     model, max_tokens: 8000,

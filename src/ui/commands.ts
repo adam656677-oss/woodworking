@@ -10,6 +10,7 @@ import { designSession } from '../shop/steps'
 import { editShape, newDrawing, openDrawing } from '../sketch/ui/session'
 import { openShared } from '../family/ui/ShareDialog'
 import { openHelper } from '../smart/ui/SmartDialogs'
+import { openChat } from '../smart/ui/DesignChat'
 import { startImport } from '../exchange/ui/ExchangeDialog'
 import { openFinishing } from '../finish/ui/FinishingSchool'
 import { openJointDesigner } from '../joinery/ui/JointDesigner'
@@ -84,6 +85,7 @@ export function buildCommands(): StudioCommand[] {
     { id: 'edit-shape', label: 'Give the selected board a shape', short: 'Edit shape', keywords: 'sketch outline cut', tooltip: 'Give the selected board a shape', disabled: !oneBoard(), run: () => { const b = oneBoard(); if (b) void editShape(b) } },
     { id: 'pictures', label: 'Open reference pictures', short: '🖼 Pictures', keywords: 'photo trace scale', tooltip: 'Show pictures to design over', run: () => state().setView({ picturesOpen: true }) },
     { id: 'library', label: 'Open library', short: 'Library', keywords: 'species hardware parts reference', tooltip: 'Look up woods, hardware and techniques', run: () => openLibrary('master') },
+    { id: 'helper-chat', label: 'Open the design chat', short: '💬 Design chat', keywords: 'smart ai talk change words build edit', tooltip: 'Say what to make or change, and the design updates', run: () => openChat() },
     { id: 'helper-describe', label: 'Describe a project to a helper', short: 'Describe a project…', keywords: 'smart ai suggest', tooltip: 'Describe what you want to make', run: () => openHelper('describe') },
     { id: 'helper-photo', label: 'Turn a photo into a plan', short: 'Photo → plan…', keywords: 'smart ai trace picture', tooltip: 'Turn a photo into a starting plan', run: () => openHelper('photoPlan') },
     { id: 'helper-wood', label: 'Identify a wood from a photo', short: 'What wood is this?…', keywords: 'smart ai species', tooltip: 'Find out what wood a board is', run: () => openHelper('woodId') },
@@ -193,7 +195,7 @@ export const TOOLBAR_LAYOUT: ToolbarSection[] = [
     { menu: 'Cabinet', title: 'New cases, doors, drawers, face frames and shelf pins', items: ['case-new', 'cabinet-door', 'cabinet-drawer', 'cabinet-frame', 'cabinet-pins'] },
     { menu: '✏️ Draw a shape', title: 'Draw a shape to cut a board to', items: ['draw-new', 'draw-open:*'] },
     { id: 'edit-shape' }, { id: 'pictures' }, { id: 'library' },
-    { menu: '✨ Helpers', title: 'Smart Helpers', items: ['helper-describe', 'helper-photo', 'helper-wood', 'helper-settings'] }
+    { menu: '✨ Helpers', title: 'Smart Helpers', items: ['helper-chat', 'helper-describe', 'helper-photo', 'helper-wood', 'helper-settings'] }
   ] },
   { group: 'Modify', entries: [
     { id: 'duplicate' },

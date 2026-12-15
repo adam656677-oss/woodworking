@@ -11,8 +11,13 @@ export type HelperNote = {
   /** The design it belongs to (studio projectKey); it's put away when another design opens. */
   projectKey: number
 }
+/** One line of the design chat: who said it, and whether it changed the design (so it can be undone). */
+export type ChatLine = { from: 'user' | 'helper'; text: string; changed?: boolean; online?: boolean }
 type State = {
   hasKey: boolean | null
+  /** The design chat beside the 3D view. */
+  chatOpen: boolean
+  chat: ChatLine[]
   model: string
   open: HelperKind | 'settings' | null
   /** Build steps a helper suggested (or how to trace a photo), shown beside the design they belong to. */
@@ -21,7 +26,7 @@ type State = {
   set(p: Partial<Omit<State, 'set' | 'refresh'>>): void
 }
 export const smart = createStore<State>((set) => ({
-  hasKey: null, model: '', open: null, steps: null,
+  hasKey: null, model: '', open: null, steps: null, chatOpen: false, chat: [],
   refresh: async () => { const s = await window.aa.smartStatus?.().catch(() => null); if (s) set({ hasKey: s.hasKey, model: s.model }) },
   set: p => set(p)
 }))

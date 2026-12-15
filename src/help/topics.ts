@@ -430,5 +430,19 @@ export const MASTER_TOPICS: HelpTopic[] = [
     ],
     tip: 'The Kids\' Workshop has no online helpers. Hands-free clapping in Shop Mode and tracing a photo work without a key.',
     labels: ['Smart Helpers settings', '✨ Helpers', 'Settings…', 'Describe a project…', 'Photo → plan…', 'What wood is this?…', 'API key', 'Save', 'Remove the key']
+  },
+  {
+    id: 'design-chat', group: 'Saving and sharing', title: 'How do I design by chatting?',
+    summary: 'Type what to make or change, and the 3D design changes as you go. Works offline for everyday changes.',
+    keywords: ['chat', 'design chat', 'talk', 'words', 'change', 'bigger', 'taller', 'wider', 'shelf', 'walnut', 'ai', 'helper'],
+    steps: [
+      'Press **💬 Chat to design it** on the start screen, or open **✨ Helpers** and choose **💬 Design chat**.',
+      'Say what to make: "A bookshelf 30 wide and 4 feet tall with 3 shelves". Then change it: "make it 36 wide", "6 inches taller", "add a shelf", "no back", "make it walnut".',
+      'Change one part by its name: "make the top 1 inch thick", "move the shelf up 2 inches", "remove the back", "rename the top to Cap".',
+      'Each message is one step: press **Undo this** (or Undo in the toolbar) to take it back. Ask "what is it?" for the size and parts.',
+      'With an API key, anything the chat doesn\'t understand goes to the online helper, which can add parts and answer questions about the design.'
+    ],
+    tip: 'Changing a single part turns a template into plain parts, so its size settings go away. "Make it 40 wide" still stretches the whole piece.',
+    labels: ['💬 Chat to design it', '✨ Helpers', '💬 Design chat', 'Undo this']
   }
 ]

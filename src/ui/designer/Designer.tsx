@@ -22,6 +22,8 @@ import { ChecksPanel } from '../../checks/ui/ChecksPanel'
 import { PicturesPanel } from '../../shop/ui/PicturesPanel'
 import { WorkspacePanel } from './WorkspacePanel'
 import { InspectorTabs } from './InspectorTabs'
+import { DesignChat } from '../../smart/ui/DesignChat'
+import { useSmart } from '../../smart/smartStore'
 
 const Scene = lazy(() => import('../three/Scene'))
 
@@ -33,6 +35,7 @@ function isTyping(e: KeyboardEvent) {
 export function Designer() {
   const empty = useStudio(s => s.project.boards.length === 0 && !s.project.template && !s.project.references?.length && !s.project.models?.length)
   const selection = useStudio(s => s.selection)
+  const chatOpen = useSmart(s => s.chatOpen)
   const error = useStudio(s => s.error)
   const recovery = useStudio(s => s.recovery)
   const cutListOpen = useStudio(s => s.cutListOpen)
@@ -110,6 +113,7 @@ export function Designer() {
             <Suspense fallback={<div className="p-4 text-stone-500">Loading 3D view…</div>}><Scene /></Suspense>
           </SceneBoundary>}
         </section>
+        {!kidsMode && chatOpen && <WorkspacePanel title="Design chat" side="right" initialWidth={320}><DesignChat /></WorkspacePanel>}
         {kidsMode ? <aside className="w-72 overflow-y-auto border-l border-stone-300 bg-white p-3">{properties}</aside> :
           <WorkspacePanel title="Inspector" side="right" initialWidth={288}>
             <InspectorTabs properties={properties}
