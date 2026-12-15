@@ -10,6 +10,7 @@ import { FinishingSchool } from '../finish/ui/FinishingSchool'
 import { Library } from '../library/ui/Library'
 import { JointDesigner } from '../joinery/ui/JointDesigner'
 import { ShopTools } from '../tools/ui/ShopTools'
+import { ScrollStudio } from '../scroll/ui/ScrollStudio'
 import { KidsShell } from '../kids/ui/KidsShell'
 import { PlansShell } from '../plans/ui/PlansShell'
 import { DrawingBoard } from '../sketch/ui/DrawingBoard'
@@ -48,7 +49,7 @@ export default function App() {
       <div className="flex h-full min-h-0 flex-col">
         <WorkspaceNavigation />
         <div className="min-h-0 flex-1">
-          {screen === 'kids' ? <KidsShell /> : screen === 'master' ? <Designer /> : screen === 'plans' ? <PlansShell /> : screen === 'draw' ? <DrawingBoard /> : screen === 'finish' ? <FinishingSchool /> : screen === 'library' ? <Library /> : screen === 'joints' ? <JointDesigner /> : screen === 'tools' ? <ShopTools /> : <Home />}
+          {screen === 'kids' ? <KidsShell /> : screen === 'master' ? <Designer /> : screen === 'plans' ? <PlansShell /> : screen === 'draw' ? <DrawingBoard /> : screen === 'finish' ? <FinishingSchool /> : screen === 'library' ? <Library /> : screen === 'joints' ? <JointDesigner /> : screen === 'tools' ? <ShopTools /> : screen === 'scroll' ? <ScrollStudio /> : <Home />}
         </div>
       </div>
       {screen === 'master' && !kidsMode && <CommandPalette />}

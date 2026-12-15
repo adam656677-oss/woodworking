@@ -3,6 +3,7 @@ import { studio, useStudio, type Screen } from './store'
 import { newDrawing, saveDrawing } from '../sketch/ui/session'
 import { openFinishing } from '../finish/ui/FinishingSchool'
 import { openShopTools } from '../tools/ui/ShopTools'
+import { openScrollStudio } from '../scroll/ui/ScrollStudio'
 import { openLibrary } from '../library/ui/Library'
 import { openJointDesigner } from '../joinery/ui/JointDesigner'
 import { plans } from '../plans/plansStore'
@@ -12,7 +13,7 @@ import { DesignTools } from './designer/DesignTools'
 const destinations = [
   ['home', 'Dashboard'], ['master', 'Design'],
   ['plans', 'My Plans'], ['library', 'Library'], ['joints', 'Joinery'],
-  ['finish', 'Finishing'], ['tools', 'Shop Tools']
+  ['finish', 'Finishing'], ['scroll', 'Scroll Saw'], ['tools', 'Shop Tools']
 ] as const
 
 /** Keep the internal draw route for old sketches and the kids' workshop. */
@@ -32,6 +33,7 @@ export async function goToWorkspace(target: Screen, screen: Screen): Promise<str
         break
       case 'finish': openFinishing(screen); break
       case 'tools': openShopTools(screen); break
+      case 'scroll': openScrollStudio(screen); break
       case 'library': openLibrary(screen); break
       case 'joints': openJointDesigner(screen); break
       default: s.goto(target)
