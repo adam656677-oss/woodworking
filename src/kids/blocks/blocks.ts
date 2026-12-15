@@ -75,14 +75,13 @@ export type Piece = { x: number; y: number; z: number; w: number; d: number; h: 
  * Whether two pieces lying end to end on the same layer become one longer board.
  * They already share the same cross-section (same height, and the same side where they touch); this decides the rest.
  *
- * TODO(Adam): the rule for gluing a row into one board. Things to weigh:
- * - Different colours: one board painted two colours (fewer cuts), or separate boards (easier painting)?
- * - Longest board a kid should handle, and the stock length (a block row past 8' can't come from one board).
- * - A 1-stud-wide row is ripped from a 2x4: should those stay short pieces?
+ * Default (Adam, Dec 2026): same colour only (each board gets one paint), at most 48" long (easy for a kid to handle),
+ * and rows one stud wide stay as separate short pieces (they are ripped from a 2x4, and short rips are safer to cut).
  */
 export function canGlue(a: Piece, b: Piece): boolean {
   const longest = Math.max(a.w, a.d) + Math.max(b.w, b.d)
-  return a.color === b.color && longest * STUD <= 48
+  const oneStudWide = Math.min(a.w, a.d) === 1
+  return a.color === b.color && !oneStudWide && longest * STUD <= 48
 }
 
 const toPiece = (b: Block): Piece => ({ x: b.x, y: b.y, z: b.z, w: b.w, d: b.d, h: b.h, color: b.color, blockIds: [b.id] })

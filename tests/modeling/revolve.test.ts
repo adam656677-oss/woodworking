@@ -53,3 +53,9 @@ test('shapes that cannot be turned are explained', () => {
   // Comes to a point at the top.
   expect(err(revolveProfile(p, FRONT, { kind: 'poly', pts: [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 0, y: 10 }] }, 'hw-8-4', 'x'))).toMatch(/point/)
 })
+
+it('the blank is 1/4" over the widest point, rounded up to the next 1/4"', () => {
+  expect(blankSideFor(1.75)).toBe(2)
+  expect(blankSideFor(2)).toBe(2.25)
+  expect(blankSideFor(2.3)).toBe(2.75)
+})

@@ -17,15 +17,13 @@ const TOL = 1 / 64
 /**
  * The side of the square blank to turn a piece whose widest point is `maxDiameter` across.
  *
- * TODO(Adam): this is a woodworking call, so it's yours. Things to weigh:
- * - Allowance: how much bigger than the finished diameter the blank should be, so the roughing gouge
- *   cleans up to round everywhere (the app's ready-made styles leave 1/16"; many turners want 1/8"–1/4").
- * - Stock: whether to round up to a size you can buy or mill (1-1/2" for a 2x2, 1-3/4" for 8/4,
- *   2-1/2" for 12/4 …) or leave it at the exact size and let the cut list say "glue up".
- * Return the blank's side in inches. It must be at least `maxDiameter`.
+ * Default (Adam, Dec 2026): 1/4" over the widest point, so the roughing gouge cleans up to round everywhere,
+ * then up to the next 1/4", a size easy to mill or ask for. Change the two numbers here to change the rule.
  */
+const ALLOWANCE = 0.25
+const STEP = 0.25
 export function blankSideFor(maxDiameter: number): number {
-  return maxDiameter
+  return Math.ceil((maxDiameter + ALLOWANCE) / STEP - 1e-9) * STEP
 }
 
 type Edge = { a: Pt; b: Pt; bulge: number }
