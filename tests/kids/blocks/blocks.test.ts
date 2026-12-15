@@ -98,6 +98,42 @@ describe('blocks into boards', () => {
   })
 })
 
+describe('slopes and round blocks', () => {
+  it('a slope faces the way it was turned, and joins only along its length', () => {
+    const along = put(put(empty, 's4x2', 0, 0), 's4x2', 4, 0) // both rise to the back, end to end along x
+    expect(along.blocks.map(b => b.facing)).toEqual([0, 0])
+    expect(toPieces(along)).toHaveLength(1)
+    let up: BlockBuild = empty
+    for (const [y, t] of [[0, 0], [2, 0]] as const) { const r = placeBlock(up, kind('s4x2'), 0, y, t, 'red', id()); if ('error' in r) throw new Error(r.error); up = r.build }
+    expect(toPieces(up)).toHaveLength(2) // one behind the other: never glued up the slope
+    const r = placeBlock(empty, kind('s2x2'), 0, 0, 3, 'red', id())
+    expect('block' in r && r.block.facing).toBe(3)
+  })
+  it('round blocks stay single and become discs cut with a hole saw, at their height', () => {
+    const b = put(put(put(empty, 'b2x2', 0, 0), 'r2x2', 0, 0), 'rp2x2', 2, 0)
+    const pieces = namedPieces(emptyProject('T').woods, b)
+    if ('error' in pieces) throw new Error(pieces.error)
+    expect(pieces.map(x => [x.name, x.woodName, x.note ?? ''])).toEqual([
+      ['Red 1', '2x4', ''], ['Red round 1', '1x4', 'cut with a 3-1/2" hole saw'], ['Red round 2', '2x4', 'cut with a 3-1/2" hole saw']
+    ])
+    const p = buildToProject(emptyProject('T'), b)
+    if ('error' in p) throw new Error(p.error)
+    const disc = p.boards.find(x => x.name === 'Red round 2')!
+    expect(disc.outline).toBeDefined()
+    const w = worldBox(disc)
+    expect([w.min.z, w.max.z, w.max.x - w.min.x]).toEqual([1.5, 3, 3.5])
+  })
+  it('a slope is cut from a 2x4 ripped corner to corner, and saves with its facing', () => {
+    const b = put(empty, 's2x2', 3, 3)
+    const pieces = namedPieces(emptyProject('T').woods, b)
+    if ('error' in pieces) throw new Error(pieces.error)
+    expect(pieces[0]).toMatchObject({ name: 'Red slope 1', woodName: '2x4', note: expect.stringContaining('corner to corner') })
+    const p = buildToProject(emptyProject('T'), b)
+    if ('error' in p) throw new Error(p.error)
+    expect(deserialize(serialize(p)).blocks).toEqual(b)
+  })
+})
+
 describe('starter builds', () => {
   it.each(STARTERS.map(s => s.id))('%s builds on the baseplate and becomes wood', sid => {
     const b = starterBuild(sid, id)

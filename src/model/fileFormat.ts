@@ -331,7 +331,8 @@ function check(raw: any): Project {
     // A damaged block is dropped; the rest of the build still opens.
     const COLOR_IDS = ['red', 'blue', 'yellow', 'green', 'orange', 'white', 'black', 'wood']
     const whole = (v: any, lo: number) => Number.isInteger(v) && v >= lo
-    const okB = (b: any) => isObj(b) && isStr(b.id) && whole(b.x, 0) && whole(b.y, 0) && whole(b.z, 0) && whole(b.w, 1) && whole(b.d, 1) && (b.h === 1 || b.h === 2) && oneOf(b.color, COLOR_IDS)
+    const okB = (b: any) => isObj(b) && isStr(b.id) && whole(b.x, 0) && whole(b.y, 0) && whole(b.z, 0) && whole(b.w, 1) && whole(b.d, 1) && (b.h === 1 || b.h === 2) && oneOf(b.color, COLOR_IDS) &&
+      (b.shape === undefined || oneOf(b.shape, ['box', 'slope', 'round'])) && (b.facing === undefined || [0, 1, 2, 3].includes(b.facing))
     if (!isObj(raw.blocks) || !Array.isArray(raw.blocks.blocks)) delete raw.blocks
     else raw.blocks = { blocks: raw.blocks.blocks.filter(okB) }
   }

@@ -22,11 +22,20 @@ export const COLORS: Record<BlockColor, { name: string; hex: string }> = {
 }
 
 /** One block on the grid: its corner stud (x, y), the plate it sits on (z), its size in studs (w along x, d along y) and plates (h). */
-export type Block = { id: string; x: number; y: number; z: number; w: number; d: number; h: 1 | 2; color: BlockColor }
+/** box: a plain block. slope: a wedge, high at the back and down to nothing at the front (a roof, a ramp). round: a disc (a wheel, a column). */
+export type BlockShape = 'box' | 'slope' | 'round'
+/**
+ * One block on the grid: its corner stud (x, y), the plate it sits on (z), its size in studs (w along x, d along y) and
+ * plates (h). A slope's `facing` is which way it rises: 0 toward the back (+y), 1 right (+x), 2 front (−y), 3 left (−x).
+ */
+export type Block = { id: string; x: number; y: number; z: number; w: number; d: number; h: 1 | 2; color: BlockColor; shape?: BlockShape; facing?: 0 | 1 | 2 | 3 }
 export type BlockBuild = { blocks: Block[] }
 
-/** The blocks a kid can pick. Tall blocks are at most two studs across, so each one fits in a 2x4. */
-export type BlockKind = { id: string; label: string; w: number; d: number; h: 1 | 2 }
+/**
+ * The blocks a kid can pick. Tall blocks are at most two studs across, so each one fits in a 2x4. A round block is a
+ * 3-1/2" disc (a hole saw cuts it from a 2x4 or a 1x4); a slope is a wedge (a 2x4 ripped corner to corner makes two).
+ */
+export type BlockKind = { id: string; label: string; w: number; d: number; h: 1 | 2; shape?: BlockShape }
 export const KINDS: BlockKind[] = [
   { id: 'b1x1', label: '1×1', w: 1, d: 1, h: 2 },
   { id: 'b1x2', label: '1×2', w: 2, d: 1, h: 2 },
@@ -36,7 +45,11 @@ export const KINDS: BlockKind[] = [
   { id: 'p2x2', label: '2×2 flat', w: 2, d: 2, h: 1 },
   { id: 'p2x4', label: '2×4 flat', w: 4, d: 2, h: 1 },
   { id: 'p2x6', label: '2×6 flat', w: 6, d: 2, h: 1 },
-  { id: 'p4x4', label: '4×4 flat', w: 4, d: 4, h: 1 }
+  { id: 'p4x4', label: '4×4 flat', w: 4, d: 4, h: 1 },
+  { id: 's2x2', label: '2×2 slope', w: 2, d: 2, h: 2, shape: 'slope' },
+  { id: 's4x2', label: '4×2 slope', w: 4, d: 2, h: 2, shape: 'slope' },
+  { id: 'r2x2', label: 'Round', w: 2, d: 2, h: 2, shape: 'round' },
+  { id: 'rp2x2', label: 'Round flat', w: 2, d: 2, h: 1, shape: 'round' }
 ]
 
 const overlap = (a: Pick<Block, 'x' | 'y' | 'w' | 'd'>, b: Pick<Block, 'x' | 'y' | 'w' | 'd'>) =>
@@ -47,13 +60,18 @@ export function dropZ(build: BlockBuild, f: Pick<Block, 'x' | 'y' | 'w' | 'd'>):
   return build.blocks.filter(b => overlap(b, f)).reduce((z, b) => Math.max(z, b.z + b.h), 0)
 }
 
-/** A block at this spot, or why it can't go there. */
-export function placeBlock(build: BlockBuild, kind: BlockKind, x: number, y: number, turned: boolean, color: BlockColor, id: string): { build: BlockBuild; block: Block } | { error: string } {
+/**
+ * A block at this spot, or why it can't go there. `turn` is quarter turns (or true for one): a slope uses all four to
+ * face any way; a plain block only cares whether it is turned or not.
+ */
+export function placeBlock(build: BlockBuild, kind: BlockKind, x: number, y: number, turn: boolean | number, color: BlockColor, id: string): { build: BlockBuild; block: Block } | { error: string } {
+  const q = (((Number(turn) % 4) + 4) % 4) as 0 | 1 | 2 | 3
+  const turned = q % 2 === 1
   const w = turned ? kind.d : kind.w, d = turned ? kind.w : kind.d
   if (x < 0 || y < 0 || x + w > GRID || y + d > GRID) return { error: 'That block would hang off the baseplate.' }
   const z = dropZ(build, { x, y, w, d })
   if (z + kind.h > MAX_PLATES) return { error: 'That is as tall as it goes!' }
-  const block: Block = { id, x, y, z, w, d, h: kind.h, color }
+  const block: Block = { id, x, y, z, w, d, h: kind.h, color, ...(kind.shape && kind.shape !== 'box' ? { shape: kind.shape } : {}), ...(kind.shape === 'slope' ? { facing: q } : {}) }
   return { build: { blocks: [...build.blocks, block] }, block }
 }
 
@@ -69,7 +87,7 @@ export function paintBlock(build: BlockBuild, id: string, color: BlockColor): Bl
 // ------------------------------------------------------------------ Turning blocks into lumber
 
 /** A piece of wood: one block, or a straight row of blocks glued end to end. */
-export type Piece = { x: number; y: number; z: number; w: number; d: number; h: 1 | 2; color: BlockColor; blockIds: string[] }
+export type Piece = { x: number; y: number; z: number; w: number; d: number; h: 1 | 2; color: BlockColor; blockIds: string[]; shape?: BlockShape; facing?: 0 | 1 | 2 | 3 }
 
 /**
  * Whether two pieces lying end to end on the same layer become one longer board.
@@ -84,11 +102,15 @@ export function canGlue(a: Piece, b: Piece): boolean {
   return a.color === b.color && !oneStudWide && longest * STUD <= 48
 }
 
-const toPiece = (b: Block): Piece => ({ x: b.x, y: b.y, z: b.z, w: b.w, d: b.d, h: b.h, color: b.color, blockIds: [b.id] })
+const toPiece = (b: Block): Piece => ({ x: b.x, y: b.y, z: b.z, w: b.w, d: b.d, h: b.h, color: b.color, blockIds: [b.id], ...(b.shape ? { shape: b.shape } : {}), ...(b.facing !== undefined ? { facing: b.facing } : {}) })
 
 /** a and b joined into one piece when they lie end to end along x or y with the same cross-section; otherwise null. */
 function join(a: Piece, b: Piece): Piece | null {
-  if (a.z !== b.z || a.h !== b.h) return null
+  if (a.z !== b.z || a.h !== b.h || (a.shape ?? 'box') !== (b.shape ?? 'box') || a.facing !== b.facing) return null
+  // A disc is always its own piece. Wedges join only along their length (a long roof), never up their slope.
+  if (a.shape === 'round') return null
+  const alongX = a.y === b.y && a.d === b.d
+  if (a.shape === 'slope' && alongX !== (a.facing === 0 || a.facing === 2)) return null
   const [p, q] = a.x < b.x || (a.x === b.x && a.y < b.y) ? [a, b] : [b, a]
   let joined: Piece | null = null
   if (p.y === q.y && p.d === q.d && p.x + p.w === q.x && p.w >= p.d && q.w >= q.d) joined = { ...p, w: p.w + q.w }

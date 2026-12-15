@@ -11,14 +11,15 @@ export type BuilderTool = 'build' | 'paint' | 'erase'
 
 type BuilderState = {
   kind: BlockKind
-  turned: boolean
+  /** Quarter turns of the block being put down (a slope can face four ways; a plain block two). */
+  turns: number
   color: BlockColor
   tool: BuilderTool
   /** The stud under the pointer, where a new block would go. */
   hover: { x: number; y: number } | null
   message: { text: string; error?: boolean } | null
-  /** Showing the build steps instead of the baseplate. */
-  steps: boolean
+  /** Showing the build steps (or the starters' build cards) instead of the baseplate. */
+  steps: boolean | 'cards'
   pick(kind: BlockKind): void
   turn(): void
   setColor(c: BlockColor): void
@@ -31,7 +32,7 @@ type BuilderState = {
   clear(): void
   starter(id: string): void
   makeWood(): boolean
-  showSteps(on: boolean): void
+  showSteps(on: boolean | 'cards'): void
 }
 
 const blocksOf = (): BlockBuild => studio.getState().project.blocks ?? { blocks: [] }
@@ -39,20 +40,20 @@ const setBlocks = (b: BlockBuild) => studio.getState().apply(p => ({ ...p, block
 
 export const builder = create<BuilderState>()((set, get) => ({
   kind: KINDS.find(k => k.id === 'b2x4')!,
-  turned: false,
+  turns: 0,
   color: 'red',
   tool: 'build',
   hover: null,
   message: null,
   steps: false,
-  pick: kind => set({ kind, tool: 'build', message: null }),
-  turn: () => set(s => ({ turned: !s.turned })),
+  pick: kind => set(s => ({ kind, tool: 'build', message: null, turns: kind.shape === 'slope' ? s.turns : s.turns % 2 })),
+  turn: () => set(s => ({ turns: (s.turns + 1) % (s.kind.shape === 'slope' ? 4 : 2) })),
   setColor: color => set(s => ({ color, tool: s.tool === 'erase' ? 'build' : s.tool })),
   setTool: tool => set({ tool, message: null }),
   setHover: hover => { const h = get().hover; if (h?.x !== hover?.x || h?.y !== hover?.y) set({ hover }) },
   put(x, y) {
     const s = get()
-    const r = placeBlock(blocksOf(), s.kind, x, y, s.turned, s.color, newId('k'))
+    const r = placeBlock(blocksOf(), s.kind, x, y, s.turns, s.color, newId('k'))
     if ('error' in r) { set({ message: { text: r.error, error: true } }); return }
     setBlocks(r.build)
     set({ message: null })
