@@ -142,7 +142,7 @@ function register(): void {
     return { path, text: loaded.text, autosaveNewer: loaded.autosaveNewer, autosaveText, backupPath: loaded.backupPath }
   })
   // 3D files out (STL, OBJ+MTL, 3MF, GLB, STEP, DXF flat patterns) and reference models in.
-  const EXPORTS: Record<string, string> = { stl: 'STL mesh', obj: 'OBJ model', '3mf': '3MF model', glb: 'glTF binary', step: 'STEP model', dxf: 'DXF flat patterns' }
+  const EXPORTS: Record<string, string> = { stl: 'STL mesh', obj: 'OBJ model', '3mf': '3MF model', glb: 'glTF binary', step: 'STEP model', dxf: 'DXF flat patterns', nc: 'CNC G-code' }
   handle('aa:exportFile', async (_e, ext: string, data: Uint8Array | string, suggestedName: string, mtl?: string) => {
     if (!EXPORTS[ext]) return null
     const safe = String(suggestedName).replace(/[<>:"/\\|?*\u0000-\u001f]/g, '').trim() || 'Design'
