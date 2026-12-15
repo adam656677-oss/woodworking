@@ -1,3 +1,4 @@
+import { BlockBuilder } from '../kids/blocks/ui/BlockBuilder'
 import { SmartHelpers } from '../smart/ui/SmartDialogs'
 import { HelpHost } from '../help/ui/HelpHost'
 import { useEffect } from 'react'
@@ -50,7 +51,7 @@ export default function App() {
       <div className="flex h-full min-h-0 flex-col">
         <WorkspaceNavigation />
         <div className="min-h-0 flex-1">
-          {screen === 'kids' ? <KidsShell /> : screen === 'master' ? <Designer /> : screen === 'plans' ? <PlansShell /> : screen === 'draw' ? <DrawingBoard /> : screen === 'finish' ? <FinishingSchool /> : screen === 'library' ? <Library /> : screen === 'joints' ? <JointDesigner /> : screen === 'tools' ? <ShopTools /> : screen === 'scroll' ? <ScrollStudio /> : screen === 'school' ? <JoinerySchool /> : <Home />}
+          {screen === 'kids' ? <KidsShell /> : screen === 'master' ? <Designer /> : screen === 'blocks' ? <BlockBuilder /> : screen === 'plans' ? <PlansShell /> : screen === 'draw' ? <DrawingBoard /> : screen === 'finish' ? <FinishingSchool /> : screen === 'library' ? <Library /> : screen === 'joints' ? <JointDesigner /> : screen === 'tools' ? <ShopTools /> : screen === 'scroll' ? <ScrollStudio /> : screen === 'school' ? <JoinerySchool /> : <Home />}
         </div>
       </div>
       {screen === 'master' && !kidsMode && <CommandPalette />}

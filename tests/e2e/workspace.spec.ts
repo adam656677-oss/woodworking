@@ -1,5 +1,5 @@
 import { expect, test as base, type ElectronApplication, type Page } from '@playwright/test'
-import { enterMasterShop, kill, launch, newDirs } from './helpers'
+import { enterMasterShop, kill, launch, newDirs, openKidsWood } from './helpers'
 
 const test = base.extend<{ workspace: { app: ElectronApplication; win: Page } }>({
   workspace: async ({}, use) => {
@@ -82,8 +82,7 @@ test('command palette does not open above an existing modal', async ({ workspace
 })
 
 test('children do not receive the adult palette or Inspector tabs', async ({ workspace: { win } }) => {
-  await win.getByRole('button', { name: "Kids' Workshop", exact: true }).click()
-  await win.getByRole('button', { name: 'Simple Designer', exact: true }).click()
+  await openKidsWood(win)
   await expect(win.getByRole('button', { name: 'Add board', exact: true })).toBeVisible()
   await expect(win.getByRole('button', { name: /Commands ·/ })).toHaveCount(0)
   await expect(win.getByRole('tablist', { name: 'Inspector sections', exact: true })).toHaveCount(0)

@@ -6,7 +6,7 @@ import { connectedGroup, mergeSketch, movePoints, presetShape, roundEighth, scal
 import { tessellateEntity, pointOf } from '../geometry'
 import { hitTest } from '../hit'
 import type { Pt } from '../types'
-import { fitView, parseIn, type View } from './Canvas'
+import { fitView, parseIn, type View } from './view'
 import { Outputs } from './Outputs'
 import { backTo, leaveDrawing } from './session'
 

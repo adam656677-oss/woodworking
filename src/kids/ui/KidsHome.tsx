@@ -16,6 +16,17 @@ const TILES = [
   { page: 'games', label: 'Games', art: 'tape-measure', color: 'border-yellow-400 bg-yellow-100' }
 ] as const
 
+/** Three stacked blocks, for the Block Builder tile. */
+function BlocksArt() {
+  return (
+    <svg aria-hidden viewBox="0 0 80 80" className="block h-20 w-20">
+      <rect x="8" y="50" width="64" height="22" rx="3" fill="#2f6fd1" /><rect x="16" y="28" width="40" height="22" rx="3" fill="#d63c35" /><rect x="28" y="8" width="24" height="20" rx="3" fill="#f2c230" />
+      {[22, 34, 46, 58].map(x => <rect key={x} x={x - 4} y="45" width="8" height="5" rx="1" fill="#2f6fd1" />)}
+      {[26, 38].map(x => <rect key={x} x={x - 4} y="23" width="8" height="5" rx="1" fill="#d63c35" />)}
+    </svg>
+  )
+}
+
 /** The Kids' Workshop front door: big tiles and the parent gear. */
 export function KidsHome() {
   const name = useKids(s => s.progress.childName)
@@ -49,9 +60,9 @@ export function KidsHome() {
             <span className="text-2xl font-bold">{t.label}</span>
           </button>
         ))}
-        <button onClick={() => setBlocked(!studio.getState().enterKidsDesigner())} className="flex h-48 w-60 flex-col items-center justify-center gap-3 rounded-3xl border-4 border-violet-400 bg-violet-100 shadow-lg hover:scale-105">
-          <Art name="pencil" className="block h-20 w-20" />
-          <span className="text-2xl font-bold">Simple Designer</span>
+        <button onClick={() => setBlocked(!studio.getState().enterKidsDesigner('blocks'))} className="flex h-48 w-60 flex-col items-center justify-center gap-3 rounded-3xl border-4 border-violet-400 bg-violet-100 shadow-lg hover:scale-105">
+          <BlocksArt />
+          <span className="text-2xl font-bold">Block Builder</span>
         </button>
         <button
           onClick={() => {

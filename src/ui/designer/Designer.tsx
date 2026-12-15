@@ -1,3 +1,4 @@
+import { JointSuggestions } from '../../joinery/ui/JointSuggestions'
 import { lazy, Suspense, useEffect, useMemo } from 'react'
 import { deleteBoards } from '../../model/ops'
 import { studio, useStudio } from '../store'
@@ -23,6 +24,7 @@ import { PicturesPanel } from '../../shop/ui/PicturesPanel'
 import { WorkspacePanel } from './WorkspacePanel'
 import { InspectorTabs } from './InspectorTabs'
 import { ModelingBar } from '../../modeling/ui/ModelingBar'
+import { ToProjectDialog } from '../../modeling/ui/ToProject'
 import { Timeline } from '../../modeling/ui/Timeline'
 import { useModeling, modeling } from '../../modeling/modelStore'
 import { DesignChat } from '../../smart/ui/DesignChat'
@@ -37,6 +39,8 @@ function isTyping(e: KeyboardEvent) {
 
 export function Designer() {
   const modelingActive = useModeling(m => m.active)
+  const toProjectId = useModeling(m => m.toProjectId)
+  const toProjectSketch = useStudio(s => (toProjectId ? s.project.sketches?.find(k => k.id === toProjectId) : undefined))
   const empty = useStudio(s => s.project.boards.length === 0 && !s.project.template && !s.project.references?.length && !s.project.models?.length)
   const selection = useStudio(s => s.selection)
   const chatOpen = useSmart(s => s.chatOpen)
@@ -117,6 +121,7 @@ export function Designer() {
           <WorkspacePanel title="Parts" side="left" initialWidth={240}>{parts}</WorkspacePanel>}
         <section className="relative min-w-0 flex-1" data-testid="viewport">
           {modelingActive && <ModelingBar />}
+          {toProjectSketch && <ToProjectDialog sketch={toProjectSketch} onClose={() => modeling.setState({ toProjectId: null })} />}
           {empty && !modelingActive ? <StartPanel /> : <SceneBoundary>
             {!kidsMode && <ViewTools />}
             <Suspense fallback={<div className="p-4 text-stone-500">Loading 3D view…</div>}><Scene /></Suspense>
@@ -139,6 +144,7 @@ export function Designer() {
       {woodsOpen && <WoodLibraryDialog />}
       <PictureDialog />
       {!kidsMode && <CabinetDialog />}
+      {!kidsMode && <JointSuggestions />}
       {!kidsMode && <ExchangeDialog />}
     </div>
   )

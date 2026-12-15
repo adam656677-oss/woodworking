@@ -179,6 +179,19 @@ export const MASTER_TOPICS: HelpTopic[] = [
     labels: ['Design', 'Custom', 'Custom modeling', 'Sketch on', 'Floor', 'Front', 'Side', 'Part face', 'Rectangle', 'Circle', 'Outline', 'Close', 'Push/Pull', 'Split into panels…', 'Done', 'Parts', 'Cut List', 'Drawings']
   },
   {
+    id: 'suggest-joints', group: 'Designing', title: 'How do I add joints to parts I modeled?',
+    summary: 'Suggest joints finds every pair of parts that touch with no joint yet and picks a joint for each: a dado for a shelf, a rabbet for a top or a back, pocket screws for a face frame.',
+    keywords: ['joint', 'joints', 'suggest', 'auto', 'dado', 'rabbet', 'pocket screw', 'butt', 'miter', 'joinery', 'touching', 'custom', '3d'],
+    steps: [
+      'Model the piece with its parts touching (in **Custom**, or any other way).',
+      'Press **Suggest joints…** in the toolbar (or on the **Custom modeling** bar).',
+      'Each row shows the part the joint is cut in, the part that goes in it, and the suggested joint with why. Change a **Joint**, or pick **None** to skip it.',
+      'Press **Add** to add them. Grooves get cut into the parts, and every joint shows in the cut list, the drawings and the build plan.'
+    ],
+    tip: 'Change one later in the joint panel: select the two parts.',
+    labels: ['Custom', 'Suggest joints…', 'Custom modeling', 'Joint', 'None', 'Add']
+  },
+  {
     id: 'custom-3d-timeline', group: 'Designing', title: 'How do I join parts, cut one out of another, or change an earlier step?',
     summary: 'In Custom modeling, Join glues parts into one, Subtract cuts one part\'s shape out of another, and the Timeline lets you change any step and have the rest redone.',
     keywords: ['join', 'combine', 'glue up', 'subtract', 'boolean', 'dado', 'notch', 'timeline', 'history', 'earlier step', 'parametric', 'roll back', 'fusion'],
@@ -257,7 +270,7 @@ export const MASTER_TOPICS: HelpTopic[] = [
       'Press **Scale from two points**, click two spots on the picture, type the real distance between them, then press **Scale**.',
       'Use the opacity slider, the eye and the lock beside the picture, then add boards over it.'
     ],
-    tip: 'You can also trace a picture on the Drawing Board to make a shaped part.',
+    tip: 'To trace a curve from the picture, put it on the same plane you sketch on in Custom and click an Outline over it.',
     labels: ['🖼 Pictures', 'References', 'Add picture…', 'Scale from two points', 'Scale']
   },
 
@@ -294,33 +307,30 @@ export const MASTER_TOPICS: HelpTopic[] = [
   },
   {
     id: 'shaped', group: 'Cut list and building', title: 'How do I draw a curved or shaped part?',
-    summary: 'Draw an outline on the Drawing Board and cut a board to that shape.',
-    keywords: ['draw', 'drawing board', 'shape', 'curve', 'sketch', 'snap', 'perpendicular', 'quadrant', 'polar', 'angle', 'coordinates', 'outline', 'dimension', 'circle', 'arc', 'spline', 'cnc', 'laser', 'dxf', 'svg', 'cad', 'constraint'],
+    summary: 'In Custom modeling, draw an outline with straight and curved edges, then pull it into a shaped part, keep it as a sketch, or spin it into a turned part.',
+    keywords: ['draw', 'shape', 'curve', 'arc', 'radius', 'sketch', 'outline', 'line', 'revolve', 'turning', 'spindle', 'leg', 'pattern', 'template', 'cnc', 'laser', 'dxf', 'svg', 'project', 'front'],
     steps: [
-      'Pick a board and press **Edit shape**, or open the **✏️ Draw a shape** menu and choose **New drawing**.',
-      'Pick a tool on the left (**Line**, **Rectangle**, **Circle**, **Curve** and more) and click on the sheet. While drawing, type a size such as 11-3/4 and press Enter. Type 11-3/4@45 for a length at an angle, or 3,4 to go 3" right and 4" up (-3,0 goes left).',
-      'The pointer snaps to ends, middles, centers, the top, bottom and sides of circles (quadrants), crossings, tangent and perpendicular points, and onto a shape. A line also locks to 15° steps; the green label says which.',
-      'Use **Dimension** to fix a size. The panel on the right shows the rules that keep the shape tied together.',
-      'Close the outline. If it cannot become a board, a red note above the sheet says why.',
-      'Press **Cut a board to this shape**, choose the wood under **Cut it from**, and press **Cut it**. (For a board you are editing the button says **Shape** and its name.)',
-      'Press **← Back to the design**. The part keeps its drawing; **Make it a rectangle again** in **Properties** undoes the shape.'
+      'In **Design**, press **Custom**, choose a plane under **Sketch on**, and pick **Outline**.',
+      'Click the corners. To curve the next edge press **Arc**, click a point it passes through, then where it ends. Or type a corner with a radius, like 6,0 R3. Press **Close** to finish.',
+      'Pull the shape into a solid to make the part. Or press **Keep as sketch** to leave it flat on the plane, or **Revolve** to spin it around its straight left edge into a turned part.',
+      'Pick **Line** to draw lines that stay on the plane. On the **Front** plane, rectangles and lines kept there can become a whole piece: press **Turn sketch into a project…**.',
+      'Select a part. Under **Pattern** in **Properties**, press **Print full size**, **DXF** or **SVG** for a template, a CNC or a laser. **Make it a rectangle again** undoes a shape.'
     ],
-    tip: 'Need it for a CNC or laser? Press **Export DXF** or **Export SVG** on the Drawing Board.',
-    labels: ['Edit shape', '✏️ Draw a shape', 'New drawing', 'Line', 'Rectangle', 'Circle', 'Curve', 'Dimension', 'Cut a board to this shape', 'Cut it from', 'Cut it', 'Shape', '← Back to the design', 'Make it a rectangle again', 'Properties', 'Export DXF', 'Export SVG'],
-    shortcuts: ['draw-tool-l', 'draw-tool-r', 'draw-type', 'draw-esc', 'draw-undo']
+    tip: 'A turned part prints its turning sheet from Print full size.',
+    labels: ['Design', 'Custom', 'Sketch on', 'Outline', 'Arc', 'Close', 'Keep as sketch', 'Revolve', 'Line', 'Front', 'Turn sketch into a project…', 'Pattern', 'Properties', 'Print full size', 'DXF', 'SVG', 'Make it a rectangle again']
   },
   {
     id: 'full-size', group: 'Cut list and building', title: 'How do I print a shaped part at full size?',
     summary: 'Print a template at exactly 1:1, taped together from several pages if the part is big.',
     keywords: ['full size', 'template', 'actual size', '100%', 'tile', 'pattern', 'print', 'tape', '1:1', 'scale', 'paper'],
     steps: [
-      'To print one drawing: on the Drawing Board press **Print full size**. It shows how many pages it needs, across and down.',
+      'To print one part: select it and, under **Pattern** in **Properties**, press **Print full size**. It shows how many pages it needs, across and down.',
       'To print templates for several parts: press **Drawings** in the toolbar and open the **Templates** tab. Shaped parts are picked for you.',
       'Press **Print** (the Drawings window opens your PDF viewer) or **Save as PDF**.',
       'In the print box choose **Actual size** or 100%, never "Fit". Measure the check square on a page: it must be exactly 1 inch.',
       'Lay the pages out like the map, overlap each one up to its dashed line, line up the + marks, and tape.'
     ],
-    labels: ['Print full size', 'Drawings', 'Templates', 'Print', 'Save as PDF', 'Actual size']
+    labels: ['Print full size', 'Pattern', 'Properties', 'Drawings', 'Templates', 'Print', 'Save as PDF', 'Actual size']
   },
   {
     id: 'shop-mode', group: 'Cut list and building', title: 'How do I follow the build in Shop Mode?',
@@ -349,8 +359,8 @@ export const MASTER_TOPICS: HelpTopic[] = [
       'To bring a model in: open **3D files** and choose **Import reference model…**, pick the file, check **Model units**, then press **Add to the design**.',
       'A reference model shows in grey and counts in the interference and clearance checks. It is not a part, so it is not in the cut list.'
     ],
-    tip: 'Other ways out: **Save as CSV** in the cut list, **Export DXF** and **Export SVG** on the Drawing Board, and **📷 Picture…** for a PNG.',
-    labels: ['3D files', 'Export…', 'Format', 'Units', 'Import reference model…', 'Model units', 'Add to the design', 'Save as CSV', 'Export DXF', 'Export SVG', '📷 Picture…']
+    tip: 'Other ways out: **Save as CSV** in the cut list, **DXF** and **SVG** under **Pattern** for one part, and **📷 Picture…** for a PNG.',
+    labels: ['3D files', 'Export…', 'Format', 'Units', 'Import reference model…', 'Model units', 'Add to the design', 'Save as CSV', 'DXF', 'SVG', 'Pattern', '📷 Picture…']
   },
   {
     id: 'cnc', group: 'Cut list and building', title: 'How do I cut my parts on a CNC router?',
@@ -508,16 +518,17 @@ export const MASTER_TOPICS: HelpTopic[] = [
   },
   {
     id: 'drawing-to-project', group: 'Saving and sharing', title: 'How do I turn a drawing into a project with blueprints?',
-    summary: 'Draw the front of a piece with lines or rectangles; the app makes each board a part, builds it in 3D and opens the blueprints.',
+    summary: 'Sketch the front of a piece on the Front plane in Custom; the app makes each board a part, builds it in 3D and opens the blueprints.',
     keywords: ['draw', 'drawing', 'sketch', 'lines', 'shapes', 'blueprints', 'front view', 'fusion', 'make a project', 'convert'],
     steps: [
-      'Press **Custom** (a new project) or **New sketch**, and draw the front of the piece with **Line** or **Rectangle**. Type sizes as you draw ("30@90" is 30" straight up).',
+      'In **Design**, press **Custom** and choose **Front** under **Sketch on**.',
+      'Draw the front of the piece with **Line** (clicks chain; type 30@90 for 30" straight up; Esc ends the chain), or with **Rectangle** and press **Keep as sketch** to leave each one on the plane.',
       'Draw it either way: plain lines (every line becomes a board, laid inside the outline) or boards at their real thickness as thin rectangles.',
-      'Press **📐 Turn my drawing into a project…** (under Make, below the drawing tools). Check the parts, type the depth front to back, and choose what each bigger rectangle is: an opening, a door or a back.',
-      'Press **Make the project**. The parts appear in 3D with the blueprints open. Your drawing stays in the project: go back to **Sketch**, change it, and make it again.'
+      'Press **Turn sketch into a project…**. Check the parts, type the depth front to back, and choose what each bigger rectangle is: an opening, a door or a back.',
+      'Press **Make the project**. The parts appear in 3D with the blueprints open. The sketch stays on the Front plane: change it and make it again.'
     ],
-    tip: 'Only level and upright straight lines count. For a curved part, draw it on its own and use Cut a board to this shape.',
-    labels: ['Custom', 'New sketch', 'Line', 'Rectangle', '📐 Turn my drawing into a project…', 'Make the project', 'Sketch']
+    tip: 'Only level and upright straight lines count. For a curved part, draw an Outline with an Arc and pull it into a solid.',
+    labels: ['Design', 'Custom', 'Front', 'Sketch on', 'Line', 'Rectangle', 'Keep as sketch', 'Turn sketch into a project…', 'Make the project']
   },
   {
     id: 'tree-id', group: 'Saving and sharing', title: 'How do I find out what tree or wood I have?',

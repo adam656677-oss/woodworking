@@ -10,8 +10,11 @@ import { newId } from '../model/ids'
 import type { FaceRef, ModelStep } from '../model/types'
 import { facePlane, FLOOR, FRONT, isBlock, offsetPlane, profileProblem, SIDE, type Profile, type WorkPlane } from './core'
 import { recordStep, runStep } from './history'
+import { bulgeForRadius, bulgeThrough } from './arcs'
+import { addLine, keepProfile, planeSketch } from './planeSketch'
+import { revolveProfile } from './revolve'
 
-export type ModelTool = 'rect' | 'circle' | 'outline' | 'pushpull' | 'face' | 'join' | 'subtract'
+export type ModelTool = 'rect' | 'circle' | 'outline' | 'line' | 'pushpull' | 'face' | 'join' | 'subtract'
 export type PlaneKind = 'floor' | 'front' | 'side' | 'face'
 
 export type ModelState = {
@@ -29,6 +32,11 @@ export type ModelState = {
   keepTool: boolean
   /** Points clicked so far, on the plane. */
   pts: Pt[]
+  /** Outline: each edge's bulge so far (edge i runs pts[i] → pts[i+1]; 0 = straight). */
+  bulges: number[]
+  /** Outline: the next edge is an arc; `arcVia` is the point it passes through once clicked. */
+  arc: boolean
+  arcVia: Pt | null
   hover: Pt | null
   /** A closed profile waiting to be pulled. */
   profile: Profile | null
@@ -44,12 +52,15 @@ export type ModelState = {
   made: number
   /** The block being split into panels (the case generator fills it). */
   splitId: string | null
+  /** The kept sketch being turned into a project (its dialog is open). */
+  toProjectId: string | null
 }
 
 const HINTS: Record<ModelTool, string> = {
   rect: 'Click one corner, then the opposite corner (or type a size like 24 x 12).',
   circle: 'Click the center, then a point on the edge (or type the radius).',
-  outline: 'Click each corner; type 11-3/4@90 or 3,4 for exact sizes. Click the first corner (or press Close) to finish.',
+  line: 'Click where the line starts, then each point it runs to (or type 11-3/4@0 or 3,4). Esc ends the line. Lines stay flat; on the Front plane, Turn sketch into a project reads them as boards.',
+  outline: 'Click each corner; type 11-3/4@90 or 3,4 for exact sizes (add R6 for a 6" arc). Arc curves the next edge. Click the first corner (or press Close) to finish.',
   pushpull: 'Click a face of a part, then drag or type how far to move it (negative pushes in).',
   face: 'Click a face of a part to sketch on it.',
   join: 'Click (or pick in the Parts list) the part to keep, then the part to glue onto it. They become one piece of wood.',
@@ -60,8 +71,8 @@ const planeFor = (k: Exclude<PlaneKind, 'face'>): WorkPlane => (k === 'floor' ? 
 
 function initial(): ModelState {
   return {
-    active: false, tool: null, planeKind: 'floor', plane: FLOOR, planeBoardId: null, planeFace: null, picks: [], keepTool: true, pts: [], hover: null, profile: null, pull: null,
-    face: null, woodId: 'ply-3-4', message: '', error: false, made: 0, splitId: null
+    active: false, tool: null, planeKind: 'floor', plane: FLOOR, planeBoardId: null, planeFace: null, picks: [], keepTool: true, pts: [], bulges: [], arc: false, arcVia: null, hover: null, profile: null, pull: null,
+    face: null, woodId: 'ply-3-4', message: '', error: false, made: 0, splitId: null, toProjectId: null
   }
 }
 
@@ -85,7 +96,12 @@ export function createModelStore() {
     hoverAt(q: Pt | null): void
     clickAt(q: Pt): void
     type(text: string): boolean
-    closeOutline(): void
+    closeOutline(closingBulge?: number): void
+    lineTo(q: Pt): void
+    keepAsSketch(): void
+    revolve(): void
+    openToProject(): void
+    toggleArc(): void
     setPull(d: number | null): void
     finishPull(d?: number): boolean
     pickFace(boardId: string, axis: Axis, side: 'min' | 'max'): void
@@ -95,7 +111,7 @@ export function createModelStore() {
     splitSelected(): boolean
   }>()((set, get) => {
     const say = (message: string, error = false) => set({ message, error })
-    const resetStep = () => set({ pts: [], hover: null, profile: null, pull: null, face: null, picks: [] })
+    const resetStep = () => set({ pts: [], bulges: [], arc: false, arcVia: null, hover: null, profile: null, pull: null, face: null, picks: [] })
     /** Does a modeling step and puts it on the timeline (one undo step). */
     const apply = (step: ModelStep): boolean => {
       let failed: string | null = null
@@ -149,10 +165,25 @@ export function createModelStore() {
         } else if (s.tool === 'circle') {
           if (!s.pts.length) { set({ pts: [q] }); say('Now click a point on the edge, or type the radius.'); return }
           ready({ kind: 'circle', c: s.pts[0], r: snap64(Math.hypot(q.x - s.pts[0].x, q.y - s.pts[0].y)) })
+        } else if (s.tool === 'line') {
+          const last = s.pts.at(-1)
+          if (!last) { set({ pts: [q] }); say('Click where the line goes to (or type 11-3/4@0 or 3,4). Esc ends the line.'); return }
+          s.lineTo(q)
         } else if (s.tool === 'outline') {
-          const first = s.pts[0]
-          if (first && s.pts.length >= 3 && Math.hypot(q.x - first.x, q.y - first.y) < 0.2) { s.closeOutline(); return }
-          set({ pts: [...s.pts, q] })
+          const first = s.pts[0], last = s.pts.at(-1)
+          const closing = !!first && Math.hypot(q.x - first.x, q.y - first.y) < 0.2
+          // An arc edge: first the point it passes through, then where it ends.
+          if (s.arc && last) {
+            if (!s.arcVia) { set({ arcVia: q }); say('Now click where the arc ends (or the first corner to close with it).'); return }
+            const bulge = bulgeThrough(last, s.arcVia, closing ? first : q)
+            if (bulge === null) { set({ arcVia: null }); say('Those three points are in a line; click a point off the line for the arc to pass through.', true); return }
+            if (closing && s.pts.length >= 2) { set({ arcVia: null, arc: false }); s.closeOutline(bulge); return }
+            set({ pts: [...s.pts, q], bulges: [...s.bulges, bulge], arcVia: null, arc: false })
+            say('Arc added. Next corner, Arc for another curve, or click the first corner to close.')
+            return
+          }
+          if (first && closing && s.pts.length >= 3) { s.closeOutline(); return }
+          set({ pts: [...s.pts, q], bulges: s.pts.length ? [...s.bulges, 0] : s.bulges })
           say(s.pts.length ? 'Next corner (type 11-3/4@90 or 3,4), or click the first corner to close.' : 'Click the next corner, or type its distance (11-3/4@0) or offset (3,4).')
         }
       },
@@ -182,7 +213,7 @@ export function createModelStore() {
           ready({ kind: 'circle', c: s.pts[0] ?? s.hover ?? { x: 0, y: 0 }, r })
           return true
         }
-        if (s.tool === 'outline') {
+        if (s.tool === 'outline' || s.tool === 'line') {
           const last = s.pts.at(-1)
           if (!last) {
             // A first corner typed as x,y on the plane.
@@ -192,31 +223,91 @@ export function createModelStore() {
             set({ pts: [{ x, y }] })
             return true
           }
-          const xy = /^\s*@?\s*([^,]+?)\s*,\s*(.+?)\s*$/.exec(t)
+          // A trailing "R6" makes this edge an arc of that radius (R-6 swings the other way).
+          const rm = /^(.*?)\s+r\s*(-?\s*[0-9][0-9./ -]*)$/i.exec(t)
+          const radius = rm ? parseSigned(rm[2].replace(/\s+/g, ' ').trim().replace(/^- /, '-')) : null
+          if (rm && (radius === null || radius === 0)) { say('Type the arc radius after R, like 12@0 R8', true); return false }
+          const body = rm ? rm[1] : t
+          const xy = /^\s*@?\s*([^,]+?)\s*,\s*(.+?)\s*$/.exec(body)
           let next: Pt | null = null
           const z = (v: string) => (/^\s*-?0\s*$/.test(v) ? 0 : parseSigned(v))
           if (xy) {
             const dx = z(xy[1]), dy = z(xy[2])
             if (dx !== null && dy !== null && (dx || dy)) next = { x: last.x + dx, y: last.y + dy }
           } else {
-            const [lenText, angText] = t.split('@')
+            const [lenText, angText] = body.split('@')
             const len = parseSigned(lenText)
             const ang = angText !== undefined ? Number(angText) : s.hover ? (Math.atan2(s.hover.y - last.y, s.hover.x - last.x) * 180) / Math.PI : 0
             if (len !== null && len > 0 && Number.isFinite(ang)) next = { x: snap64(last.x + len * Math.cos((ang * Math.PI) / 180)), y: snap64(last.y + len * Math.sin((ang * Math.PI) / 180)) }
           }
           if (!next) { say('Type a length@angle (11-3/4@90) or an offset (3,4)', true); return false }
+          if (s.tool === 'line') {
+            if (radius !== null) { say('Lines are straight; use Outline with R for an arc.', true); return false }
+            s.lineTo(next)
+            return true
+          }
+          let bulge = 0
+          if (radius !== null) {
+            const b = bulgeForRadius(last, next, radius)
+            if (b === null) { say(`A ${formatInches(Math.abs(radius))} radius is too small to reach that far; use at least half the distance.`, true); return false }
+            bulge = b
+          }
           const first = s.pts[0]
-          if (s.pts.length >= 3 && Math.hypot(next.x - first.x, next.y - first.y) < 1 / 64) { s.closeOutline(); return true }
-          set({ pts: [...s.pts, next] })
+          if (s.pts.length >= (bulge ? 2 : 3) && Math.hypot(next.x - first.x, next.y - first.y) < 1 / 64) { s.closeOutline(bulge); return true }
+          set({ pts: [...s.pts, next], bulges: [...s.bulges, bulge], arc: false, arcVia: null })
           say('Next corner, or Close to finish.')
           return true
         }
         return false
       },
-      closeOutline() {
+      closeOutline(closingBulge = 0) {
         const s = get()
-        if (s.tool !== 'outline' || s.pts.length < 3) { say('An outline needs at least three corners', true); return }
-        ready({ kind: 'poly', pts: s.pts })
+        const bulges = [...s.bulges, closingBulge]
+        const curved = bulges.some(b => b)
+        if (s.tool !== 'outline' || s.pts.length < (curved ? 2 : 3)) { say('An outline needs at least three corners', true); return }
+        ready({ kind: 'poly', pts: s.pts, ...(curved ? { bulges } : {}) })
+      },
+      lineTo(q) {
+        const s = get()
+        const last = s.pts.at(-1)
+        if (!last) return
+        if (Math.hypot(q.x - last.x, q.y - last.y) < 1 / 64) { say('That is the same point; click somewhere else.', true); return }
+        const pl = s.plane
+        studio.getState().apply(p => addLine(p, pl, last, q))
+        set({ pts: [q] })
+        say('Line added. Keep clicking to go on, or press Esc to end it.')
+      },
+      keepAsSketch() {
+        const s = get()
+        if (!s.profile) return
+        const pl = s.plane, prof = s.profile
+        studio.getState().apply(p => keepProfile(p, pl, prof))
+        set({ profile: null, pull: null })
+        say(`Kept flat in the ${pl.label.toLowerCase()} sketch.${pl.label === 'Front' ? ' Turn sketch into a project reads it as the front of a piece.' : ''}`)
+      },
+      revolve() {
+        const s = get()
+        if (!s.profile) { say('Draw half the shape first (Outline, with its left edge on the centreline), then press Revolve.', true); return }
+        const made = s.made + 1
+        const name = `Turning ${made}`
+        const pl = s.plane, prof = s.profile, woodId = s.woodId
+        let failed: string | null = null, newPart: string | null = null
+        studio.getState().apply(p => { const r = revolveProfile(p, pl, prof, woodId, name); if ('error' in r) { failed = r.error; return p } newPart = r.id; return r.project })
+        if (failed) { say(failed, true); return }
+        set({ profile: null, pull: null, made })
+        if (newPart) studio.getState().select([newPart])
+        say(`${name} added: a square blank turned to your profile. Its turning sheet has the caliper sizes.`)
+      },
+      openToProject() {
+        const sk = planeSketch(studio.getState().project, get().plane)
+        if (!sk || !sk.entities.length) { say('Draw the front of the piece first: Line or Rectangle on the Front plane, then Keep as sketch.', true); return }
+        set({ toProjectId: sk.id })
+      },
+      toggleArc() {
+        const s = get()
+        if (s.tool !== 'outline' || !s.pts.length) { say('Click the first corner, then press Arc to curve the next edge.', true); return }
+        set({ arc: !s.arc, arcVia: null })
+        say(!s.arc ? 'Arc: click a point the curve passes through, then where it ends. Or type the end with R and a radius (12@0 R8).' : 'Straight edges again.')
       },
       setPull(pull) { set({ pull }) },
       finishPull(d) {

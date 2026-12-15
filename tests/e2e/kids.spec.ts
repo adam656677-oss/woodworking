@@ -111,23 +111,27 @@ test('kids 3. Mark as built needs the right PIN; then the badge and certificate 
   }
 })
 
-test('kids 4. Simple Designer: sizes go to 1/8", the cut list matches, and Home returns to the workshop', async () => {
+test('kids 4. the blocks in wood: sizes go to 1/8", the cut list matches, and Home returns to the workshop', async () => {
   const { app, win } = await launch(newDirs())
   try {
     await openKids(win)
-    await win.getByRole('button', { name: 'Simple Designer' }).click()
-    await expect(win.getByText('Design your own project!')).toBeVisible()
+    await win.getByRole('button', { name: 'Block Builder' }).click()
+    await win.getByRole('button', { name: '⭐ Start from…' }).click()
+    await win.getByRole('menuitem', { name: 'Step' }).click()
+    await win.getByRole('button', { name: '🪵 Make it from wood' }).click()
+    const items = win.getByRole('list', { name: 'Parts' }).getByRole('listitem')
+    const before = await items.count()
     await win.getByRole('button', { name: 'Add board' }).click()
     await win.getByRole('button', { name: 'Add board' }).click()
-    await win.getByRole('list', { name: 'Parts' }).getByRole('listitem').nth(0).click()
+    await expect(items).toHaveCount(before + 2)
+    await items.nth(before).click()
     await typeInches(win, 'Length', '12')
-    await win.getByRole('list', { name: 'Parts' }).getByRole('listitem').nth(1).click()
+    await items.nth(before + 1).click()
     await typeInches(win, 'Length', '10.1')
     await expect(win.getByLabel('Length', { exact: true })).toHaveValue('10-1/8"')
     await expect(win.getByRole('button', { name: 'Mirror ▾' })).toHaveCount(0)
     await win.getByRole('button', { name: 'Cut List' }).click()
     const rows = win.getByRole('dialog', { name: 'Cut list' }).locator('tbody tr')
-    await expect(rows).toHaveCount(2)
     await expect(rows.filter({ hasText: '10-1/8"' })).toHaveCount(1)
     await expect(rows.filter({ hasText: '12"' })).toHaveCount(1)
     await win.getByRole('button', { name: 'Close' }).click()

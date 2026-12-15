@@ -180,7 +180,7 @@ test("5. Kids' Workshop shows its five tiles and Home returns to the start", asy
   const { app, win } = await launch(newDirs())
   try {
     await win.getByRole('button', { name: /Kids' Workshop/ }).click()
-    for (const t of ['My Path', 'Projects', 'Learn', 'My Badges', 'Simple Designer']) {
+    for (const t of ['My Path', 'Projects', 'Learn', 'My Badges', 'Block Builder']) {
       await expect(win.getByRole('button', { name: t })).toBeVisible()
     }
     await win.getByRole('button', { name: '← Home' }).click()

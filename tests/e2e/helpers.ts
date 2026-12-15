@@ -111,3 +111,13 @@ export async function unlockTemplate(win: Page) {
   await win.getByRole('button', { name: 'Unlock', exact: true }).click()
   await selectInspectorTab(win, 'Properties')
 }
+
+/** From the start screen into the kids' design in wood: Block Builder, the Step starter, then Make it from wood. */
+export async function openKidsWood(win: Page) {
+  await win.getByRole('button', { name: /Kids' Workshop/ }).first().click()
+  await win.getByRole('button', { name: 'Block Builder', exact: true }).click()
+  await win.getByRole('button', { name: '⭐ Start from…' }).click()
+  await win.getByRole('menuitem', { name: 'Step' }).click()
+  await win.getByRole('button', { name: '🪵 Make it from wood' }).click()
+  await win.getByRole('button', { name: 'Add board', exact: true }).waitFor()
+}

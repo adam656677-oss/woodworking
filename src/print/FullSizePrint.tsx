@@ -1,8 +1,8 @@
 // Printing a shape at true size (1:1) across letter pages, with overlap, labels, tape-up marks and a 1" check square.
-import { sketchBounds } from '../freehand'
-import { pointOf, tessellateEntity } from '../geometry'
-import { OVERLAP, PRINTABLE, tilePages, type Tile } from '../tiling'
-import type { Sketch } from '../types'
+import { sketchBounds } from '../sketch/freehand'
+import { pointOf, tessellateEntity } from '../sketch/geometry'
+import { OVERLAP, PRINTABLE, tilePages, type Tile } from '../sketch/tiling'
+import type { Sketch } from '../sketch/types'
 
 const ink = '#111827'
 
@@ -85,7 +85,7 @@ export function FullSizePrint({ sketch, onBack }: { sketch: Sketch; onBack(): vo
   return (
     <div className="fixed inset-0 z-40 flex flex-col bg-stone-200 print:static print:bg-white">
       <header className="flex flex-wrap items-center gap-3 border-b border-stone-300 bg-white px-4 py-2 print:hidden">
-        <button onClick={onBack} className="rounded px-3 py-1 font-semibold hover:bg-stone-200">← Back to the drawing</button>
+        <button onClick={onBack} className="rounded px-3 py-1 font-semibold hover:bg-stone-200">← Back</button>
         <h1 className="text-lg font-bold">Print full size</h1>
         <span className="text-sm text-stone-600">{tiles.length} page{tiles.length === 1 ? '' : 's'} ({cols} across × {rows} down)</span>
         <span className="flex-1" />
