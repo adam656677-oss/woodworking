@@ -26,13 +26,13 @@ export const MASTER_TOPICS: HelpTopic[] = [
     keywords: ['overview', 'tour', 'begin', 'first time', 'start', 'welcome', 'workflow'],
     steps: [
       'On Home, press **Master Shop** to open the designer. The bar across the top (**Dashboard**, **Design**, **My Plans**, **Library**, **Joinery**, **Finishing**, **Shop Tools**) moves you between the parts of the Studio.',
-      'Design your piece once, in **Design**. Its **Sketch** and **3D** buttons switch between drawing a shape and building in 3D. Boards, joints, the cut list and the build plan all come from that one design, so there is nothing to draw twice.',
+      'Design your piece once, in **Design**. Its **Custom** button turns on the 3D modeling tools. Boards, joints, the cut list and the build plan all come from that one design, so there is nothing to draw twice.',
       'When it looks right, press **Create Build Plan** to get drawings, a cut list, a shopping list and building steps.',
       'At the bench, press **Shop Mode** for big-text steps you can follow with dusty hands.',
       'The **Kids\' Workshop** on Home is a separate, simpler place for young makers, with its own Help.'
     ],
     tip: 'Press F1 on any screen to open the help for that screen.',
-    labels: ['Master Shop', 'Dashboard', 'Design', 'Sketch', '3D', 'My Plans', 'Library', 'Joinery', 'Finishing', 'Shop Tools', 'Create Build Plan', 'Shop Mode', "Kids' Workshop"],
+    labels: ['Master Shop', 'Dashboard', 'Design', 'Custom', 'My Plans', 'Library', 'Joinery', 'Finishing', 'Shop Tools', 'Create Build Plan', 'Shop Mode', "Kids' Workshop"],
     shortcuts: ['help']
   },
   {
@@ -66,7 +66,7 @@ export const MASTER_TOPICS: HelpTopic[] = [
     summary: 'Templates give you a finished design with sizes you can change, like a box, bookshelf or workbench.',
     keywords: ['new', 'start', 'box', 'bookshelf', 'birdhouse', 'side table', 'workbench', 'cabinet', 'cutting board', 'step stool', 'wall shelf', 'live template', 'unlock'],
     steps: [
-      'Open the **Master Shop**. An empty design shows **Start a design**: **Custom** opens a blank sketch, and there is a button for each template: Box, Bookshelf, Birdhouse, Side table, Workbench, Base cabinet, Cutting board, Step stool and Wall shelf.',
+      'Open the **Master Shop**. An empty design shows **Start a design**: **Custom** starts modeling in 3D, and there is a button for each template: Box, Bookshelf, Birdhouse, Side table, Workbench, Base cabinet, Cutting board, Step stool and Wall shelf.',
       'Press one. You can also press **New** in the toolbar and choose a template there, or choose **Blank project** for an empty design.',
       'If you have unsaved work, the Studio asks first: **Save**, **Don\'t Save** or **Cancel**.',
       'Open the **Template** tab on the right and change the sizes. The parts follow the new sizes.',
@@ -160,6 +160,39 @@ export const MASTER_TOPICS: HelpTopic[] = [
     ],
     tip: 'Typing a plain size over a formula asks first, so you do not lose it by accident.',
     labels: ['Sizes', 'Name', 'Add size', 'Width', 'Rules', 'Properties', 'Add a rule']
+  },
+  {
+    id: 'custom-3d', group: 'Designing', title: 'How do I model a piece in 3D (like Fusion)?',
+    summary: 'Custom turns on 3D modeling: sketch a shape on the floor, a wall or a part, push/pull it into a solid, and every solid is a woodworking part with a cut list.',
+    keywords: ['custom', 'model', '3d', 'fusion', 'sketchup', 'push pull', 'extrude', 'sketch', 'rectangle', 'circle', 'outline', 'cut', 'hole', 'notch', 'split', 'panels', 'block', 'pocket'],
+    steps: [
+      'In **Design**, press **Custom**. The **Custom modeling** bar opens over the 3D view.',
+      'Under **Sketch on**, pick the **Floor**, the **Front** or **Side** wall, or **Part face** and then click a part.',
+      'Pick **Rectangle**, **Circle** or **Outline**. Click to place corners, or type sizes in the box: 24 x 12 for a rectangle, a radius for a circle, 11-3/4@90 or 3,4 for outline corners. Click the first corner or press **Close** to finish an outline.',
+      'Drag to pull the shape into a solid, or type how far (3/4, 30, -1). Typing the wood\'s thickness, like 3/4 for plywood, gives the wood\'s real thickness.',
+      'Sketch on a part and pull into it (a negative distance) to cut into it: less than the part is thick makes a pocket that deep, more goes right through. Sketch on an edge to cut a notch. A small circle becomes a drilled hole.',
+      'Pick **Push/Pull** and click a face to make a part longer, wider or thicker.',
+      'A solid at least 4" on every side is a block: select it and press **Split into panels…** to turn it into sides, top, bottom, back and shelves.',
+      'Press **Done** when you are finished. Every solid is already a part in the **Parts** list, the **Cut List** and **Drawings**.'
+    ],
+    tip: 'Drag still turns the view while you model; a click (without dragging) places a point. Esc drops the shape you are drawing.',
+    labels: ['Design', 'Custom', 'Custom modeling', 'Sketch on', 'Floor', 'Front', 'Side', 'Part face', 'Rectangle', 'Circle', 'Outline', 'Close', 'Push/Pull', 'Split into panels…', 'Done', 'Parts', 'Cut List', 'Drawings']
+  },
+  {
+    id: 'custom-3d-timeline', group: 'Designing', title: 'How do I join parts, cut one out of another, or change an earlier step?',
+    summary: 'In Custom modeling, Join glues parts into one, Subtract cuts one part\'s shape out of another, and the Timeline lets you change any step and have the rest redone.',
+    keywords: ['join', 'combine', 'glue up', 'subtract', 'boolean', 'dado', 'notch', 'timeline', 'history', 'earlier step', 'parametric', 'roll back', 'fusion'],
+    steps: [
+      'In **Design**, press **Custom** to open the **Custom modeling** bar.',
+      'Pick **Join**, click one part and then another that touches it. They become one piece of wood (glued edge to edge, or blocks that make a bigger block); the first keeps its name.',
+      'Pick **Subtract**, click the part to cut, then the part whose shape to cut out of it. A shelf running into a side cuts its own dado. Untick **Keep the cutting part** when it was drawn only to cut with.',
+      'The **Timeline** along the bottom shows every step in order. Tap a step to see it.',
+      'Type new numbers (a width, a distance, a depth) and press **Change it**. The steps after it are done again on top; one that no longer works turns red and says why.',
+      '**Roll back to here** shows the model as it was right after that step; new steps go in there. **Roll forward** brings the rest back. **Delete step** takes a step out.',
+      'Moves, sizes and joints made with the other tools between steps are kept as **Changes** steps, so changing an earlier step keeps them.'
+    ],
+    tip: 'Undo (Ctrl+Z) takes back a timeline change like any other.',
+    labels: ['Design', 'Custom', 'Custom modeling', 'Join', 'Subtract', 'Keep the cutting part', 'Timeline', 'Change it', 'Roll back to here', 'Roll forward', 'Delete step', 'Changes']
   },
   {
     id: 'case-generator', group: 'Designing', title: 'How do I make a bookcase or cabinet from a few sizes?',
@@ -420,15 +453,56 @@ export const MASTER_TOPICS: HelpTopic[] = [
   {
     id: 'smart', group: 'Saving and sharing', title: 'How do I set up the Smart Helpers?',
     summary: 'Helpers that describe a project, turn a photo into a plan or guess a wood. Some work offline; some need a key.',
-    keywords: ['smart helpers', 'ai', 'api key', 'claude', 'anthropic', 'describe', 'photo to plan', 'what wood', 'offline', 'settings', 'online'],
+    keywords: ['smart helpers', 'ai', 'api key', 'claude', 'anthropic', 'describe', 'photo to plan', 'what wood', 'offline', 'settings', 'online', 'sketch', 'drawing', 'blueprints'],
     steps: [
       'On Home press **Smart Helpers settings**, or open **✨ Helpers** in the toolbar and choose **Settings…**.',
       '**Describe a project…** works offline: type "A bookshelf 30 inches wide and 4 feet tall" and it shows the closest template, with a button to start from it.',
       'The online helpers (**Photo → plan…** and **What wood is this?…**, and drafting designs no template covers) need your own key from console.anthropic.com. You pay Anthropic directly, a few cents a request.',
       'Type the key in **API key** and press **Save**. It is kept on this computer, encrypted with Windows\' own protection.',
-      'A picture or text is only sent when you press a helper\'s button. **Remove the key** turns the online helpers off.'
+      'A picture or text is only sent when you press a helper\'s button. **Remove the key** turns the online helpers off.',
+      'To turn your own drawing into blueprints, draw it on paper with the sizes written on, photograph it, and in **Photo → plan…** choose **My drawing, with sizes written on it**. The blueprints open when the design is ready.'
     ],
     tip: 'The Kids\' Workshop has no online helpers. Hands-free clapping in Shop Mode and tracing a photo work without a key.',
-    labels: ['Smart Helpers settings', '✨ Helpers', 'Settings…', 'Describe a project…', 'Photo → plan…', 'What wood is this?…', 'API key', 'Save', 'Remove the key']
+    labels: ['Smart Helpers settings', '✨ Helpers', 'Settings…', 'Describe a project…', 'Photo → plan…', 'What wood is this?…', 'API key', 'Save', 'Remove the key', 'My drawing, with sizes written on it']
+  },
+  {
+    id: 'design-chat', group: 'Saving and sharing', title: 'How do I design by chatting?',
+    summary: 'Type what to make or change, and the 3D design changes as you go. Works offline for everyday changes.',
+    keywords: ['chat', 'design chat', 'talk', 'words', 'change', 'bigger', 'taller', 'wider', 'shelf', 'walnut', 'ai', 'helper'],
+    steps: [
+      'Press **💬 Chat to design it** on the start screen, or open **✨ Helpers** and choose **💬 Design chat**.',
+      'Say what to make: "A bookshelf 30 wide and 4 feet tall with 3 shelves". Then change it: "make it 36 wide", "6 inches taller", "add a shelf", "no back", "make it walnut".',
+      'Change one part by its name: "make the top 1 inch thick", "move the shelf up 2 inches", "remove the back", "rename the top to Cap".',
+      'Each message is one step: press **Undo this** (or Undo in the toolbar) to take it back. Ask "what is it?" for the size and parts.',
+      'With an API key, anything the chat doesn\'t understand goes to the online helper, which can add parts and answer questions about the design.'
+    ],
+    tip: 'Changing a single part turns a template into plain parts, so its size settings go away. "Make it 40 wide" still stretches the whole piece.',
+    labels: ['💬 Chat to design it', '✨ Helpers', '💬 Design chat', 'Undo this']
+  },
+  {
+    id: 'drawing-to-project', group: 'Saving and sharing', title: 'How do I turn a drawing into a project with blueprints?',
+    summary: 'Draw the front of a piece with lines or rectangles; the app makes each board a part, builds it in 3D and opens the blueprints.',
+    keywords: ['draw', 'drawing', 'sketch', 'lines', 'shapes', 'blueprints', 'front view', 'fusion', 'make a project', 'convert'],
+    steps: [
+      'Press **Custom** (a new project) or **New sketch**, and draw the front of the piece with **Line** or **Rectangle**. Type sizes as you draw ("30@90" is 30" straight up).',
+      'Draw it either way: plain lines (every line becomes a board, laid inside the outline) or boards at their real thickness as thin rectangles.',
+      'Press **📐 Turn my drawing into a project…** (under Make, below the drawing tools). Check the parts, type the depth front to back, and choose what each bigger rectangle is: an opening, a door or a back.',
+      'Press **Make the project**. The parts appear in 3D with the blueprints open. Your drawing stays in the project: go back to **Sketch**, change it, and make it again.'
+    ],
+    tip: 'Only level and upright straight lines count. For a curved part, draw it on its own and use Cut a board to this shape.',
+    labels: ['Custom', 'New sketch', 'Line', 'Rectangle', '📐 Turn my drawing into a project…', 'Make the project', 'Sketch']
+  },
+  {
+    id: 'tree-id', group: 'Saving and sharing', title: 'How do I find out what tree or wood I have?',
+    summary: 'Answer a few questions about the leaves and bark, or the end grain of a board. Add photos for the online helper.',
+    keywords: ['tree', 'identify', 'species', 'leaf', 'leaves', 'bark', 'end grain', 'pores', 'camera', 'photo', 'what wood', 'log'],
+    steps: [
+      'Press **Tree & Wood ID** on the start screen, or open the Library and choose **Tree & wood ID**.',
+      'Choose **🌳 A standing tree** or **🪵 A board or log**, then answer the question shown. The next question is always the one that narrows it down most; press **I can\'t tell, skip it** when you aren\'t sure.',
+      'The list on the right keeps only the woods that fit. Press **How to be sure** on one for the tell-tale sign and its Library page.',
+      'With an API key, add up to three photos (📷 Take opens a phone\'s camera) and press **Ask the online helper**.'
+    ],
+    tip: 'Leaves and fruit tell trees apart best; bark alone is often a guess. For a board, pare the end grain clean with a sharp knife and look with a 10× magnifier.',
+    labels: ['Tree & Wood ID', 'Tree & wood ID', '🌳 A standing tree', '🪵 A board or log', "I can't tell, skip it", 'How to be sure', 'Ask the online helper']
   }
 ]

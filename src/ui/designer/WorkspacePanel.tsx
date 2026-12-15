@@ -6,16 +6,21 @@ export function clampPanelWidth(value: number) {
   return Math.min(MAX_PANEL_WIDTH, Math.max(MIN_PANEL_WIDTH, value))
 }
 
-type Props = { title: string; side: 'left' | 'right'; initialWidth: number; children: ReactNode }
+type Props = { title: string; side: 'left' | 'right'; initialWidth: number; children: ReactNode; openOnPhone?: boolean }
 
-export function WorkspacePanel({ title, side, initialWidth, children }: Props) {
+/** A phone-sized screen: panels start folded away and open over the 3D view instead of beside it. */
+export const isNarrow = () => typeof window !== 'undefined' && window.innerWidth < 768
+
+export function WorkspacePanel({ title, side, initialWidth, children, openOnPhone }: Props) {
   const [width, setWidth] = useState(() => clampPanelWidth(initialWidth))
-  const [collapsed, setCollapsed] = useState(false)
+  const [collapsed, setCollapsed] = useState(() => isNarrow() && !openOnPhone)
   const id = useId()
   const direction = side === 'left' ? 1 : -1
   const [drag, setDrag] = useState<{ x: number; width: number } | null>(null)
 
-  return <aside aria-label={title} className="relative flex shrink-0 flex-col border-x border-stone-200 bg-white" style={{ width: collapsed ? 44 : width }}>
+  const over = !collapsed && isNarrow()
+  return <aside aria-label={title} className={`relative flex shrink-0 flex-col border-x border-stone-200 bg-white ${over ? `!absolute inset-y-0 z-20 shadow-xl ${side === 'left' ? 'left-0' : 'right-0'}` : ''}`}
+    style={{ width: collapsed ? 44 : over ? `min(${width}px, 88vw)` : width }}>
     <header className="flex min-h-11 shrink-0 items-center justify-between gap-2 border-b border-stone-200 px-2">
       {!collapsed && <h2 className="text-xs font-semibold uppercase tracking-wider text-stone-600">{title}</h2>}
       <button type="button" aria-expanded={!collapsed} aria-controls={id} aria-label={`${collapsed ? 'Expand' : 'Collapse'} ${title}`}

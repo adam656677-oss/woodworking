@@ -1,0 +1,43 @@
+{
+  "id": "desk-organizer",
+  "name": "Desk organizer",
+  "level": 2,
+  "stars": 2,
+  "minutes": 120,
+  "kind": "useful",
+  "picture": "desk-organizer",
+  "blurb": "Three slots for notebooks, mail or tablets.",
+  "tools": [
+    "tape-measure",
+    "square",
+    "pencil",
+    "hand-saw",
+    "miter-box",
+    "glue",
+    "clamps",
+    "sandpaper",
+    "finish-rag"
+  ],
+  "steps": [
+    {
+      "text": "Saw a 12 inch base from the 1x6 and a 12 inch back from the 1x4.",
+      "tool": "hand-saw"
+    },
+    {
+      "text": "Saw four 4-3/4 inch pieces from the 1x4 for the two ends and two dividers.",
+      "tool": "hand-saw"
+    },
+    {
+      "text": "Glue the back onto the base along the back edge and clamp it.",
+      "tool": "clamps"
+    },
+    {
+      "text": "Glue the ends and dividers in, 4 inches apart, against the back. Check each one with the square.",
+      "tool": "square"
+    },
+    {
+      "text": "Let the glue dry an hour, then sand and finish.",
+      "tool": "sandpaper"
+    }
+  ]
+}

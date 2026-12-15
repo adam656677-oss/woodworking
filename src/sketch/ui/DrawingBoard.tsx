@@ -101,6 +101,8 @@ function PreciseBoard() {
   const tool = useDraw(s => s.tool)
   const message = useDraw(s => s.message)
   const kidsDraw = useDraw(s => s.context.kids)
+  // Editing one part's shape or a turning profile: not a drawing of a whole piece.
+  const shapingPart = useDraw(s => !!s.context.boardId)
   const [ask, setAsk] = useState<Dialog | null>(null)
   const [view, setView] = useState<View>({ scale: 24, ox: 80, oy: 500 })
   const box = useRef<HTMLDivElement>(null)
@@ -157,7 +159,7 @@ function PreciseBoard() {
         </div>
       )}
       <div className="flex min-h-0 flex-1">
-        <ToolBar onOffset={onOffset} />
+        <ToolBar onOffset={onOffset} project={!kidsDraw && !shapingPart} />
         <div ref={box} className="relative min-w-0 flex-1">
           <Canvas onAsk={setAsk} view={view} setView={setView} />
           {ask && <AskDialog ask={ask} onClose={() => setAsk(null)} />}

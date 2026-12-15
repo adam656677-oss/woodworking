@@ -1,0 +1,49 @@
+{
+  "id": "marble-run",
+  "name": "Marble run wall",
+  "level": 2,
+  "stars": 2,
+  "minutes": 150,
+  "kind": "toy",
+  "picture": "marble-run",
+  "blurb": "A board of zig-zag ramps that a marble rolls down.",
+  "tools": [
+    "tape-measure",
+    "square",
+    "pencil",
+    "hand-saw",
+    "miter-box",
+    "drill",
+    "screwdriver",
+    "sandpaper"
+  ],
+  "steps": [
+    {
+      "text": "Saw a 24 inch backboard from the 1x12.",
+      "tool": "hand-saw"
+    },
+    {
+      "text": "Saw four 9 inch ramps from the 1x2.",
+      "tool": "hand-saw"
+    },
+    {
+      "text": "Mark four ramp lines on the backboard, each sloping down about 1 inch, left and right in turn.",
+      "tool": "pencil"
+    },
+    {
+      "text": "Drill two pilot holes through the backboard on each ramp line, from the front.",
+      "tool": "drill"
+    },
+    {
+      "text": "Hold each ramp on its line and drive two screws through from the back.",
+      "tool": "screwdriver"
+    },
+    {
+      "text": "Leave a gap at the low end of each ramp so the marble drops to the next one."
+    },
+    {
+      "text": "Sand the ramp tops smooth and test it with a marble.",
+      "tool": "sandpaper"
+    }
+  ]
+}

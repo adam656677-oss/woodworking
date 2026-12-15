@@ -47,6 +47,8 @@ type Features = {
   holes: { u: number; v: number; d: number; depth?: number; face?: 'top' | 'bottom' }[]
   ends: { start: { miter: number; bevel: number }; end: { miter: number; bevel: number } }
   edges: { left: number; right: number }
+  /** Shapes cut by the 3D modeling tools, as written (parts with them only match the same cuts the same way round). */
+  model?: string
 }
 
 const r6 = (n: number) => Math.round(n * 1e6) / 1e6
@@ -62,7 +64,8 @@ function featuresOf(project: Project, b: Board): Features {
     grooves,
     holes: b.holes.map(h => ({ u: h.u, v: h.v, d: h.diameter, ...(h.depth !== undefined ? { depth: h.depth, face: h.face ?? 'top' } : {}) })),
     ends: { start: { ...b.endCuts.start }, end: { ...b.endCuts.end } },
-    edges: { ...b.edgeBevels }
+    edges: { ...b.edgeBevels },
+    ...(b.modelCuts?.length ? { model: JSON.stringify(b.modelCuts.map(m => [m.axis, r6(m.from), r6(m.to), m.poly.map(q => q.map(r6))]).sort()) } : {})
   }
 }
 
@@ -75,7 +78,8 @@ function reflect(f: Features, axis: 'x' | 'y' | 'z', b: Board): Features {
       grooves: f.grooves.map(g => (g.face === 'left' || g.face === 'right' ? { ...g, face: g.face === 'left' ? 'right' : 'left' } : g.along === 'length' ? { ...g, a: W - g.b, b: W - g.a } : g)),
       holes: f.holes.map(h => ({ ...h, u: W - h.u })),
       ends: { start: { ...f.ends.start, miter: -f.ends.start.miter }, end: { ...f.ends.end, miter: -f.ends.end.miter } },
-      edges: { left: f.edges.right, right: f.edges.left }
+      edges: { left: f.edges.right, right: f.edges.left },
+      model: f.model
     }
   }
   if (axis === 'y') {
@@ -83,14 +87,16 @@ function reflect(f: Features, axis: 'x' | 'y' | 'z', b: Board): Features {
       grooves: f.grooves.map(g => (g.along === 'width' ? { ...g, a: L - g.b, b: L - g.a } : g)),
       holes: f.holes.map(h => ({ ...h, v: L - h.v })),
       ends: { start: f.ends.end, end: f.ends.start },
-      edges: f.edges
+      edges: f.edges,
+      model: f.model
     }
   }
   return {
     grooves: f.grooves.map(g => (g.face === 'left' || g.face === 'right' ? { ...g, a: b.thickness - g.b, b: b.thickness - g.a } : { ...g, face: g.face === 'top' ? 'bottom' : 'top' })),
     holes: f.holes.map(h => (h.face ? { ...h, face: h.face === 'top' ? 'bottom' : 'top' } : h)),
     ends: { start: { ...f.ends.start, bevel: -f.ends.start.bevel }, end: { ...f.ends.end, bevel: -f.ends.end.bevel } },
-    edges: { left: -f.edges.left, right: -f.edges.right }
+    edges: { left: -f.edges.left, right: -f.edges.right },
+    model: f.model
   }
 }
 
@@ -98,7 +104,7 @@ function signature(f: Features): string {
   const grooves = f.grooves.map(g => [g.type, g.along, r6(g.a), r6(g.b), r6(g.depth), g.face].join(':')).sort()
   const holes = f.holes.map(h => [r6(h.u), r6(h.v), r6(h.d), h.depth === undefined ? '' : r6(h.depth), h.face ?? ''].join(':')).sort()
   const z = (n: number) => r6(n) || 0
-  return JSON.stringify([grooves, holes, [f.ends.start.miter, f.ends.start.bevel, f.ends.end.miter, f.ends.end.bevel].map(z), [f.edges.left, f.edges.right].map(z)])
+  return JSON.stringify([grooves, holes, [f.ends.start.miter, f.ends.start.bevel, f.ends.end.miter, f.ends.end.bevel].map(z), [f.edges.left, f.edges.right].map(z), f.model ?? null])
 }
 
 /** The same signature for every way the part can be turned over or end-for-end. */

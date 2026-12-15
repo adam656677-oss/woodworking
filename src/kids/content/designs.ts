@@ -166,6 +166,216 @@ function phoneStand(p: Project): Built {
   return { boards: [base, lip, back], joints: [butt(base, lip, GLUE), butt(base, back, screws(2))] }
 }
 
+// ---- More projects: easy (Sawdust Starter), medium (Builder) and hard (Craftsman). ----
+
+function toyBoat(p: Project): Built {
+  // A 2x4 hull with a 2x2 cabin glued and nailed on top. The bow is sawn to a point.
+  const hull = makeBoard('Hull', woodOf(p.woods, '2x4'), 3.5, 10, ORIENT.flatX, { x: 0, y: 0, z: 0 })
+  const cabin = makeBoard('Cabin', woodOf(p.woods, '2x2'), 1.5, 4, ORIENT.flatX, { x: 2, y: 1, z: 1.5 })
+  return { boards: [hull, cabin], joints: [butt(hull, cabin, nails(2))] }
+}
+
+function bugHotel(p: Project): Built {
+  // An open 1x6 box with a shelf in the middle, to be stuffed with sticks, pine cones and bark.
+  const w = woodOf(p.woods, '1x6')
+  const floor = makeBoard('Floor', w, 5.5, 8, ORIENT.flatX, { x: 0, y: 0, z: 0 })
+  const left = makeBoard('Side', w, 5.5, 8, ORIENT.uprightY, { x: 0, y: 0, z: 0.75 })
+  const right = makeBoard('Side', w, 5.5, 8, ORIENT.uprightY, { x: 7.25, y: 0, z: 0.75 })
+  const shelf = makeBoard('Shelf', w, 5.5, 6.5, ORIENT.flatX, { x: 0.75, y: 0, z: 4.5 })
+  const roof = makeBoard('Roof', w, 5.5, 8, ORIENT.flatX, { x: 0, y: 0, z: 8.75 })
+  return {
+    boards: [floor, left, right, shelf, roof],
+    joints: [butt(floor, left, nails(2)), butt(floor, right, nails(2)), butt(roof, left, nails(2)), butt(roof, right, nails(2)), butt(left, shelf, nails(2)), butt(right, shelf, nails(2))]
+  }
+}
+
+function blocks(p: Project): Built {
+  // A starter set: four 2x4 cubes-ish, four long 2x4 blocks and four little 2x2 cubes.
+  const w4 = woodOf(p.woods, '2x4'), w2 = woodOf(p.woods, '2x2')
+  const boards: Board[] = []
+  for (let i = 0; i < 4; i++) boards.push(makeBoard('Square block', w4, 3.5, 3.5, ORIENT.flatX, { x: i * 4.5, y: 0, z: 0 }))
+  for (let i = 0; i < 4; i++) boards.push(makeBoard('Long block', w4, 3.5, 7, ORIENT.flatX, { x: (i % 2) * 8, y: 4.5 + Math.floor(i / 2) * 4.5, z: 0 }))
+  for (let i = 0; i < 4; i++) boards.push(makeBoard('Little cube', w2, 1.5, 1.5, ORIENT.flatX, { x: i * 2.5, y: 14, z: 0 }))
+  return { boards, joints: [] }
+}
+
+function stringArt(p: Project): Built {
+  return { boards: [makeBoard('Board', woodOf(p.woods, '1x8'), 7.25, 12, ORIENT.flatX, { x: 0, y: 0, z: 0 })], joints: [] }
+}
+
+function plantMarkers(p: Project): Built {
+  const w = woodOf(p.woods, '1x2')
+  return { boards: [0, 1, 2, 3, 4, 5].map(i => makeBoard('Marker', w, 1.5, 10, ORIENT.flatY, { x: i * 2.5, y: 0, z: 0 })), joints: [] }
+}
+
+function feederTray(p: Project): Built {
+  // A 1x8 floor with a 1x2 rim nailed around the top so seed doesn't blow off.
+  const floor = makeBoard('Floor', woodOf(p.woods, '1x8'), 7.25, 12, ORIENT.flatX, { x: 0, y: 0, z: 0 })
+  const w2 = woodOf(p.woods, '1x2')
+  const front = makeBoard('Long rim', w2, 1.5, 12, ORIENT.wallX, { x: 0, y: 0, z: 0.75 })
+  const back = makeBoard('Long rim', w2, 1.5, 12, ORIENT.wallX, { x: 0, y: 6.5, z: 0.75 })
+  const endA = makeBoard('Short rim', w2, 1.5, 5.75, ORIENT.wallY, { x: 0, y: 0.75, z: 0.75 })
+  const endB = makeBoard('Short rim', w2, 1.5, 5.75, ORIENT.wallY, { x: 11.25, y: 0.75, z: 0.75 })
+  return {
+    boards: [floor, front, back, endA, endB],
+    joints: [butt(floor, front, nails(3)), butt(floor, back, nails(3)), butt(floor, endA, nails(2)), butt(floor, endB, nails(2))]
+  }
+}
+
+function nameSign(p: Project): Built {
+  return { boards: [makeBoard('Sign', woodOf(p.woods, '1x6'), 5.5, 16, ORIENT.flatX, { x: 0, y: 0, z: 0 })], joints: [] }
+}
+
+function stepStool(p: Project): Built {
+  // Two 1x10 legs, a 1x10 top and two 1x4 aprons that keep it from racking. Glued and screwed.
+  const w10 = woodOf(p.woods, '1x10'), w4 = woodOf(p.woods, '1x4')
+  const H = 8.25
+  const legA = makeBoard('Leg', w10, 9.25, H, ORIENT.uprightY, { x: 1.5, y: 0, z: 0 })
+  const legB = makeBoard('Leg', w10, 9.25, H, ORIENT.uprightY, { x: 13.75, y: 0, z: 0 })
+  const top = makeBoard('Top', w10, 9.25, 16, ORIENT.flatX, { x: 0, y: 0, z: H })
+  const front = makeBoard('Apron', w4, 3.5, 11.5, ORIENT.wallX, { x: 2.25, y: 0, z: H - 3.5 })
+  const back = makeBoard('Apron', w4, 3.5, 11.5, ORIENT.wallX, { x: 2.25, y: 8.5, z: H - 3.5 })
+  return {
+    boards: [legA, legB, top, front, back],
+    joints: [
+      butt(top, legA, screws(3)), butt(top, legB, screws(3)), butt(top, front, screws(3)), butt(top, back, screws(3)),
+      butt(legA, front, screws(2)), butt(legB, front, screws(2)), butt(legA, back, screws(2)), butt(legB, back, screws(2))
+    ]
+  }
+}
+
+function raceCar(p: Project): Built {
+  // A 2x4 body with a 2x2 cockpit. Axle holes go through the body's sides; wheels are bought toy wheels.
+  const body = makeBoard('Body', woodOf(p.woods, '2x4'), 3.5, 7, ORIENT.flatX, { x: 0, y: 0, z: 0 })
+  const cockpit = makeBoard('Cockpit', woodOf(p.woods, '2x2'), 1.5, 2.5, ORIENT.flatX, { x: 3, y: 1, z: 1.5 })
+  return { boards: [body, cockpit], joints: [butt(body, cockpit, GLUE)] }
+}
+
+function pegRack(p: Project): Built {
+  // A 1x4 board with five 1/2" holes for dowel pegs, hung on the wall with two screws.
+  const holes = [3, 6, 9, 12, 15].map(v => ({ diameter: 0.5, u: 1.75, v }))
+  return { boards: [makeBoard('Rack', woodOf(p.woods, '1x4'), 3.5, 18, ORIENT.wallX, { x: 0, y: 0, z: 0 }, { holes })], joints: [] }
+}
+
+function deskOrganizer(p: Project): Built {
+  // A 1x6 base, a 1x4 back and ends, and two dividers that make three slots.
+  const w6 = woodOf(p.woods, '1x6'), w4 = woodOf(p.woods, '1x4')
+  const base = makeBoard('Base', w6, 5.5, 12, ORIENT.flatX, { x: 0, y: 0, z: 0 })
+  const back = makeBoard('Back', w4, 3.5, 12, ORIENT.wallX, { x: 0, y: 4.75, z: 0.75 })
+  const parts = [0, 4, 8, 11.25].map((x, i) => makeBoard(i === 0 || i === 3 ? 'End' : 'Divider', w4, 3.5, 4.75, ORIENT.wallY, { x, y: 0, z: 0.75 }))
+  return {
+    boards: [base, back, ...parts],
+    joints: [butt(base, back, GLUE), ...parts.flatMap(d => [butt(base, d, GLUE), butt(back, d, GLUE)])]
+  }
+}
+
+function ringToss(p: Project): Built {
+  // A 1x8 base with a 2x2 post screwed up from underneath. Rope rings are tied, not made of wood.
+  const base = makeBoard('Base', woodOf(p.woods, '1x8'), 7.25, 10, ORIENT.flatX, { x: 0, y: 0, z: 0 })
+  const post = makeBoard('Post', woodOf(p.woods, '2x2'), 1.5, 12, ORIENT.uprightY, { x: 4.25, y: 2.875, z: 0.75 })
+  return { boards: [base, post], joints: [butt(base, post, screws(2))] }
+}
+
+function marbleRun(p: Project): Built {
+  // A 1x12 backboard standing up, with four 1x2 ramps screwed on from behind, each sloping the other way.
+  const back = makeBoard('Backboard', woodOf(p.woods, '1x12'), 11.25, 24, ORIENT.uprightX, { x: 0, y: 0.75, z: 0 })
+  const w2 = woodOf(p.woods, '1x2')
+  const ramps = [4, 9, 14, 19].map((z, i) => makeBoard('Ramp', w2, 1.5, 9, ORIENT.wallX, { x: i % 2 ? 2.25 : 0, y: 0, z }))
+  return { boards: [back, ...ramps], joints: ramps.map(r => butt(back, r, screws(2))) }
+}
+
+function coveredFeeder(p: Project): Built {
+  // A 1x8 floor, four 2x2 corner posts and a 1x8 roof that overhangs to keep seed dry.
+  const w8 = woodOf(p.woods, '1x8'), w2 = woodOf(p.woods, '2x2')
+  const floor = makeBoard('Floor', w8, 7.25, 10, ORIENT.flatX, { x: 0, y: 0, z: 0 })
+  const posts = [[0, 0], [8.5, 0], [0, 5.75], [8.5, 5.75]].map(([x, y]) => makeBoard('Post', w2, 1.5, 8, ORIENT.uprightY, { x, y, z: 0.75 }))
+  const roof = makeBoard('Roof', w8, 7.25, 12, ORIENT.flatX, { x: -1, y: 0, z: 8.75 })
+  return { boards: [floor, ...posts, roof], joints: posts.flatMap(q => [butt(floor, q, screws(1)), butt(roof, q, screws(1))]) }
+}
+
+function animalPuzzle(p: Project): Built {
+  // One 1x8 board; the animal and its pieces are cut on the scroll saw from the printed pattern.
+  return { boards: [makeBoard('Puzzle board', woodOf(p.woods, '1x8'), 7.25, 10, ORIENT.flatX, { x: 0, y: 0, z: 0 })], joints: [] }
+}
+
+function treasureBox(p: Project): Built {
+  // A 1x6 box on a 1x8 bottom, with a 1x8 lid on two small hinges.
+  const w6 = woodOf(p.woods, '1x6'), w8 = woodOf(p.woods, '1x8')
+  const bottom = makeBoard('Bottom', w8, 7.25, 12, ORIENT.flatX, { x: 0, y: 0, z: 0 })
+  const front = makeBoard('Side', w6, 5.5, 12, ORIENT.wallX, { x: 0, y: 0, z: 0.75 })
+  const back = makeBoard('Side', w6, 5.5, 12, ORIENT.wallX, { x: 0, y: 6.5, z: 0.75 })
+  const endA = makeBoard('End', w6, 5.5, 5.75, ORIENT.wallY, { x: 0, y: 0.75, z: 0.75 })
+  const endB = makeBoard('End', w6, 5.5, 5.75, ORIENT.wallY, { x: 11.25, y: 0.75, z: 0.75 })
+  const lid = makeBoard('Lid', w8, 7.25, 12, ORIENT.flatX, { x: 0, y: 0, z: 6.25 })
+  return {
+    boards: [bottom, front, back, endA, endB, lid],
+    joints: [
+      butt(front, endA, screws(2)), butt(front, endB, screws(2)), butt(back, endA, screws(2)), butt(back, endB, screws(2)),
+      butt(bottom, front, screws(3)), butt(bottom, back, screws(3))
+    ]
+  }
+}
+
+function bandShooter(p: Project): Built {
+  // A 1x2 barrel glued and screwed onto a 1x3 handle. The trigger is a clothespin glued to the back.
+  const handle = makeBoard('Handle', woodOf(p.woods, '1x3'), 2.5, 5, ORIENT.uprightX, { x: 0, y: 0.375, z: 0 })
+  const barrel = makeBoard('Barrel', woodOf(p.woods, '1x2'), 1.5, 12, ORIENT.flatX, { x: 0, y: 0, z: 5 })
+  return { boards: [handle, barrel], joints: [butt(barrel, handle, screws(2))] }
+}
+
+function catapult(p: Project): Built {
+  // A 1x4 base, two 1x2 uprights with a crossbar, and a 1x2 arm that pivots on a bolt between them.
+  const w4 = woodOf(p.woods, '1x4'), w2 = woodOf(p.woods, '1x2')
+  const base = makeBoard('Base', w4, 3.5, 14, ORIENT.flatX, { x: 0, y: 0, z: 0 })
+  const upA = makeBoard('Upright', w2, 1.5, 6, ORIENT.uprightX, { x: 6, y: 0, z: 0.75 })
+  const upB = makeBoard('Upright', w2, 1.5, 6, ORIENT.uprightX, { x: 6, y: 2.75, z: 0.75 })
+  const bar = makeBoard('Crossbar', w2, 1.5, 3.5, ORIENT.flatY, { x: 6, y: 0, z: 6.75 })
+  const arm = makeBoard('Arm', w2, 1.5, 12, ORIENT.flatX, { x: 1, y: 1, z: 0.75 })
+  return { boards: [base, upA, upB, bar, arm], joints: [butt(base, upA, screws(2)), butt(base, upB, screws(2)), butt(bar, upA, screws(1)), butt(bar, upB, screws(1))] }
+}
+
+function bookcase(p: Project): Built {
+  // Two 1x10 sides and three 1x10 shelves, glued and screwed through the sides.
+  const w = woodOf(p.woods, '1x10')
+  const H = 24
+  const left = makeBoard('Side', w, 9.25, H, ORIENT.uprightY, { x: 0, y: 0, z: 0 })
+  const right = makeBoard('Side', w, 9.25, H, ORIENT.uprightY, { x: 17.25, y: 0, z: 0 })
+  const shelves = [2, 12, H - 0.75].map(z => makeBoard('Shelf', w, 9.25, 16.5, ORIENT.flatX, { x: 0.75, y: 0, z }))
+  return { boards: [left, right, ...shelves], joints: shelves.flatMap(s => [butt(left, s, screws(3)), butt(right, s, screws(3))]) }
+}
+
+function dollhouse(p: Project): Built {
+  // Two 1x12 walls, a floor, a middle floor and a flat roof: two rooms you can reach into from the front.
+  const w = woodOf(p.woods, '1x12')
+  const floor = makeBoard('Floor', w, 11.25, 18, ORIENT.flatX, { x: 0, y: 0, z: 0 })
+  const left = makeBoard('Wall', w, 11.25, 18, ORIENT.uprightY, { x: 0, y: 0, z: 0.75 })
+  const right = makeBoard('Wall', w, 11.25, 18, ORIENT.uprightY, { x: 17.25, y: 0, z: 0.75 })
+  const middle = makeBoard('Upstairs floor', w, 11.25, 16.5, ORIENT.flatX, { x: 0.75, y: 0, z: 9 })
+  const roof = makeBoard('Roof', w, 11.25, 18, ORIENT.flatX, { x: 0, y: 0, z: 18.75 })
+  return {
+    boards: [floor, left, right, middle, roof],
+    joints: [butt(floor, left, screws(3)), butt(floor, right, screws(3)), butt(roof, left, screws(3)), butt(roof, right, screws(3)), butt(left, middle, screws(2)), butt(right, middle, screws(2))]
+  }
+}
+
+function kidBench(p: Project): Built {
+  // A 1x10 top on two 1x10 legs (with jigsaw-cut arches at the bottom) and a 1x4 apron front and back.
+  const w10 = woodOf(p.woods, '1x10'), w4 = woodOf(p.woods, '1x4')
+  const H = 11.25
+  const legA = makeBoard('Leg', w10, 9.25, H, ORIENT.uprightY, { x: 2, y: 0, z: 0 })
+  const legB = makeBoard('Leg', w10, 9.25, H, ORIENT.uprightY, { x: 21.25, y: 0, z: 0 })
+  const top = makeBoard('Seat', w10, 9.25, 24, ORIENT.flatX, { x: 0, y: 0, z: H })
+  const front = makeBoard('Apron', w4, 3.5, 18.5, ORIENT.wallX, { x: 2.75, y: 0, z: H - 3.5 })
+  const back = makeBoard('Apron', w4, 3.5, 18.5, ORIENT.wallX, { x: 2.75, y: 8.5, z: H - 3.5 })
+  return {
+    boards: [legA, legB, top, front, back],
+    joints: [
+      butt(top, legA, screws(3)), butt(top, legB, screws(3)), butt(top, front, screws(3)), butt(top, back, screws(3)),
+      butt(legA, front, screws(2)), butt(legB, front, screws(2)), butt(legA, back, screws(2)), butt(legB, back, screws(2))
+    ]
+  }
+}
+
 export const DESIGNS: Record<string, (p: Project) => Built> = {
   coasters, bookends, planter, 'phone-stand': phoneStand,
   'pencil-holder': pencilHolder,
@@ -173,7 +383,13 @@ export const DESIGNS: Record<string, (p: Project) => Built> = {
   birdhouse,
   'picture-frame': pictureFrame,
   toolbox,
-  'finish-sampler': finishSampler
+  'finish-sampler': finishSampler,
+  'toy-boat': toyBoat, 'bug-hotel': bugHotel, blocks, 'string-art': stringArt, 'plant-markers': plantMarkers,
+  'feeder-tray': feederTray, 'name-sign': nameSign,
+  'step-stool': stepStool, 'race-car': raceCar, 'peg-rack': pegRack, 'desk-organizer': deskOrganizer,
+  'ring-toss': ringToss, 'marble-run': marbleRun, 'covered-feeder': coveredFeeder,
+  'animal-puzzle': animalPuzzle, 'treasure-box': treasureBox, 'band-shooter': bandShooter, catapult,
+  bookcase, dollhouse, 'kid-bench': kidBench
 }
 
 /** A fresh project holding the starter project's design. */

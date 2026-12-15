@@ -1,5 +1,6 @@
 // Shop Mode: one step at a time in very large type, for the bench.
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { stepSafety } from '../../safety/safety'
 import { hasVoice, speak, stop } from '../../kids/speech'
 import { addMinutes, toggleDone } from '../steps'
 import { shop, useShop } from '../shopStore'
@@ -79,6 +80,11 @@ export function ShopMode() {
             </table>
           )}
           {step.tools.length > 0 && <p style={fs(24)} className="text-stone-700"><b>Tools:</b> {step.tools.join(', ')}</p>}
+          {stepSafety(step).length > 0 && (
+            <ul aria-label="Safety for this step" style={fs(22)} className="rounded-lg border-2 border-red-300 bg-red-50 px-4 py-2 text-red-900">
+              {stepSafety(step).map(s => <li key={s}>⚠ {s}</li>)}
+            </ul>
+          )}
         </section>
         {(step.photo || (session.picture && step.boardIds?.length)) && (
           <aside className="flex w-[42%] shrink-0 items-center justify-center rounded-xl border-2 border-stone-300 bg-stone-50">

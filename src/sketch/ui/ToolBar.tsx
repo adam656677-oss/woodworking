@@ -1,3 +1,5 @@
+import { useState } from 'react'
+import { ToProjectDialog } from './ToProject'
 import { draw, useDraw, type Tool } from '../drawStore'
 
 const DRAW: [Tool, string, string, string?][] = [
@@ -57,7 +59,9 @@ function ToolButton({ t, icon, label, keyName }: { t: Tool; icon: string; label:
   )
 }
 
-export function ToolBar({ onOffset }: { onOffset(): void }) {
+export function ToolBar({ onOffset, project = false }: { onOffset(): void; /** Offer to turn the drawing into a project (not for a part's shape or a turning profile). */ project?: boolean }) {
+  const [toProject, setToProject] = useState(false)
+  const empty = useDraw(s => s.sketch.entities.length === 0)
   const selection = useDraw(s => s.selection)
   const canUndo = useDraw(s => s.past.length > 0)
   const canRedo = useDraw(s => s.future.length > 0)
@@ -78,6 +82,12 @@ export function ToolBar({ onOffset }: { onOffset(): void }) {
         <button disabled={!canUndo} onClick={() => s.undo()} className="flex-1 rounded border border-stone-300 px-2 py-1 text-sm disabled:opacity-40" title="Ctrl+Z">Undo</button>
         <button disabled={!canRedo} onClick={() => s.redo()} className="flex-1 rounded border border-stone-300 px-2 py-1 text-sm disabled:opacity-40" title="Ctrl+Y">Redo</button>
       </div>
+      {project && <>
+        <h2 className="mt-3 px-1 text-xs font-semibold uppercase text-stone-500">Make</h2>
+        <button disabled={empty} onClick={() => setToProject(true)} title="Read the drawing as the front of a piece: each board becomes a part, then see it in 3D with blueprints"
+          className="rounded bg-amber-700 px-2 py-1.5 text-left text-sm font-semibold text-white disabled:opacity-40">📐 Turn my drawing into a project…</button>
+        {toProject && <ToProjectDialog onClose={() => setToProject(false)} />}
+      </>}
     </nav>
   )
 }

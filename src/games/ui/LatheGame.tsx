@@ -4,6 +4,7 @@ import { cut, LATHE_TARGETS, newBlank, SAMPLES, score, TOOL_REACH, type Blank } 
 import { GamePage, svgPoint } from './common'
 
 const W = 720, H = 300, L = 60, R = W - 60, MID = H / 2, MAXR = 110
+const LEVELS = ['Easy', 'Medium', 'Hard'] as const
 
 export function LatheGame() {
   const [tid, setTid] = useState(LATHE_TARGETS[0].id)
@@ -44,7 +45,7 @@ export function LatheGame() {
   return (
     <GamePage title="Lathe Turning" how="Press and hold on the spinning wood to cut it with the gouge. Shape it to the dashed line — slowly! Don't go past the line. On a real lathe, a grown-up runs the machine, and the tool always rests on the tool rest.">
       <div className="mb-3 flex flex-wrap gap-2">
-        {LATHE_TARGETS.map(t => <button key={t.id} aria-pressed={tid === t.id} onClick={() => { setTid(t.id); setBlank(newBlank()); setDone(false) }} className={`rounded-xl px-4 py-2 text-lg font-semibold ${tid === t.id ? 'bg-sky-600 text-white' : 'bg-white'}`}>{t.name}</button>)}
+        {LEVELS.flatMap(lv => LATHE_TARGETS.filter(t => t.level === lv)).map(t => <button key={t.id} aria-label={`${t.name} (${t.level})`} aria-pressed={tid === t.id} onClick={() => { setTid(t.id); setBlank(newBlank()); setDone(false) }} className={`flex flex-col items-center rounded-xl px-4 py-1 text-lg font-semibold ${tid === t.id ? 'bg-sky-600 text-white' : 'bg-white'}`}>{t.name}<span className="text-xs font-normal">{t.level}</span></button>)}
       </div>
       <svg ref={svg} role="img" aria-label="Lathe" viewBox={`0 0 ${W} ${H}`} className="w-full max-w-4xl touch-none select-none rounded-2xl bg-stone-100 shadow"
         onPointerDown={e => { if (done) return; (e.target as Element).setPointerCapture?.(e.pointerId); tool.current = where(e); setGouge(tool.current) }}

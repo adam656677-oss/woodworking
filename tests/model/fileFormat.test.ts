@@ -72,7 +72,8 @@ test('migrate upgrades an older object with injected migrations', () => {
     8: r => ({ ...r, formatVersion: 9 }),
     9: r => ({ ...r, formatVersion: 10 }),
     10: r => ({ ...r, formatVersion: 11 }),
-    11: r => ({ ...r, formatVersion: 12 })
+    11: r => ({ ...r, formatVersion: 12 }),
+    12: r => ({ ...r, formatVersion: 13 })
   })
   expect(up.formatVersion).toBe(FORMAT_VERSION)
   expect(up.sketches).toEqual([])

@@ -1,0 +1,50 @@
+{
+  "id": "catapult",
+  "name": "Tabletop catapult",
+  "level": 3,
+  "stars": 2,
+  "minutes": 180,
+  "kind": "toy",
+  "picture": "catapult",
+  "blurb": "Launch mini marshmallows across the room and learn about levers.",
+  "tools": [
+    "tape-measure",
+    "square",
+    "pencil",
+    "hand-saw",
+    "miter-box",
+    "drill",
+    "screwdriver",
+    "sandpaper"
+  ],
+  "steps": [
+    {
+      "text": "Saw a 14 inch base from the 1x4.",
+      "tool": "hand-saw"
+    },
+    {
+      "text": "Saw two 6 inch uprights, a 3-1/2 inch crossbar and a 12 inch arm from the 1x2.",
+      "tool": "hand-saw"
+    },
+    {
+      "text": "Drill pilot holes up through the base where the uprights stand.",
+      "tool": "drill"
+    },
+    {
+      "text": "Screw the uprights to the base, 1-1/2 inches apart, from underneath.",
+      "tool": "screwdriver"
+    },
+    {
+      "text": "Screw the crossbar across their tops. The arm hits it when it swings up.",
+      "tool": "screwdriver"
+    },
+    {
+      "text": "Drill a hole through both uprights and the arm, and bolt the arm in so it swings.",
+      "tool": "drill"
+    },
+    {
+      "text": "Glue a bottle cap on the arm end, hook a rubber band from the arm to the base, and test it.",
+      "tool": "glue"
+    }
+  ]
+}

@@ -50,7 +50,7 @@ export type AaApi = {
   smartSetKey(key: string | null): Promise<void>
   smartSetModel(model: string): Promise<void>
   /** One online helper request (only when the user presses its button); the helper's JSON answer, unchecked. */
-  smartAsk(task: { task: 'photoPlan'; image: string; known: string } | { task: 'woodId'; image: string } | { task: 'describe'; text: string; templates: string }): Promise<unknown>
+  smartAsk(task: { task: 'photoPlan'; image: string; known: string; sketch?: boolean } | { task: 'woodId'; image: string } | { task: 'treeId'; mode: 'tree' | 'board'; photos: { part: string; image: string }[]; answers: string; woods: string } | { task: 'describe'; text: string; templates: string } | { task: 'chat'; text: string; design: string; templates: string; species: string; history: { from: 'user' | 'helper'; text: string }[] }): Promise<unknown>
   /** Backs up everything (app data and the projects folder) to a file the user picks. */
   backup(): Promise<{ path: string; files: number; skipped: string[] } | null>
   /** Restores from a backup file the user picks; replaced files are kept aside in a _before-restore folder. */
@@ -111,10 +111,22 @@ export type AaApi = {
   plansOcr(bytes: Uint8Array, page: number): Promise<TextLine[]>
   /** Open a web page once and save it as a PDF; rejects with 'web' on failure. */
   plansCapture(url: string): Promise<Uint8Array>
+  /** Offline photo ID: whether its model is downloaded and kept on this device. */
+  woodModelStatus?(): Promise<{ ready: boolean }>
+  /** Download and keep the photo ID model (checked before it is kept); rejects with a plain-words message. */
+  woodModelDownload?(): Promise<void>
+  /** Download progress for woodModelDownload, in bytes. */
+  onWoodModelProgress?(cb: (done: number, total: number) => void): void
+  /** The kept model's bytes, or null when it isn't downloaded. */
+  woodModelLoad?(): Promise<Uint8Array | null>
+  /** Delete the kept model to free the space. */
+  woodModelRemove?(): Promise<void>
 }
 
 declare global {
   interface Window {
     aa: AaApi
+    /** Set by the web version (phone, tablet and browser), so text can say "this browser" instead of Windows. */
+    aaWeb?: boolean
   }
 }

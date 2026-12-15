@@ -1,0 +1,41 @@
+{
+  "id": "feeder-tray",
+  "name": "Bird feeder tray",
+  "level": 1,
+  "stars": 1,
+  "minutes": 60,
+  "kind": "outdoors",
+  "picture": "feeder-tray",
+  "blurb": "A flat tray with a rim, for seed on a fence post or a table.",
+  "tools": [
+    "tape-measure",
+    "square",
+    "pencil",
+    "hand-saw",
+    "miter-box",
+    "hammer",
+    "sandpaper"
+  ],
+  "steps": [
+    {
+      "text": "Saw a 12 inch floor from the 1x8.",
+      "tool": "hand-saw"
+    },
+    {
+      "text": "Saw two 12 inch and two 5-3/4 inch rims from the 1x2.",
+      "tool": "hand-saw"
+    },
+    {
+      "text": "Stand the long rims on the floor edges and nail up through the floor into them.",
+      "tool": "hammer"
+    },
+    {
+      "text": "Fit the short rims between them at the ends and nail them the same way.",
+      "tool": "hammer"
+    },
+    {
+      "text": "Sand the top edges. Leave the wood bare so it is safe for birds.",
+      "tool": "sandpaper"
+    }
+  ]
+}

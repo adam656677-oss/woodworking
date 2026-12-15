@@ -34,6 +34,8 @@ export const DRAWING_TOOL_KEYS: Record<string, { tool: string; name: string }> =
 }
 
 export const SHORTCUTS: Shortcut[] = [
+  { id: 'calc-search', keys: ['Enter'], does: 'In the calculator search box, open the best match.', area: 'Menus, panels and boxes',
+    handlers: [{ file: 'src/tools/ui/CalcHub.tsx', has: ["e.key === 'Enter'"] }] },
   { id: 'help', keys: ['F1'], does: 'Open Help for the screen you are on.', area: 'Everywhere', kids: true,
     handlers: [{ file: 'src/help/ui/HelpHost.tsx', has: ["'F1'"] }] },
   { id: 'close-window', keys: ['Esc'], does: 'Close the window that is open (Help, Drawings, Build plan, Share, Smart Helpers, Save a picture).', area: 'Everywhere', kids: true,
@@ -59,6 +61,10 @@ export const SHORTCUTS: Shortcut[] = [
     handlers: [{ file: D, has: ["e.key === 'Delete'", 'deleteBoards'] }] },
   { id: 'cancel-tool', keys: ['Esc'], does: 'Stop measuring, or stop placing a note or picking points on a picture.', area: 'Design screen', kids: true,
     handlers: [{ file: D, has: ["e.key === 'Escape'", 'measuring: false'] }] },
+  { id: 'model-cancel', keys: ['Esc'], does: 'In Custom modeling, drop the shape you are drawing (or the face you picked); press it again to put the tool down.', area: '3D view and parts list',
+    handlers: [{ file: 'src/modeling/ui/ModelingBar.tsx', has: ["e.key === 'Escape'", 'cancelStep()'] }] },
+  { id: 'model-type', keys: ['0–9', '-', 'x', '@', ','], does: 'In Custom modeling, start typing a size (24 x 12, a radius, 11-3/4@90, 3,4 or a pull distance); it goes into the size box. Enter uses it.', area: '3D view and parts list',
+    handlers: [{ file: 'src/modeling/ui/ModelingBar.tsx', has: ['input.current?.focus()'] }] },
   { id: 'palette', keys: ['Ctrl+K'], does: 'Open the command finder: type a few letters, then press Enter to run a command.', area: 'Design screen',
     handlers: [{ file: 'src/ui/designer/CommandPalette.tsx', has: ["event.key.toLowerCase() === 'k'", "event.key === 'Enter'"] }] },
 

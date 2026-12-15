@@ -18,21 +18,21 @@ const SIZE_WORDS: [RegExp, RegExp][] = [
   [/wide|width|across/i, /^(top |floor )?width|^W$/i], [/deep|depth/i, /depth/i], [/tall|high|height/i, /^height|^wall height/i]
 ]
 
-const WORD_NUM: Record<string, number> = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12 }
+export const WORD_NUM: Record<string, number> = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12 }
 const NUM = String.raw`(?:\d+(?:\.\d+)?(?:[- ]\d+\/\d+)?|\d+\/\d+|${Object.keys(WORD_NUM).join('|')})`
 const FT = String.raw`(?:\s*(?:ft\b|feet\b|foot\b|'(?!')))`
 const IN = String.raw`(?:\s*(?:"|''|in\b|inch(?:es)?\b))`
 /** A length: "30", "30 inches", "2-1/2 ft", "4 feet 6 inches", 4' 6". */
-const LEN = String.raw`${NUM}${FT}(?:\s*(?:and\s+)?${NUM}${IN}?)?|${NUM}${IN}?`
+export const LEN = String.raw`${NUM}${FT}(?:\s*(?:and\s+)?${NUM}${IN}?)?|${NUM}${IN}?`
 
-const numberOf = (s: string): number | null => {
+export const numberOf = (s: string): number | null => {
   const w = WORD_NUM[s.toLowerCase()]
   if (w) return w
   const r = parseInches(s.replace(/(\d) (\d+\/)/, '$1-$2'))
   return r.ok ? r.value : null
 }
 /** Inches from a length as written. */
-function inchesOf(text: string): number | null {
+export function inchesOf(text: string): number | null {
   const ft = new RegExp(String.raw`^(${NUM})${FT}(?:\s*(?:and\s+)?(${NUM})${IN}?)?$`, 'i').exec(text.trim())
   if (ft) { const f = numberOf(ft[1]), i = ft[2] ? numberOf(ft[2]) : 0; return f === null || i === null ? null : f * 12 + i }
   const m = new RegExp(String.raw`^(${NUM})${IN}?$`, 'i').exec(text.trim())
@@ -44,6 +44,11 @@ export function matchTemplate(text: string): { def: TemplateDef; params: Record<
   const id = WORDS.find(([re, id]) => re.test(text) && findTemplate(id))?.[1]
   const def = id ? findTemplate(id) : undefined
   if (!def) return null
+  return { def, ...readParams(text, def) }
+}
+
+/** The template settings a sentence gives: sizes ("30 wide", "30 x 48 x 12"), counts ("3 shelves") and a lid. */
+export function readParams(text: string, def: TemplateDef): { params: Record<string, ParamValue>; read: string[] } {
   const params: Record<string, ParamValue> = {}
   const read: string[] = []
   const inches = def.params.filter(x => x.kind === 'inches')
@@ -84,7 +89,7 @@ export function matchTemplate(text: string): { def: TemplateDef; params: Record<
     if (/\bno lid\b|\bwithout (a )?lid\b/i.test(text)) params.lid = false
     else if (/\blid\b/i.test(text)) params.lid = true
   }
-  return { def, params, read }
+  return { params, read }
 }
 
 /** The online helper's answer: a template with settings (checked by the template itself) or a plan of parts. */

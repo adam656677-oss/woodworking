@@ -1,0 +1,48 @@
+{
+  "id": "race-car",
+  "name": "Wooden race car",
+  "level": 2,
+  "stars": 2,
+  "minutes": 120,
+  "kind": "toy",
+  "picture": "race-car",
+  "blurb": "A fast little car with real axles and spinning wheels.",
+  "tools": [
+    "tape-measure",
+    "square",
+    "pencil",
+    "hand-saw",
+    "miter-box",
+    "drill",
+    "glue",
+    "clamps",
+    "sandpaper",
+    "paintbrush"
+  ],
+  "steps": [
+    {
+      "text": "Saw a 7 inch body from the 2x4 and a 2-1/2 inch cockpit from the 2x2.",
+      "tool": "hand-saw"
+    },
+    {
+      "text": "Mark the axle holes 1-1/2 inches from each end, halfway up the side.",
+      "tool": "pencil"
+    },
+    {
+      "text": "Drill straight through the body for each axle. A grown-up helps keep the drill level.",
+      "tool": "drill"
+    },
+    {
+      "text": "Glue and clamp the cockpit on top.",
+      "tool": "clamps"
+    },
+    {
+      "text": "Sand it smooth and paint racing stripes.",
+      "tool": "paintbrush"
+    },
+    {
+      "text": "Push the axle pegs through the wheels and holes, with a drop of glue only on the outside ends.",
+      "tool": "glue"
+    }
+  ]
+}

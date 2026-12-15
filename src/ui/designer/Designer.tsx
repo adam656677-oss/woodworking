@@ -22,6 +22,11 @@ import { ChecksPanel } from '../../checks/ui/ChecksPanel'
 import { PicturesPanel } from '../../shop/ui/PicturesPanel'
 import { WorkspacePanel } from './WorkspacePanel'
 import { InspectorTabs } from './InspectorTabs'
+import { ModelingBar } from '../../modeling/ui/ModelingBar'
+import { Timeline } from '../../modeling/ui/Timeline'
+import { useModeling, modeling } from '../../modeling/modelStore'
+import { DesignChat } from '../../smart/ui/DesignChat'
+import { useSmart } from '../../smart/smartStore'
 
 const Scene = lazy(() => import('../three/Scene'))
 
@@ -31,8 +36,10 @@ function isTyping(e: KeyboardEvent) {
 }
 
 export function Designer() {
+  const modelingActive = useModeling(m => m.active)
   const empty = useStudio(s => s.project.boards.length === 0 && !s.project.template && !s.project.references?.length && !s.project.models?.length)
   const selection = useStudio(s => s.selection)
+  const chatOpen = useSmart(s => s.chatOpen)
   const error = useStudio(s => s.error)
   const recovery = useStudio(s => s.recovery)
   const cutListOpen = useStudio(s => s.cutListOpen)
@@ -43,6 +50,10 @@ export function Designer() {
   const picturesOpen = useStudio(s => s.picturesOpen)
   const project = useStudio(s => s.project)
   const whole = useMemo(() => (kidsMode ? null : wholeGroup(project, selection)), [kidsMode, project, selection])
+
+  // A different project (opened, new, recovered) ends any modeling in progress.
+  const projectKey = useStudio(s => s.projectKey)
+  useEffect(() => { modeling.getState().stop() }, [projectKey, kidsMode])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -101,15 +112,18 @@ export function Designer() {
           {recovery.savedText === null ? 'Dismiss' : 'Open saved version'}
         </button>
       </div>}
-      <div className="flex min-h-0 flex-1 overflow-hidden">
+      <div className="relative flex min-h-0 flex-1 overflow-hidden">
         {kidsMode ? <aside className="flex w-60 flex-col border-r border-stone-300 bg-white">{parts}</aside> :
           <WorkspacePanel title="Parts" side="left" initialWidth={240}>{parts}</WorkspacePanel>}
         <section className="relative min-w-0 flex-1" data-testid="viewport">
-          {empty ? <StartPanel /> : <SceneBoundary>
+          {modelingActive && <ModelingBar />}
+          {empty && !modelingActive ? <StartPanel /> : <SceneBoundary>
             {!kidsMode && <ViewTools />}
             <Suspense fallback={<div className="p-4 text-stone-500">Loading 3D view…</div>}><Scene /></Suspense>
           </SceneBoundary>}
+          {modelingActive && <Timeline />}
         </section>
+        {!kidsMode && chatOpen && <WorkspacePanel title="Design chat" side="right" initialWidth={320} openOnPhone><DesignChat /></WorkspacePanel>}
         {kidsMode ? <aside className="w-72 overflow-y-auto border-l border-stone-300 bg-white p-3">{properties}</aside> :
           <WorkspacePanel title="Inspector" side="right" initialWidth={288}>
             <InspectorTabs properties={properties}

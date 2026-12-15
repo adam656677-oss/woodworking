@@ -1,0 +1,41 @@
+{
+  "id": "name-sign",
+  "name": "Painted name sign",
+  "level": 1,
+  "stars": 1,
+  "minutes": 45,
+  "kind": "gift",
+  "picture": "name-sign",
+  "blurb": "A board with your name or a family name, for a door or a bedroom.",
+  "tools": [
+    "tape-measure",
+    "square",
+    "pencil",
+    "hand-saw",
+    "miter-box",
+    "sandpaper",
+    "paintbrush"
+  ],
+  "steps": [
+    {
+      "text": "Saw a 16 inch piece of 1x6.",
+      "tool": "hand-saw"
+    },
+    {
+      "text": "Sand the face and edges with medium, then fine, sandpaper.",
+      "tool": "sandpaper"
+    },
+    {
+      "text": "Paint the whole board one color and let it dry.",
+      "tool": "paintbrush"
+    },
+    {
+      "text": "Pencil the letters on lightly, then paint them in a second color.",
+      "tool": "paintbrush"
+    },
+    {
+      "text": "Brush on a clear coat to protect it.",
+      "tool": "paintbrush"
+    }
+  ]
+}

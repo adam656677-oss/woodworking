@@ -5,9 +5,10 @@ import { FINISHES } from '../../finish/finishes'
 import { StockPanel } from '../../optimize/ui/LayoutTab'
 import { studio, useStudio, type Screen } from '../../ui/store'
 import { entryFor, GENERAL, journalTotals, lowStock, newItemId, thumbnail, tools, useTools, type Cost, type FinishStock, type ProjectRef, type ToolItem } from '../store'
-import { Calculator, CALCS, type CalcId } from './Calculators'
+import { CalcHub } from './CalcHub'
+import { SafetyCenter } from '../../safety/ui/SafetyCenter'
 
-type Tab = 'calc' | 'journal' | 'inventory'
+type Tab = 'calc' | 'journal' | 'inventory' | 'safety'
 let backTo: Screen = 'home'
 let startTab: Tab = 'calc'
 export function openShopTools(from: Screen, tab: Tab = 'calc') { backTo = from; startTab = tab; studio.getState().goto('tools') }
@@ -22,14 +23,15 @@ export function ShopTools() {
         <button className="rounded border px-3 py-1 text-sm hover:bg-stone-100" onClick={() => studio.getState().goto(backTo)}>← Back</button>
         <h1 className="text-xl font-bold">Shop Tools</h1>
         <nav role="tablist" className="flex gap-1">
-          {([['calc', 'Calculators'], ['journal', 'Shop journal'], ['inventory', 'Inventory']] as [Tab, string][]).map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={`px-3 py-1 text-sm ${tab === k ? 'border-b-2 border-amber-700 font-semibold' : 'text-stone-600'}`}>{l}</button>)}
+          {([['calc', 'Calculators'], ['journal', 'Shop journal'], ['inventory', 'Inventory'], ['safety', 'Safety']] as [Tab, string][]).map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={`px-3 py-1 text-sm ${tab === k ? 'border-b-2 border-amber-700 font-semibold' : 'text-stone-600'}`}>{l}</button>)}
         </nav>
       </header>
       <div className="flex-1 overflow-auto p-6">
         <DataAlerts />
-        {tab === 'calc' && <Calcs />}
+        {tab === 'calc' && <CalcHub />}
         {tab === 'journal' && (loaded ? <Journal /> : <p>Loading…</p>)}
         {tab === 'inventory' && (loaded ? <InventoryView /> : <p>Loading…</p>)}
+        {tab === 'safety' && <SafetyCenter />}
       </div>
     </main>
   )
@@ -43,18 +45,6 @@ function DataAlerts() {
       {damaged.length > 0 && <p role="alert" className="mb-3 rounded bg-amber-50 px-3 py-2 text-sm text-amber-900">The {damaged.map(d => (d === 'journal' ? 'shop journal' : 'inventory')).join(' and ')} file was damaged, so the last good copy was loaded. The damaged file was kept beside it (.damaged).</p>}
       {saveError && <p role="alert" className="mb-3 rounded bg-red-50 px-3 py-2 text-sm text-red-800">{saveError}</p>}
     </>
-  )
-}
-
-function Calcs() {
-  const [id, setId] = useState<CalcId>('bf')
-  return (
-    <div className="flex gap-6">
-      <ul aria-label="Calculators" className="w-56 shrink-0">
-        {CALCS.map(([k, l]) => <li key={k}><button aria-current={k === id ? 'true' : undefined} onClick={() => setId(k)} className={`w-full rounded px-2 py-1 text-left text-sm ${k === id ? 'bg-amber-100 font-semibold' : 'hover:bg-stone-100'}`}>{l}</button></li>)}
-      </ul>
-      <section aria-label={CALCS.find(c => c[0] === id)![1]} className="max-w-3xl flex-1"><h2 className="mb-3 text-xl font-bold">{CALCS.find(c => c[0] === id)![1]}</h2><Calculator key={id} id={id} /></section>
-    </div>
   )
 }
 

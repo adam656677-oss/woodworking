@@ -6,6 +6,7 @@ import { enterMasterShop, kill, launch, newDirs } from './helpers'
 // A stand-in for the online service: answers by which helper asked.
 let server: Server
 let asked: string[] = []
+const systems: string[] = []
 test.beforeAll(async () => {
   server = createServer((req, res) => {
     let body = ''
@@ -14,8 +15,9 @@ test.beforeAll(async () => {
       const r = JSON.parse(body)
       const sys: string = r.system
       asked.push(req.headers['x-api-key'] as string)
+      systems.push(sys)
       const answer = sys.includes('identify wood') ? { guesses: [{ species: 'red oak', sure: 'likely', look: 'Big open pores in rows' }] }
-        : sys.includes('photo of a piece of furniture') ? { name: 'Stool', steps: ['Cut the legs', 'Screw the top on'], parts: [
+        : sys.includes('photo of a piece of furniture') || sys.includes('hand-drawn sketch') ? { name: 'Stool', steps: ['Cut the legs', 'Screw the top on'], parts: [
           { name: 'Top', width: 12, length: 12, thickness: 0.75, x: 0, y: 0, z: 17.25, lies: 'flat-x' },
           { name: 'Leg', width: 3.5, length: 17.25, thickness: 0.75, x: 0, y: 0, z: 0, lies: 'upright-x' },
           { name: 'Leg', width: 3.5, length: 17.25, thickness: 0.75, x: 8.5, y: 0, z: 0, lies: 'upright-x' }] }
@@ -81,8 +83,29 @@ test('smart helpers: offline describe without a key; with a key, describe, photo
     await pp.getByLabel('Known size').fill('18')
     await pp.getByRole('button', { name: 'Make a plan' }).click()
     await discard.click()
+    // The blueprints open as soon as the design is ready.
+    const drawings = win.getByRole('dialog', { name: 'Drawings' })
+    await expect(drawings).toBeVisible()
+    await drawings.getByRole('button', { name: 'Close' }).click()
     await expect(win.getByText('PARTS (3)')).toBeVisible()
     await expect(win.getByRole('complementary', { name: 'Helper build steps' })).toContainText('Screw the top on')
+
+    // My own drawing with sizes written on it: no measurement needed, and the helper is told it's a sketch.
+    await win.getByRole('button', { name: '✨ Helpers ▾' }).click()
+    await win.getByRole('menuitem', { name: 'Photo → plan…' }).click()
+    const sk = win.getByRole('dialog', { name: 'Photo → plan' })
+    await sk.getByRole('radio', { name: 'My drawing, with sizes written on it' }).click()
+    await sk.getByLabel('Photo').setInputFiles(join(process.cwd(), 'tests/plans/fixtures/photo-page.jpg'))
+    await sk.getByLabel('Known size').fill('')
+    await sk.getByLabel('Open the blueprints (drawings with every size) when it\'s ready').uncheck()
+    await sk.getByRole('button', { name: 'Make a plan' }).click()
+    await discard.click()
+    await expect(win.getByRole('complementary', { name: 'Helper build steps' })).toContainText('Screw the top on')
+    await expect(drawings).toHaveCount(0)
+    expect(systems.at(-1)).toContain('hand-drawn sketch')
+    await win.getByRole('complementary', { name: 'Helper build steps' }).getByRole('button', { name: '📐 Blueprints' }).click()
+    await expect(drawings).toBeVisible()
+    await drawings.getByRole('button', { name: 'Close' }).click()
 
     // What wood is this?
     await win.getByRole('button', { name: '✨ Helpers ▾' }).click()

@@ -70,5 +70,13 @@ contextBridge.exposeInMainWorld('aa', {
   plansAddPhoto: (folder: string, id: string) => ipcRenderer.invoke('plans:addPhoto', folder, id),
   plansPickImport: (kind: 'pdf' | 'photos') => ipcRenderer.invoke('plans:pickImport', kind),
   plansOcr: (bytes: Uint8Array, page: number) => ipcRenderer.invoke('plans:ocr', bytes, page),
-  plansCapture: (url: string) => ipcRenderer.invoke('plans:capture', url)
+  plansCapture: (url: string) => ipcRenderer.invoke('plans:capture', url),
+  woodModelStatus: () => ipcRenderer.invoke('wood:status'),
+  woodModelDownload: () => ipcRenderer.invoke('wood:download'),
+  onWoodModelProgress: (cb: (done: number, total: number) => void) => {
+    ipcRenderer.removeAllListeners('wood:progress')
+    ipcRenderer.on('wood:progress', (_e, done: number, total: number) => cb(done, total))
+  },
+  woodModelLoad: () => ipcRenderer.invoke('wood:load'),
+  woodModelRemove: () => ipcRenderer.invoke('wood:remove')
 })
