@@ -1,4 +1,5 @@
 // The Custom modeling bar over the 3D view: where to sketch, the tools, the wood, a box for typed sizes, and the hint.
+import { ArrangeTools } from './ArrangeTools'
 import { openJointSuggestions } from '../../joinery/ui/JointSuggestions'
 import { useEffect, useRef, useState } from 'react'
 import { studio, useStudio } from '../../ui/store'
@@ -81,6 +82,7 @@ export function ModelingBar() {
           <button type="button" className={btn} disabled={!block} title="Turn the selected block into sides, top, bottom, back and shelves" onClick={() => modeling.getState().splitSelected()}>Split into panels…</button>
           {hasSketch && <button type="button" className={btn} title="Read the lines and shapes kept on this plane as the front of a piece, and build it with blueprints" onClick={() => modeling.getState().openToProject()}>Turn sketch into a project…</button>}
         </span>
+        <ArrangeTools btn={btn} />
         <label className="flex items-center gap-1 border-l border-stone-300 pl-2 text-xs font-semibold text-stone-600">Wood
           <select aria-label="Wood" className="rounded border border-stone-300 px-1 py-1 text-sm font-normal" value={s.woodId} onChange={e => modeling.getState().setWood(e.target.value)}>
             {woods.map(w => <option key={w.id} value={w.id}>{w.name}</option>)}

@@ -179,6 +179,19 @@ export const MASTER_TOPICS: HelpTopic[] = [
     labels: ['Design', 'Custom', 'Custom modeling', 'Sketch on', 'Floor', 'Front', 'Side', 'Part face', 'Rectangle', 'Circle', 'Outline', 'Close', 'Push/Pull', 'Split into panels…', 'Done', 'Parts', 'Cut List', 'Drawings']
   },
   {
+    id: 'custom-arrange', group: 'Designing', title: 'How do I mirror, repeat or round parts in 3D?',
+    summary: 'In Custom modeling, pick parts and use Mirror copy for the other half, Pattern for a row of copies, and Fillet to round or chamfer their edges.',
+    keywords: ['mirror', 'copy', 'symmetric', 'pattern', 'array', 'repeat', 'row', 'slats', 'spindles', 'fillet', 'round', 'roundover', 'chamfer', 'edges', 'fusion'],
+    steps: [
+      'In **Design**, press **Custom**, then pick the parts in the **Parts** list (Ctrl-click for more than one).',
+      '**Mirror copy…**: choose the **Direction** and press **Make the mirror copy**. The copy is flipped across the middle of the design, so a left side makes the right side.',
+      '**Pattern…**: choose the **Direction**, type **How many in all**, then either how far **apart** (centre to centre) or the length to **spread evenly over**, and press **Make the copies**.',
+      '**Fillet…**: choose **Round over** or **Chamfer**, the **Size**, and the **Edges**, then press **Shape the edges**. It is cut with a router bit, so it shows in the cut list notes.'
+    ],
+    tip: 'The new parts are picked after Mirror copy or Pattern, so you can Fillet them straight away.',
+    labels: ['Design', 'Custom', 'Parts', 'Mirror copy…', 'Direction', 'Make the mirror copy', 'Pattern…', 'How many in all', 'apart', 'spread evenly over', 'Make the copies', 'Fillet…', 'Round over', 'Chamfer', 'Size', 'Edges', 'Shape the edges']
+  },
+  {
     id: 'suggest-joints', group: 'Designing', title: 'How do I add joints to parts I modeled?',
     summary: 'Suggest joints finds every pair of parts that touch with no joint yet and picks a joint for each: a dado for a shelf, a rabbet for a top or a back, pocket screws for a face frame.',
     keywords: ['joint', 'joints', 'suggest', 'auto', 'dado', 'rabbet', 'pocket screw', 'butt', 'miter', 'joinery', 'touching', 'custom', '3d'],
