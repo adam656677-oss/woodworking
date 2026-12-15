@@ -41,7 +41,7 @@ test('blocks 2. a starter build becomes wood parts, with steps, and goes back to
   try {
     await openBuilder(win)
     await win.getByRole('button', { name: '⭐ Start from…' }).click()
-    await win.getByRole('menuitem', { name: 'Car' }).click()
+    await win.getByRole('menuitem', { name: 'Car', exact: true }).click()
     await expect(say(win)).toContainText('Change it however you like')
     await win.waitForTimeout(800)
     await win.screenshot({ path: 'test-results/blocks-2-car.png' })
@@ -63,5 +63,40 @@ test('blocks 2. a starter build becomes wood parts, with steps, and goes back to
     await win.getByRole('button', { name: '🧱 Back to my blocks' }).click()
     await expect(win.getByRole('heading', { name: 'Block Builder' })).toBeVisible()
     await expect(say(win)).toHaveText(/\d+ blocks/)
+  } finally { kill(app) }
+})
+
+test('blocks 3. slopes and round blocks: the Cottage and Tower starters, cutting notes, and build cards', async () => {
+  const { app, win } = await launch(newDirs())
+  try {
+    await openBuilder(win)
+    await win.getByRole('button', { name: '⭐ Start from…' }).click()
+    await win.getByRole('menuitem', { name: 'Cottage', exact: true }).click()
+    await win.waitForTimeout(800)
+    await win.screenshot({ path: 'test-results/blocks-5-cottage.png' })
+    await win.getByRole('button', { name: '📖 How to build it' }).click()
+    const cut = win.getByRole('table', { name: 'Pieces to cut' })
+    await expect(cut).toContainText('Red slope 1')
+    await expect(cut).toContainText('corner to corner')
+    await win.getByRole('button', { name: '📖 How to build it' }).click()
+
+    await win.getByRole('button', { name: '⭐ Start from…' }).click()
+    await win.getByRole('menuitem', { name: 'Tower', exact: true }).click()
+    await win.waitForTimeout(800)
+    await win.screenshot({ path: 'test-results/blocks-6-tower.png' })
+
+    await win.getByRole('button', { name: '⭐ Start from…' }).click()
+    await win.getByRole('menuitem', { name: '🖨 Build cards…' }).click()
+    await expect(win.getByRole('region', { name: 'Build card: Car' })).toBeVisible()
+    await expect(win.getByRole('region', { name: 'Build card: Tower' })).toContainText('hole saw')
+    await win.getByRole('button', { name: '← Back to my blocks' }).click()
+    await expect(win.getByTestId('block-scene')).toBeVisible()
+
+    // A slope turns four ways.
+    await win.getByRole('button', { name: /2×2 slope/ }).click()
+    for (const way of ['right', 'front', 'left', 'back']) {
+      await win.keyboard.press('r')
+      await expect(win.getByRole('button', { name: /Turn \(R\)/ })).toContainText(`rises ${way}`)
+    }
   } finally { kill(app) }
 })

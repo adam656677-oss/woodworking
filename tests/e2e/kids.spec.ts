@@ -117,7 +117,7 @@ test('kids 4. the blocks in wood: sizes go to 1/8", the cut list matches, and Ho
     await openKids(win)
     await win.getByRole('button', { name: 'Block Builder' }).click()
     await win.getByRole('button', { name: '⭐ Start from…' }).click()
-    await win.getByRole('menuitem', { name: 'Step' }).click()
+    await win.getByRole('menuitem', { name: 'Step', exact: true }).click()
     await win.getByRole('button', { name: '🪵 Make it from wood' }).click()
     const items = win.getByRole('list', { name: 'Parts' }).getByRole('listitem')
     const before = await items.count()

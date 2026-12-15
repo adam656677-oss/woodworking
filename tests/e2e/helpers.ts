@@ -117,7 +117,7 @@ export async function openKidsWood(win: Page) {
   await win.getByRole('button', { name: /Kids' Workshop/ }).first().click()
   await win.getByRole('button', { name: 'Block Builder', exact: true }).click()
   await win.getByRole('button', { name: '⭐ Start from…' }).click()
-  await win.getByRole('menuitem', { name: 'Step' }).click()
+  await win.getByRole('menuitem', { name: 'Step', exact: true }).click()
   await win.getByRole('button', { name: '🪵 Make it from wood' }).click()
   await win.getByRole('button', { name: 'Add board', exact: true }).waitFor()
 }

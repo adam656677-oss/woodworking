@@ -5,7 +5,7 @@ import { studio, useStudio } from '../../../ui/store'
 import { COLORS, KINDS, type BlockColor, type BlockKind } from '../blocks'
 import { STARTERS } from '../starters'
 import { BlockScene } from './BlockScene'
-import { BuildSteps } from './BuildSteps'
+import { BuildCards, BuildSteps } from './BuildSteps'
 import { builder, type BuilderTool } from './builderStore'
 
 const big = 'rounded-xl px-4 py-2 text-lg font-semibold shadow disabled:opacity-40'
@@ -13,6 +13,17 @@ const big = 'rounded-xl px-4 py-2 text-lg font-semibold shadow disabled:opacity-
 /** A small top-down picture of a block, for its button. */
 function KindIcon({ k }: { k: BlockKind }) {
   const c = 9
+  if (k.shape === 'round') return (
+    <svg aria-hidden viewBox="0 0 20 20" width={20} height={20}>
+      <circle cx={10} cy={10} r={9} fill={k.h === 1 ? '#fcd9a5' : '#e0a050'} stroke="#7c4a12" /><circle cx={10} cy={10} r={2.4} fill="none" stroke="#7c4a12" />
+    </svg>
+  )
+  if (k.shape === 'slope') return (
+    <svg aria-hidden viewBox={`0 0 ${k.w * c + 2} ${k.d * c + 2}`} width={k.w * c + 2} height={k.d * c + 2}>
+      <rect x={1} y={1} width={k.w * c} height={k.d * c} rx={1.5} fill="#e0a050" stroke="#7c4a12" />
+      {Array.from({ length: k.d * 2 }, (_, i) => <line key={i} x1={2} x2={k.w * c} y1={2 + i * 4} y2={2 + i * 4} stroke="#7c4a12" strokeWidth={0.6} opacity={0.3 + (i / (k.d * 2)) * 0.6} />)}
+    </svg>
+  )
   return (
     <svg aria-hidden viewBox={`0 0 ${k.w * c + 2} ${k.d * c + 2}`} width={k.w * c + 2} height={k.d * c + 2}>
       <rect x={1} y={1} width={k.w * c} height={k.d * c} rx={1.5} fill={k.h === 1 ? '#fcd9a5' : '#e0a050'} stroke="#7c4a12" />
@@ -22,7 +33,7 @@ function KindIcon({ k }: { k: BlockKind }) {
 }
 
 export function BlockBuilder() {
-  const kind = builder(s => s.kind), turned = builder(s => s.turned), color = builder(s => s.color), tool = builder(s => s.tool)
+  const kind = builder(s => s.kind), turns = builder(s => s.turns), color = builder(s => s.color), tool = builder(s => s.tool)
   const message = builder(s => s.message), steps = builder(s => s.steps)
   const count = useStudio(s => s.project.blocks?.blocks.length ?? 0)
   const canUndo = useStudio(s => s.canUndo), canRedo = useStudio(s => s.canRedo)
@@ -56,10 +67,12 @@ export function BlockBuilder() {
               {STARTERS.map(s => (
                 <button key={s.id} role="menuitem" className="rounded-lg px-4 py-2 text-left text-lg hover:bg-sky-100" onClick={() => { setStarters(false); builder.getState().starter(s.id) }}>{s.name}</button>
               ))}
+              <button role="menuitem" className="mt-1 rounded-lg border-t border-sky-100 px-4 py-2 text-left text-lg hover:bg-sky-100" onClick={() => { setStarters(false); builder.getState().showSteps('cards') }}>🖨 Build cards…</button>
             </div>
           )}
         </div>
-        <button className={`${big} ${steps ? 'bg-sky-600 text-white' : 'bg-white hover:bg-sky-100'}`} aria-pressed={steps} onClick={() => builder.getState().showSteps(!steps)}>📖 How to build it</button>
+        <button className={`${big} ${steps === true ? 'bg-sky-600 text-white' : 'bg-white hover:bg-sky-100'}`} aria-pressed={steps === true} onClick={() => builder.getState().showSteps(steps !== true)}>📖 How to build it</button>
+        {steps === 'cards' && <button className={`${big} bg-white hover:bg-sky-100`} onClick={() => builder.getState().showSteps(false)}>← Back to my blocks</button>}
         <div className="ml-auto flex items-center gap-2">
           <HelpButton className={`${big} bg-white hover:bg-sky-100`} />
           <button className={`${big} bg-amber-600 text-white hover:bg-amber-700`} disabled={!count}
@@ -84,7 +97,7 @@ export function BlockBuilder() {
               </button>
             ))}
           </div>
-          <button onClick={() => builder.getState().turn()} aria-pressed={turned} className="rounded-lg bg-sky-100 px-3 py-2 text-lg font-semibold hover:bg-sky-200">↻ Turn (R)</button>
+          <button onClick={() => builder.getState().turn()} aria-pressed={turns > 0} className="rounded-lg bg-sky-100 px-3 py-2 text-lg font-semibold hover:bg-sky-200">↻ Turn (R){kind.shape === 'slope' ? ` · rises ${['back', 'right', 'front', 'left'][turns]}` : ''}</button>
           <div role="group" aria-label="Colour" className="grid grid-cols-4 gap-2">
             {(Object.keys(COLORS) as BlockColor[]).map(c => (
               <button key={c} aria-label={COLORS[c].name} aria-pressed={color === c} title={COLORS[c].name} onClick={() => builder.getState().setColor(c)}
@@ -103,7 +116,7 @@ export function BlockBuilder() {
           <p className="text-sm text-stone-600">Drag to turn the view. Click to put a block down. One square is 1-3/4&quot;; a tall block is 1-1/2&quot; high.</p>
         </aside>
         <div className="relative min-w-0 flex-1">
-          {steps ? <BuildSteps /> : <BlockScene />}
+          {steps === 'cards' ? <BuildCards /> : steps ? <BuildSteps /> : <BlockScene />}
           {(!steps || message?.error) && <p role="status" aria-label="Builder message" className={`pointer-events-none absolute bottom-3 left-3 rounded-xl px-4 py-2 text-lg empty:hidden ${message?.error ? 'bg-amber-100 text-amber-900' : 'bg-white/90'}`}>
             {message?.text ?? `${count} block${count === 1 ? '' : 's'}`}
           </p>}

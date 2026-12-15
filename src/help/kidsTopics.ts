@@ -76,17 +76,18 @@ export const KIDS_TOPICS: HelpTopic[] = [
   {
     id: 'block-builder', group: 'Designing', title: 'How do I build with blocks?',
     summary: 'Stack blocks on the baseplate, paint them, then turn them into real wood with steps to build it.',
-    keywords: ['block', 'blocks', 'brick', 'bricks', 'build', 'stack', 'lego', 'paint', 'colour', 'color', 'steps', 'wood'],
+    keywords: ['block', 'blocks', 'brick', 'bricks', 'build', 'stack', 'lego', 'paint', 'colour', 'color', 'steps', 'wood', 'slope', 'roof', 'round', 'wheel', 'card'],
     steps: [
       'Press **Block Builder** on the home page.',
       'Pick a block on the left and click the green baseplate. Click on top of a block to stack. **↻ Turn (R)** turns the block.',
       'Pick a colour. To change a block\'s colour, press **🖌 Paint** and click it. **🧽 Erase** takes a block away. Made a mistake? Press **↶ Undo**.',
-      'Want a head start? Press **⭐ Start from…** and pick one.',
+      'Slopes make roofs and ramps: press **↻ Turn (R)** to point them back, right, front or left. Round blocks make wheels and towers.',
+      'Want a head start? Press **⭐ Start from…** and pick one. **🖨 Build cards…** prints a card for every starter.',
       'Press **📖 How to build it** for the pieces to cut, the painting guide and the steps, layer by layer. **🖨 Print** prints them.',
       'Press **🪵 Make it from wood** to see it as real boards, with the cut list. **🧱 Back to my blocks** goes back.'
     ],
     tip: 'Every square is 1-3/4". A tall block is a piece of 2x4 lying flat; a flat one is a 1x board.',
-    labels: ['Block Builder', '↻ Turn (R)', '🖌 Paint', '🧽 Erase', '↶ Undo', '⭐ Start from…', '📖 How to build it', '🖨 Print', '🪵 Make it from wood', '🧱 Back to my blocks'],
+    labels: ['Block Builder', '↻ Turn (R)', '🖌 Paint', '🧽 Erase', '↶ Undo', '⭐ Start from…', '🖨 Build cards…', '📖 How to build it', '🖨 Print', '🪵 Make it from wood', '🧱 Back to my blocks'],
     shortcuts: ['blocks-turn', 'blocks-undo']
   },
   {
