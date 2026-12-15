@@ -1,0 +1,44 @@
+{
+  "id": "animal-puzzle",
+  "name": "Animal puzzle",
+  "level": 3,
+  "stars": 2,
+  "minutes": 150,
+  "kind": "toy",
+  "picture": "animal-puzzle",
+  "blurb": "An animal cut into chunky pieces on the scroll saw.",
+  "tools": [
+    "tape-measure",
+    "square",
+    "pencil",
+    "scroll-saw",
+    "sandpaper",
+    "finish-rag"
+  ],
+  "steps": [
+    {
+      "text": "Saw a 10 inch piece of 1x8 and sand the face.",
+      "tool": "sandpaper"
+    },
+    {
+      "text": "Glue a paper pattern of the animal and its piece lines on with a glue stick.",
+      "tool": "pencil"
+    },
+    {
+      "text": "Cut the outline of the animal on the scroll saw, slowly, keeping fingers to the side of the blade.",
+      "tool": "scroll-saw"
+    },
+    {
+      "text": "Cut along each piece line. Big, round pieces are easier to fit than small pointy ones.",
+      "tool": "scroll-saw"
+    },
+    {
+      "text": "Peel off the paper and sand the edges of every piece.",
+      "tool": "sandpaper"
+    },
+    {
+      "text": "Wipe on a food-safe oil and fit it back together.",
+      "tool": "finish-rag"
+    }
+  ]
+}

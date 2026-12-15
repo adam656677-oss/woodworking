@@ -1,0 +1,48 @@
+{
+  "id": "bug-hotel",
+  "name": "Bug hotel",
+  "level": 1,
+  "stars": 1,
+  "minutes": 90,
+  "kind": "outdoors",
+  "picture": "bug-hotel",
+  "blurb": "A little house for bees, ladybugs and beetles, stuffed with sticks and pine cones.",
+  "tools": [
+    "tape-measure",
+    "square",
+    "pencil",
+    "hand-saw",
+    "miter-box",
+    "hammer",
+    "sandpaper"
+  ],
+  "steps": [
+    {
+      "text": "Measure and mark the floor, roof and two sides at 8 inches, and the shelf at 6-1/2 inches, all on the 1x6.",
+      "tool": "tape-measure"
+    },
+    {
+      "text": "Saw all five pieces in the miter box.",
+      "tool": "hand-saw"
+    },
+    {
+      "text": "Stand the sides on the floor and nail them on from underneath, two nails each.",
+      "tool": "hammer"
+    },
+    {
+      "text": "Slide the shelf in halfway up and nail through the sides into it.",
+      "tool": "hammer"
+    },
+    {
+      "text": "Nail the roof on top.",
+      "tool": "hammer"
+    },
+    {
+      "text": "Sand the sharp corners.",
+      "tool": "sandpaper"
+    },
+    {
+      "text": "Fill it with hollow sticks, bark, pine cones and straw. Hang it in a sunny, dry spot."
+    }
+  ]
+}

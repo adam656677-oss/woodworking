@@ -243,6 +243,133 @@ export const ART: Record<string, () => JSX.Element> = {
     <path d="M14 38 h36 M15 47 h34" stroke={DARK} strokeWidth={1} opacity={0.5} />
     <path d="M22 30 q-6 -14 2 -20 q4 10 -2 20 M32 30 q0 -16 8 -22 q2 12 -8 22 M42 30 q6 -12 12 -12 q-2 10 -12 12" fill="#4caf50" stroke="#2e7d32" strokeWidth={1.5} />
   </>),
+  'toy-boat': s(<>
+    <path d="M6 40 h40 l12 -6 l-12 -6 h-40 z" fill={WOOD} stroke={DARK} strokeWidth={2} />
+    <rect x={16} y={18} width={16} height={10} fill={RED} stroke={DARK} strokeWidth={2} />
+    <path d="M4 50 q8 -6 14 0 t14 0 t14 0 t14 0" fill="none" stroke={BLUE} strokeWidth={3} />
+  </>),
+  'bug-hotel': s(<>
+    <rect x={12} y={10} width={40} height={46} fill={WOOD} stroke={DARK} strokeWidth={2} />
+    <rect x={17} y={14} width={30} height={16} fill="#6d4c2f" /><rect x={17} y={36} width={30} height={16} fill="#6d4c2f" />
+    {[20, 26, 32, 38, 44].map(x => <circle key={x} cx={x} cy={22} r={2.5} fill="#c9a26a" stroke={INK} strokeWidth={0.8} />)}
+    <path d="M18 40 h28 M18 44 h28 M18 48 h28" stroke="#c9a26a" strokeWidth={2} />
+    <ellipse cx={50} cy={8} rx={4} ry={3} fill={RED} stroke={INK} strokeWidth={1} /><circle cx={49} cy={7} r={0.8} fill={INK} /><circle cx={51} cy={9} r={0.8} fill={INK} />
+  </>),
+  blocks: s(<>
+    {board(8, 44, 48, 12)}
+    <rect x={14} y={28} width={16} height={16} fill={RED} stroke={DARK} strokeWidth={2} /><rect x={34} y={28} width={16} height={16} fill={BLUE} stroke={DARK} strokeWidth={2} />
+    {board(12, 18, 40, 10)}
+    <rect x={26} y={6} width={12} height={12} fill={YEL} stroke={DARK} strokeWidth={2} />
+  </>),
+  'string-art': s(<>
+    <rect x={6} y={6} width={52} height={52} rx={2} fill={WOOD} stroke={DARK} strokeWidth={2} />
+    <path d="M32 50 L14 30 A9 9 0 0 1 32 20 A9 9 0 0 1 50 30 Z" fill="none" stroke={RED} strokeWidth={1.5} />
+    <path d="M14 30 L50 30 M32 20 L32 50 M20 24 L44 40 M44 24 L20 40" stroke={RED} strokeWidth={1} opacity={0.7} />
+    {[[32, 50], [14, 30], [32, 20], [50, 30], [20, 24], [44, 24], [20, 40], [44, 40]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r={1.6} fill={STEEL} stroke={INK} strokeWidth={0.6} />)}
+  </>),
+  'plant-markers': s(<>
+    <path d="M4 52 h56 v8 h-56 z" fill="#6d4c2f" />
+    {[12, 30, 48].map((x, i) => <g key={x}><path d={`M${x - 4} 14 h8 v36 l-4 6 l-4 -6 z`} fill={WOOD} stroke={DARK} strokeWidth={1.5} /><rect x={x - 4} y={14} width={8} height={14} fill={[RED, YEL, BLUE][i]} /></g>)}
+    <path d="M20 52 q-2 -10 4 -14 M40 52 q2 -10 -4 -14" fill="none" stroke="#4caf50" strokeWidth={2.5} />
+  </>),
+  'feeder-tray': s(<>
+    <path d="M6 34 h52 l-6 12 h-40 z" fill={WOOD} stroke={DARK} strokeWidth={2} />
+    <path d="M6 34 v-4 h52 v4" fill="#d9a85f" stroke={DARK} strokeWidth={2} />
+    {[16, 22, 28, 36, 42, 48].map((x, i) => <circle key={x} cx={x} cy={32 - (i % 2)} r={1.4} fill="#b58b4c" />)}
+    <path d="M24 46 v12 M40 46 v12" stroke={DARK} strokeWidth={4} />
+    <circle cx={46} cy={20} r={6} fill="#8d6e63" stroke={INK} strokeWidth={1.5} /><path d="M52 19 l5 1 l-5 2" fill={YEL} /><circle cx={48} cy={18} r={1} fill={INK} />
+  </>),
+  'name-sign': s(<>
+    <path d="M22 18 l10 -10 l10 10" fill="none" stroke={INK} strokeWidth={1.5} />
+    <rect x={4} y={18} width={56} height={26} rx={3} fill={BLUE} stroke={DARK} strokeWidth={2} />
+    <path d="M12 38 v-14 l6 14 v-14 M24 38 l4 -14 l4 14 M25.5 33 h5 M36 38 v-14 l3 8 l3 -8 v14 M46 24 v14 h6 M46 31 h5 M46 24 h6" fill="none" stroke="#fff" strokeWidth={2.2} />
+  </>),
+  'step-stool': s(<>
+    <rect x={8} y={18} width={48} height={7} fill={WOOD} stroke={DARK} strokeWidth={2} />
+    <path d="M14 25 v31 h6 v-31 M44 25 v31 h6 v-31" fill={WOOD} stroke={DARK} strokeWidth={2} />
+    <rect x={20} y={25} width={24} height={9} fill="#d9a85f" stroke={DARK} strokeWidth={2} />
+  </>),
+  'race-car': s(<>
+    <path d="M6 40 v-10 h12 l6 -8 h14 l6 8 h14 v10 z" fill={RED} stroke={DARK} strokeWidth={2} />
+    <path d="M10 33 h44" stroke="#fff" strokeWidth={2} />
+    <rect x={27} y={24} width={10} height={6} fill="#bfe3f7" />
+    <circle cx={18} cy={42} r={7} fill={INK} /><circle cx={18} cy={42} r={2.5} fill={STEEL} /><circle cx={46} cy={42} r={7} fill={INK} /><circle cx={46} cy={42} r={2.5} fill={STEEL} />
+  </>),
+  'peg-rack': s(<>
+    <rect x={4} y={14} width={56} height={14} rx={2} fill={WOOD} stroke={DARK} strokeWidth={2} />
+    {[12, 22, 32, 42, 52].map(x => <rect key={x} x={x - 2} y={24} width={4} height={10} rx={1.5} fill="#d9a85f" stroke={DARK} strokeWidth={1.2} />)}
+    <path d="M18 34 q4 4 8 0 v18 h-8 z" fill={BLUE} stroke={INK} strokeWidth={1.5} />
+    <path d="M38 34 c-6 0 -6 10 0 12 c6 -2 6 -12 0 -12" fill={YEL} stroke={INK} strokeWidth={1.5} />
+  </>),
+  'desk-organizer': s(<>
+    <rect x={6} y={46} width={52} height={8} fill={WOOD} stroke={DARK} strokeWidth={2} />
+    <rect x={6} y={24} width={52} height={22} fill="#d9a85f" stroke={DARK} strokeWidth={2} />
+    {[6, 22, 38, 54].map(x => <rect key={x} x={x} y={30} width={4} height={16} fill={WOOD} stroke={DARK} strokeWidth={1.5} />)}
+    <rect x={12} y={12} width={8} height={30} fill={BLUE} stroke={INK} strokeWidth={1} transform="rotate(-6 16 27)" /><rect x={28} y={16} width={8} height={26} fill={RED} stroke={INK} strokeWidth={1} /><rect x={44} y={14} width={8} height={28} fill="#fff" stroke={INK} strokeWidth={1} />
+  </>),
+  'ring-toss': s(<>
+    <path d="M10 54 h44 l-4 6 h-36 z" fill={WOOD} stroke={DARK} strokeWidth={2} />
+    <rect x={29} y={10} width={6} height={44} fill={YEL} stroke={DARK} strokeWidth={2} />
+    <ellipse cx={32} cy={46} rx={12} ry={4} fill="none" stroke={RED} strokeWidth={3} />
+    <ellipse cx={50} cy={22} rx={8} ry={8} fill="none" stroke={BLUE} strokeWidth={3} />
+  </>),
+  'marble-run': s(<>
+    <rect x={10} y={4} width={44} height={56} fill={WOOD} stroke={DARK} strokeWidth={2} />
+    <path d="M10 14 l34 5 M54 27 l-34 5 M10 40 l34 5 M54 52 l-34 4" stroke={DARK} strokeWidth={3.5} />
+    <circle cx={20} cy={11} r={3} fill={BLUE} /><circle cx={46} cy={24} r={3} fill={RED} />
+  </>),
+  'covered-feeder': s(<>
+    <path d="M32 2 v6" stroke={INK} strokeWidth={1.5} />
+    <path d="M4 20 l28 -12 l28 12 z" fill={RED} stroke={DARK} strokeWidth={2} />
+    <path d="M14 20 v28 M50 20 v28" stroke={DARK} strokeWidth={4} />
+    <rect x={10} y={48} width={44} height={6} fill={WOOD} stroke={DARK} strokeWidth={2} />
+    {[20, 26, 32, 38, 44].map(x => <circle key={x} cx={x} cy={46} r={1.5} fill="#b58b4c" />)}
+  </>),
+  'animal-puzzle': s(<>
+    <path d="M10 44 q0 -18 18 -20 h12 q6 -10 14 -6 q4 6 -2 12 v14 h-4 v-8 h-26 v8 h-4 z" fill={WOOD} stroke={DARK} strokeWidth={2} />
+    <path d="M28 24 q-2 12 6 20 M40 24 q-6 10 2 20" fill="none" stroke={DARK} strokeWidth={1.5} strokeDasharray="3 2" />
+    <circle cx={52} cy={22} r={1.5} fill={INK} />
+    <path d="M10 44 q-6 -4 -4 -10" fill="none" stroke={DARK} strokeWidth={2} />
+  </>),
+  'treasure-box': s(<>
+    <rect x={8} y={30} width={48} height={24} fill={WOOD} stroke={DARK} strokeWidth={2} />
+    <path d="M8 30 l6 -14 h44 l-2 14" fill="#d9a85f" stroke={DARK} strokeWidth={2} />
+    <rect x={28} y={30} width={8} height={8} fill={YEL} stroke={INK} strokeWidth={1.5} />
+    <path d="M16 22 l2 -4 M44 20 l4 -6 M30 18 l1 -6" stroke={YEL} strokeWidth={2.5} />
+  </>),
+  'band-shooter': s(<>
+    <rect x={6} y={18} width={52} height={8} rx={1} fill={WOOD} stroke={DARK} strokeWidth={2} />
+    <path d="M38 26 h12 l-2 30 h-10 z" fill={WOOD} stroke={DARK} strokeWidth={2} />
+    <rect x={50} y={12} width={8} height={12} rx={1} fill="#d9a85f" stroke={DARK} strokeWidth={1.5} />
+    <path d="M8 22 L54 18" stroke={RED} strokeWidth={2} />
+  </>),
+  catapult: s(<>
+    <rect x={4} y={50} width={56} height={8} fill={WOOD} stroke={DARK} strokeWidth={2} />
+    <path d="M30 50 v-26 M38 50 v-26" stroke={DARK} strokeWidth={4} />
+    <path d="M26 24 h16" stroke={DARK} strokeWidth={4} />
+    <path d="M8 48 L46 30" stroke="#d9a85f" strokeWidth={5} />
+    <circle cx={10} cy={42} r={4} fill="#fff" stroke={INK} strokeWidth={1.5} />
+    <path d="M52 20 q4 -6 8 -2" fill="none" stroke={INK} strokeWidth={1.2} strokeDasharray="2 2" />
+  </>),
+  bookcase: s(<>
+    <rect x={10} y={4} width={44} height={56} fill="#d9a85f" stroke={DARK} strokeWidth={2} />
+    <path d="M10 6 h44 M10 30 h44 M10 54 h44" stroke={DARK} strokeWidth={4} />
+    {[[14, RED], [19, BLUE], [24, YEL], [29, '#4caf50']].map(([x, c], i) => <rect key={i} x={x as number} y={12 + (i % 2) * 2} width={4} height={16 - (i % 2) * 2} fill={c as string} stroke={INK} strokeWidth={0.8} />)}
+    {[[16, BLUE], [21, RED], [26, '#4caf50']].map(([x, c], i) => <rect key={i} x={x as number} y={36} width={4} height={16} fill={c as string} stroke={INK} strokeWidth={0.8} />)}
+  </>),
+  dollhouse: s(<>
+    <path d="M4 24 l28 -18 l28 18 z" fill={RED} stroke={DARK} strokeWidth={2} />
+    <rect x={8} y={24} width={48} height={34} fill={WOOD} stroke={DARK} strokeWidth={2} />
+    <path d="M8 40 h48" stroke={DARK} strokeWidth={3} />
+    <rect x={14} y={28} width={10} height={8} fill="#bfe3f7" stroke={DARK} strokeWidth={1.5} /><rect x={40} y={28} width={10} height={8} fill="#bfe3f7" stroke={DARK} strokeWidth={1.5} />
+    <rect x={28} y={44} width={8} height={14} fill={BLUE} stroke={DARK} strokeWidth={1.5} />
+  </>),
+  'kid-bench': s(<>
+    <rect x={4} y={20} width={56} height={7} fill={WOOD} stroke={DARK} strokeWidth={2} />
+    <path d="M10 27 v29 h12 v-29 M42 27 v29 h12 v-29" fill={WOOD} stroke={DARK} strokeWidth={2} />
+    <path d="M12 56 q4 -8 8 0 M44 56 q4 -8 8 0" fill="#fff" stroke={DARK} strokeWidth={1.5} />
+    <rect x={22} y={27} width={20} height={7} fill="#d9a85f" stroke={DARK} strokeWidth={2} />
+  </>),
   'phone-stand': s(<>
     <path d="M10 50 h40 v6 h-40 z" fill={WOOD} stroke={DARK} strokeWidth={2} />
     <path d="M44 50 v-26 h6 v26" fill={WOOD} stroke={DARK} strokeWidth={2} />

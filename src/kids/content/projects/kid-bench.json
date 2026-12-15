@@ -1,0 +1,54 @@
+{
+  "id": "kid-bench",
+  "name": "Kid-size bench",
+  "level": 3,
+  "stars": 3,
+  "minutes": 360,
+  "kind": "useful",
+  "picture": "kid-bench",
+  "blurb": "A sturdy bench with arched legs, for a bedroom, a porch or a playroom.",
+  "tools": [
+    "tape-measure",
+    "square",
+    "pencil",
+    "hand-saw",
+    "miter-box",
+    "jigsaw",
+    "drill",
+    "screwdriver",
+    "glue",
+    "clamps",
+    "sander",
+    "paintbrush"
+  ],
+  "steps": [
+    {
+      "text": "With a grown-up, cut two 11-1/4 inch legs and a 24 inch seat from the 1x10.",
+      "tool": "hand-saw"
+    },
+    {
+      "text": "Cut two 18-1/2 inch aprons from the 1x4.",
+      "tool": "hand-saw"
+    },
+    {
+      "text": "Draw an arch at the bottom of each leg with a bent strip of wood, and cut it with the jigsaw.",
+      "tool": "jigsaw"
+    },
+    {
+      "text": "Drill pilot holes through the legs where the aprons meet them, and through the seat.",
+      "tool": "drill"
+    },
+    {
+      "text": "Glue and screw the aprons between the legs, flush with the tops.",
+      "tool": "screwdriver"
+    },
+    {
+      "text": "Set the seat on, 2 inches over each end, and screw it down into the legs and aprons.",
+      "tool": "screwdriver"
+    },
+    {
+      "text": "Sand everything round and paint it.",
+      "tool": "sander"
+    }
+  ]
+}
