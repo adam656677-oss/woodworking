@@ -101,3 +101,23 @@ describe('web api', () => {
     await expect(api.plansLoad('../x')).rejects.toThrow()
   })
 })
+
+describe('inside the phone apps', () => {
+  it('saves a file through the share sheet instead of a browser download, and refuses to print', async () => {
+    const written: { path: string; data: string }[] = []
+    const shared: string[][] = []
+    vi.doMock('@capacitor/filesystem', () => ({ Directory: { Cache: 'CACHE' }, Filesystem: { writeFile: async (o: { path: string; data: string }) => { written.push(o); return { uri: `file:///cache/${o.path}` } } } }))
+    vi.doMock('@capacitor/share', () => ({ Share: { share: async (o: { files: string[] }) => { shared.push(o.files) } } }))
+    ;(globalThis as { Capacitor?: unknown }).Capacitor = { isNativePlatform: () => true }
+    try {
+      const { download, createWebApi: make } = await import('../../src/web/webApi')
+      download('Desk.aaw', 'hello')
+      await vi.waitFor(() => expect(shared).toEqual([['file:///cache/Desk.aaw']]))
+      expect(atob(written[0].data)).toBe('hello')
+      await expect(make({ kv: memoryKv() }).printPdf()).rejects.toThrow(/phone app/)
+    } finally {
+      delete (globalThis as { Capacitor?: unknown }).Capacitor
+      vi.doUnmock('@capacitor/filesystem'); vi.doUnmock('@capacitor/share')
+    }
+  })
+})

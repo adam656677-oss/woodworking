@@ -11,7 +11,10 @@
     "web": "vite --config vite.web.config.ts",
     "e2e": "npm run build && playwright test",
     "dist": "npm run build && electron-builder --win nsis --publish never",
-    "typecheck": "tsc"
+    "typecheck": "tsc",
+    "app:sync": "npm run build:web && cap sync",
+    "app:android": "cap open android",
+    "app:ios": "cap open ios"
   },
   "author": "A&A Woodworking",
   "license": "UNLICENSED",
@@ -33,6 +36,12 @@
     "zustand": "^5.0.16"
   },
   "devDependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/cli": "^9.2.0",
+    "@capacitor/core": "^9.2.0",
+    "@capacitor/filesystem": "^9.0.0",
+    "@capacitor/ios": "^9.2.0",
+    "@capacitor/share": "^9.0.2",
     "@playwright/test": "^1.64.1",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/react": "^16.3.3",

@@ -6,6 +6,7 @@ directories:
   buildResources: build
 files:
   - out/**
+  - "!out/web/**"
   - package.json
 # The text reader runs in a worker thread and reads its language data from real files, so these stay
 # outside the app archive.

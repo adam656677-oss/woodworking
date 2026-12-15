@@ -29,9 +29,24 @@ export function pickFiles(accept: string, multiple = false): Promise<File[]> {
   })
 }
 
+/** True inside the App Store or Google Play app (the web version in a native shell). */
+export const inNativeApp = () => !!(globalThis as { Capacitor?: { isNativePlatform?(): boolean } }).Capacitor?.isNativePlatform?.()
+
+/** In the phone apps a browser download goes nowhere, so the file is written to the app's cache and handed to
+ *  the phone's share sheet (Save to Files, Drive, email, AirDrop…). */
+async function shareFile(name: string, blob: Blob): Promise<void> {
+  const [{ Filesystem, Directory }, { Share }] = await Promise.all([import('@capacitor/filesystem'), import('@capacitor/share')])
+  const data = (await dataUrlOf(blob)).replace(/^data:[^,]*,/, '')
+  const { uri } = await Filesystem.writeFile({ path: name, data, directory: Directory.Cache })
+  try { await Share.share({ title: name, files: [uri], dialogTitle: `Save ${name}` }) } catch (e) {
+    if (!/cancel/i.test(String((e as Error)?.message ?? e))) throw e
+  }
+}
+
 /** Hands a file to the browser to download (the Downloads folder, or Files on a phone). */
 export function download(name: string, data: Blob | string, type = 'application/octet-stream'): void {
   const blob = typeof data === 'string' ? new Blob([data], { type }) : data
+  if (inNativeApp()) { shareFile(name, blob).catch(e => console.error(`[save] ${String((e as Error)?.message ?? e)}`)); return }
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
   a.href = url; a.download = name; a.style.display = 'none'
@@ -79,6 +94,9 @@ async function hash(text: string): Promise<string> {
   }
   return `plain:${text}`
 }
+
+const NO_PRINT = "Printing isn't in the phone app yet. Open the same project in the web version or the computer app to print or save a PDF."
+const printNow = () => { if (inNativeApp()) throw new Error(NO_PRINT); window.print() }
 
 // ─── The API ──────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -167,7 +185,7 @@ export function createWebApi(deps: WebDeps = {}): AaApi {
     openLink: async url => { if (!/^https:\/\//.test(url)) return false; window.open(url, '_blank', 'noopener'); return true },
     loadData: async name => ({ data: (await kv.get(`data:${name}`)) ?? null, damaged: false }),
     saveData: (name, data) => kv.set(`data:${name}`, data),
-    savePdf: async name => { window.print(); return withExt(safeName(name), 'pdf') },
+    savePdf: async name => { printNow(); return withExt(safeName(name), 'pdf') },
     savePng: async (name, dataUrl) => { const n = withExt(safeName(name), 'png'); download(n, await (await fetch(dataUrl)).blob()); return n },
 
     smartStatus: async () => ({ hasKey: !!(await kv.get<string>('smart:key')), model: (await kv.get<string>('smart:model')) ?? DEFAULT_MODEL, canStore: true }),
@@ -231,8 +249,8 @@ export function createWebApi(deps: WebDeps = {}): AaApi {
       if (!p || (p as { format?: string }).format !== 'aa-package') throw new Error("That file isn't an A&A Woodworking project package, or it's damaged.")
       return p
     },
-    printPdf: async () => { window.print(); return true },
-    print: async () => { window.print() },
+    printPdf: async () => { printNow(); return true },
+    print: async () => { printNow() },
     keepAwake: async on => {
       try {
         if (on && !wake) wake = await (navigator as unknown as { wakeLock?: { request(t: 'screen'): Promise<{ release(): Promise<void> }> } }).wakeLock?.request('screen') ?? null
