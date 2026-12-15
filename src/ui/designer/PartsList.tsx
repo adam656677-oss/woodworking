@@ -5,6 +5,7 @@ import type { Board, Group, Project } from '../../model/types'
 import { ancestry, renameGroup } from '../../assemblies/ops'
 import { formatInches } from '../../model/units'
 import { studio, useStudio } from '../store'
+import { modeling } from '../../modeling/modelStore'
 import { SizesTab } from '../../formulas/ui/SizesTab'
 
 /** The left panel: Parts and (in the Master Shop) Sizes. */
@@ -67,6 +68,9 @@ function PartsTab() {
 
   const click = (id: string, e: React.MouseEvent) => {
     const s = studio.getState()
+    // Join and Subtract take their parts from the list too (easier than tapping a small part on a phone).
+    const m = modeling.getState()
+    if (m.active && (m.tool === 'join' || m.tool === 'subtract')) { m.pickPart(id); return }
     if (e.shiftKey && anchor) {
       const [a, b] = [order.indexOf(anchor), order.indexOf(id)].sort((x, y) => x - y)
       s.select(order.slice(a, b + 1))

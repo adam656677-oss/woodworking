@@ -97,7 +97,8 @@ export default function Scene() {
         const n = e.face.normal.clone().transformDirection(e.object.matrixWorld)
         const f = faceFromNormal({ x: n.x, y: n.y, z: n.z })
         m.pickFace(id, f.axis, f.side)
-      } else if (!m.tool) studio.getState().select([id])
+      } else if (m.tool === 'join' || m.tool === 'subtract') m.pickPart(id)
+      else if (!m.tool) studio.getState().select([id])
       return
     }
     // A click that only touched the cut-away half of a part in a section belongs to the next part along the ray.

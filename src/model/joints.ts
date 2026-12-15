@@ -103,6 +103,7 @@ export function cutGeometry(project: Project): Cut[] {
       cuts.push({ boardId: b.id, kind: 'hole', center: { x: h.u, y: h.v, z }, diameter: h.diameter, depth })
     }
     cuts.push(...endAndEdgeCuts(b), ...taperCuts(b), ...profileCuts(b))
+    for (const m of b.modelCuts ?? []) cuts.push({ boardId: b.id, kind: 'prism', axis: m.axis, from: Math.min(m.from, m.to), to: Math.max(m.from, m.to), poly: m.poly })
   }
   for (const j of project.joints) if (j.type === 'joinery') cuts.push(...joineryCuts(project, j).cuts)
   return cuts
@@ -240,10 +241,30 @@ export function jointsTouching(project: Project, boardId: string): Joint[] {
   return m.get(boardId) ?? []
 }
 
+/** Shop notes for shapes the 3D modeling tools cut into a part: what shape, how big, how deep, from which side. */
+export function modelCutNotes(b: Board): string[] {
+  const size = { x: b.width, y: b.length, z: b.thickness }
+  return (b.modelCuts ?? []).map(m => {
+    const [ua] = PRISM_UV[m.axis]
+    const us = m.poly.map(q => q[0]), vs = m.poly.map(q => q[1])
+    const u0 = Math.min(...us), u1 = Math.max(...us), v0 = Math.min(...vs), v1 = Math.max(...vs)
+    const lo = Math.max(0, Math.min(m.from, m.to)), hi = Math.min(size[m.axis], Math.max(m.from, m.to))
+    const through = hi - lo >= size[m.axis] - 1e-6
+    const where = m.axis === 'z' ? 'face' : m.axis === 'x' ? 'edge' : 'end'
+    const near = (a: number, b: number) => Math.abs(a - b) < 1e-6
+    const rect = m.poly.length === 4 && m.poly.every(([u, v]) => (near(u, u0) || near(u, u1)) && (near(v, v0) || near(v, v1)))
+    // Sizes in the order the shop reads them: across the part, then along it.
+    const across = ua === 'x' ? u1 - u0 : v1 - v0, along = ua === 'x' ? v1 - v0 : u1 - u0
+    const sizes = `${formatInches(across)} × ${formatInches(along)}`
+    if (through) return `${rect ? 'Cut-out' : 'Shaped cut-out'} ${sizes} through the ${where}`
+    return `${rect ? 'Pocket' : 'Shaped pocket'} ${sizes} × ${formatInches(hi - lo)} deep in the ${where}`
+  })
+}
+
 export function jointNotes(project: Project, boardId: string): string[] {
   const b = boardById(project, boardId)
   if (!b) return []
-  const notes: string[] = []
+  const notes: string[] = [...modelCutNotes(b)]
   const rabbetCounts = new Map<string, { count: number; along: 'width' | 'length' }>()
   for (const j of jointsTouching(project, boardId)) {
     if (j.type === 'joinery') {

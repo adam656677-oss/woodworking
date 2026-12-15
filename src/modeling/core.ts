@@ -141,8 +141,8 @@ export function boardForBox(box: Box): Pick<Board, 'thickness' | 'width' | 'leng
 const dist2 = (a: Pt, b: Pt) => Math.hypot(a.x - b.x, a.y - b.y)
 
 /** A sketch (stored with the project) whose one closed loop is this polygon or circle, in plane coordinates. */
-function profileSketch(name: string, p: Profile, extraLoops: Pt[][] = []): Sketch {
-  const sk: Sketch = { id: newId('s'), name, mode: 'precise', points: [], entities: [], constraints: [] }
+function profileSketch(name: string, p: Profile, extraLoops: Pt[][] = [], id?: string): Sketch {
+  const sk: Sketch = { id: id ?? newId('s'), name, mode: 'precise', points: [], entities: [], constraints: [] }
   const addLoop = (poly: Pt[]) => {
     const ids = poly.map(q => { const id = newId('p'); sk.points.push({ id, x: snap64(q.x), y: snap64(q.y) } as SketchPoint); return id })
     ids.forEach((a, i) => sk.entities.push({ id: newId('s'), kind: 'line', a, b: ids[(i + 1) % ids.length] } as SketchEntity))
@@ -157,12 +157,20 @@ function profileSketch(name: string, p: Profile, extraLoops: Pt[][] = []): Sketc
 }
 
 export type PullResult = { project: Project; id: string; note?: string }
+/** Fixed ids (so the timeline can rebuild the same part) and holes inside an outline. */
+export type PullOptions = { partId?: string; sketchId?: string; holes?: Pt[][] }
+
+/** Gives the part `from` the id `to` (a rebuilt part keeps the id later steps and joints point at). */
+function renamePart(p: Project, from: string, to: string | undefined): { project: Project; id: string } {
+  if (!to || to === from) return { project: p, id: from }
+  return { project: { ...p, boards: p.boards.map(b => (b.id === from ? { ...b, id: to } : b)) }, id: to }
+}
 
 /**
  * Pulls a profile on a plane into a solid `distance` inches along the plane's normal (negative = the other way)
  * and adds it to the design as a part.
  */
-export function pullProfile(p: Project, pl: WorkPlane, profile: Profile, distance: number, woodId: string, name: string): PullResult | OpError {
+export function pullProfile(p: Project, pl: WorkPlane, profile: Profile, distance: number, woodId: string, name: string, opts: PullOptions = {}): PullResult | OpError {
   const problem = profileProblem(profile)
   if (problem) return { error: problem }
   if (Math.abs(distance) < 1 / 64) return { error: 'Pull it out some distance (type it, like 3/4)' }
@@ -175,10 +183,10 @@ export function pullProfile(p: Project, pl: WorkPlane, profile: Profile, distanc
       max: V(Math.max(...corners.map(c => c.x)), Math.max(...corners.map(c => c.y)), Math.max(...corners.map(c => c.z)))
     }
     const r = addBoard(p, { woodId, name, ...boardForBox(box) })
-    return r
+    return renamePart(r.project, r.id, opts.partId)
   }
   // Any other profile is the face of a shaped part, and the pull is its thickness.
-  const sk = profileSketch(name, profile)
+  const sk = profileSketch(name, profile, opts.holes ?? [], opts.sketchId)
   let next = addSketch(p, sk)
   const shaped = shapeBoard(next, null, sk.id, woodId)
   if ('error' in shaped) return shaped
@@ -199,7 +207,8 @@ export function pullProfile(p: Project, pl: WorkPlane, profile: Profile, distanc
   const span = Math.max(b.width, b.length)
   next = { ...next, boards: next.boards.map(x => (x.id === b.id ? { ...x, thickness, rotation, position } : x)) }
   const note = thickness > span ? `${name} is thicker than it is wide; check how it will be cut, or pull a rectangle for a block.` : undefined
-  return { project: next, id: b.id, note }
+  const named = renamePart(next, b.id, opts.partId)
+  return { project: named.project, id: named.id, note }
 }
 
 /** A part's face polygon (outline or rectangle, minus its holes), in its own coordinates. */
@@ -210,11 +219,20 @@ function partFace(p: Project, b: Board): Pt[][][] {
   return [[ring(outer), ...(shape?.holes ?? []).map(ring)]] as unknown as Pt[][][]
 }
 
+/** Modeled cuts moved when a part's corner moves by (dx, dy) in its own coordinates. */
+function shiftCuts(cuts: NonNullable<Board['modelCuts']>, dx: number, dy: number): NonNullable<Board['modelCuts']> {
+  const by = { x: dx, y: dy, z: 0 }
+  return cuts.map(m => {
+    const [ua, va] = m.axis === 'x' ? ['y', 'z'] as const : m.axis === 'y' ? ['x', 'z'] as const : ['x', 'y'] as const
+    return { ...m, from: clean(m.from - by[m.axis]), to: clean(m.to - by[m.axis]), poly: m.poly.map(([u, v]) => [clean(u - by[ua]), clean(v - by[va])] as [number, number]) }
+  })
+}
+
 /**
  * Pulls a profile drawn on one of a part's broad faces through the part: the part loses that shape (a hole, a
  * notch or a new edge). Small circles inside the face become drilled holes.
  */
-export function cutThrough(p: Project, boardId: string, pl: WorkPlane, profile: Profile, depth: number): Project | OpError {
+export function cutThrough(p: Project, boardId: string, pl: WorkPlane, profile: Profile, depth: number, sketchId?: string): Project | OpError {
   const b = p.boards.find(x => x.id === boardId)
   if (!b) return { error: 'That part is gone' }
   if (!isAxisAligned(b)) return { error: 'Cutting works on square-set parts only' }
@@ -251,7 +269,7 @@ export function cutThrough(p: Project, boardId: string, pl: WorkPlane, profile: 
   const [outer, ...inner] = after[0].map(r => toPts(r as [number, number][]))
   // Drop collinear points left by the clipper so the outline stays tidy.
   const tidy = (pts: Pt[]) => pts.filter((q, i) => { const a = pts[(i - 1 + pts.length) % pts.length], c = pts[(i + 1) % pts.length]; return Math.abs((q.x - a.x) * (c.y - a.y) - (q.y - a.y) * (c.x - a.x)) > 1e-9 && dist2(q, a) > 1e-9 })
-  const sk = profileSketch(b.name, { kind: 'poly', pts: tidy(outer) }, inner.map(tidy))
+  const sk = profileSketch(b.name, { kind: 'poly', pts: tidy(outer) }, inner.map(tidy), sketchId)
   let next = addSketch(p, sk)
   // Keep the part exactly where it is: the outline is drawn in its own coordinates (turn 0) starting where it starts.
   const minX = Math.min(...outer.map(q => q.x)), minY = Math.min(...outer.map(q => q.y))
@@ -264,7 +282,8 @@ export function cutThrough(p: Project, boardId: string, pl: WorkPlane, profile: 
   const position = cleanV(add(b.position, add(scale(rotateVec(V(1, 0, 0), b.rotation), minX), scale(rotateVec(V(0, 1, 0), b.rotation), minY))))
   // Drilled holes are measured from the part's corner, so they move with it.
   const holes = b.holes.map(h => ({ ...h, u: snap64(h.u - minX), v: snap64(h.v - minY) }))
-  next = { ...shaped.project, boards: p.boards.map(x => (x.id === b.id ? { ...x, outline, width, length, position, holes } : x)) }
+  const modelCuts = b.modelCuts && shiftCuts(b.modelCuts, minX, minY)
+  next = { ...shaped.project, boards: p.boards.map(x => (x.id === b.id ? { ...x, outline, width, length, position, holes, ...(modelCuts ? { modelCuts } : {}) } : x)) }
   return next
 }
 

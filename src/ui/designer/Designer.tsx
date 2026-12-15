@@ -23,6 +23,7 @@ import { PicturesPanel } from '../../shop/ui/PicturesPanel'
 import { WorkspacePanel } from './WorkspacePanel'
 import { InspectorTabs } from './InspectorTabs'
 import { ModelingBar } from '../../modeling/ui/ModelingBar'
+import { Timeline } from '../../modeling/ui/Timeline'
 import { useModeling, modeling } from '../../modeling/modelStore'
 
 const Scene = lazy(() => import('../three/Scene'))
@@ -117,6 +118,7 @@ export function Designer() {
             {!kidsMode && <ViewTools />}
             <Suspense fallback={<div className="p-4 text-stone-500">Loading 3D view…</div>}><Scene /></Suspense>
           </SceneBoundary>}
+          {modelingActive && <Timeline />}
         </section>
         {kidsMode ? <aside className="w-72 overflow-y-auto border-l border-stone-300 bg-white p-3">{properties}</aside> :
           <WorkspacePanel title="Inspector" side="right" initialWidth={288}>

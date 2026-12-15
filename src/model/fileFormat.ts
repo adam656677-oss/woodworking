@@ -7,7 +7,7 @@ import type { Project } from './types'
 import { pruneGroups } from '../assemblies/ops'
 import { isPackedMesh } from '../exchange/models'
 
-export const FORMAT_VERSION = 12
+export const FORMAT_VERSION = 13
 
 export class ProjectFileError extends Error {
   constructor(public code: 'corrupt' | 'newerVersion' | 'invalid', message: string) {
@@ -40,7 +40,9 @@ const MIGRATIONS: Record<number, Migration> = {
   // Version 11 adds the finishing schedule (optional).
   10: raw => ({ ...raw, formatVersion: 11 }),
   // Version 12 adds cut joints (joinery) and joints designed in the joint designer.
-  11: raw => ({ ...raw, formatVersion: 12 })
+  11: raw => ({ ...raw, formatVersion: 12 }),
+  // Version 13 adds shapes cut by the 3D modeling tools and the modeling timeline (both optional).
+  12: raw => ({ ...raw, formatVersion: 13 })
 }
 
 export function serialize(p: Project): string {
@@ -308,6 +310,22 @@ function check(raw: any): Project {
       isNum(m.scale) && m.scale > 0 && isNum(m.opacity) && m.opacity >= 0 && m.opacity <= 1
     raw.models = Array.isArray(raw.models) ? raw.models.filter(ok) : []
     if (!raw.models.length) delete raw.models
+  }
+  for (const b of raw.boards) {
+    if (b.modelCuts === undefined) continue
+    // A damaged modeled cut is dropped; the part still opens.
+    const okCut = (c: any) => isObj(c) && isStr(c.id) && oneOf(c.axis, ['x', 'y', 'z']) && isNum(c.from) && isNum(c.to) && c.from !== c.to &&
+      Array.isArray(c.poly) && c.poly.length >= 3 && c.poly.every((q: any) => Array.isArray(q) && q.length === 2 && isNum(q[0]) && isNum(q[1]))
+    b.modelCuts = Array.isArray(b.modelCuts) ? b.modelCuts.filter(okCut) : []
+    if (!b.modelCuts.length) delete b.modelCuts
+  }
+  if (raw.history !== undefined) {
+    // The timeline only matters for changing earlier steps; a damaged one is dropped and the model opens as it is.
+    const h = raw.history
+    const KINDS = ['pull', 'cut', 'pushpull', 'join', 'subtract', 'edits']
+    const okH = isObj(h) && isObj(h.base) && Array.isArray(h.base.boards) && Array.isArray(h.base.joints) && Array.isArray(h.steps) &&
+      h.steps.every((s: any) => isObj(s) && isStr(s.id) && oneOf(s.kind, KINDS)) && isNum(h.marker) && h.marker >= 0 && h.marker <= h.steps.length
+    if (!okH) delete raw.history
   }
   if (raw.shopProgress !== undefined) {
     const sp = raw.shopProgress

@@ -1,5 +1,6 @@
 // The app's single store: the project (with undo history), selection, file state and screen.
 import { libraryAdvice } from '../library/advice'
+import { trackEdits } from '../modeling/history'
 import { createStore, useStore } from 'zustand'
 import { deserialize, ProjectFileError, serialize } from '../model/fileFormat'
 import { History } from '../model/history'
@@ -264,7 +265,8 @@ export function createStudioStore() {
         // In the kids' designer a typed size or move simply wins: the formula or rule behind it is dropped.
         const edited = get().kidsMode ? releaseEdited(prev, result) : keepNudges(prev, result)
         // Linked copies follow, empty groups go, then sizes, formulas and rules are worked out again.
-        const done = pruneHardware(followMotion(prev, recalc(pruneGroups(syncLinks(prev, edited))).project))
+        // A design with a modeling timeline keeps changes made with other tools on it, so rebuilding keeps them too.
+        const done = trackEdits(prev, pruneHardware(followMotion(prev, recalc(pruneGroups(syncLinks(prev, edited))).project)))
         const ids = new Set(done.boards.map(b => b.id))
         history.push({ project: done, selection: get().selection.filter(id => ids.has(id)) })
         set({ error: null })

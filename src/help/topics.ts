@@ -164,19 +164,35 @@ export const MASTER_TOPICS: HelpTopic[] = [
   {
     id: 'custom-3d', group: 'Designing', title: 'How do I model a piece in 3D (like Fusion)?',
     summary: 'Custom turns on 3D modeling: sketch a shape on the floor, a wall or a part, push/pull it into a solid, and every solid is a woodworking part with a cut list.',
-    keywords: ['custom', 'model', '3d', 'fusion', 'sketchup', 'push pull', 'extrude', 'sketch', 'rectangle', 'circle', 'outline', 'cut', 'hole', 'notch', 'split', 'panels', 'block'],
+    keywords: ['custom', 'model', '3d', 'fusion', 'sketchup', 'push pull', 'extrude', 'sketch', 'rectangle', 'circle', 'outline', 'cut', 'hole', 'notch', 'split', 'panels', 'block', 'pocket'],
     steps: [
       'In **Design**, press **Custom**. The **Custom modeling** bar opens over the 3D view.',
       'Under **Sketch on**, pick the **Floor**, the **Front** or **Side** wall, or **Part face** and then click a part.',
       'Pick **Rectangle**, **Circle** or **Outline**. Click to place corners, or type sizes in the box: 24 x 12 for a rectangle, a radius for a circle, 11-3/4@90 or 3,4 for outline corners. Click the first corner or press **Close** to finish an outline.',
       'Drag to pull the shape into a solid, or type how far (3/4, 30, -1). Typing the wood\'s thickness, like 3/4 for plywood, gives the wood\'s real thickness.',
-      'Sketch on a part and pull into it (a negative distance) to cut a hole or notch through it. A small circle becomes a drilled hole.',
+      'Sketch on a part and pull into it (a negative distance) to cut into it: less than the part is thick makes a pocket that deep, more goes right through. Sketch on an edge to cut a notch. A small circle becomes a drilled hole.',
       'Pick **Push/Pull** and click a face to make a part longer, wider or thicker.',
       'A solid at least 4" on every side is a block: select it and press **Split into panels…** to turn it into sides, top, bottom, back and shelves.',
       'Press **Done** when you are finished. Every solid is already a part in the **Parts** list, the **Cut List** and **Drawings**.'
     ],
     tip: 'Drag still turns the view while you model; a click (without dragging) places a point. Esc drops the shape you are drawing.',
     labels: ['Design', 'Custom', 'Custom modeling', 'Sketch on', 'Floor', 'Front', 'Side', 'Part face', 'Rectangle', 'Circle', 'Outline', 'Close', 'Push/Pull', 'Split into panels…', 'Done', 'Parts', 'Cut List', 'Drawings']
+  },
+  {
+    id: 'custom-3d-timeline', group: 'Designing', title: 'How do I join parts, cut one out of another, or change an earlier step?',
+    summary: 'In Custom modeling, Join glues parts into one, Subtract cuts one part\'s shape out of another, and the Timeline lets you change any step and have the rest redone.',
+    keywords: ['join', 'combine', 'glue up', 'subtract', 'boolean', 'dado', 'notch', 'timeline', 'history', 'earlier step', 'parametric', 'roll back', 'fusion'],
+    steps: [
+      'In **Design**, press **Custom** to open the **Custom modeling** bar.',
+      'Pick **Join**, click one part and then another that touches it. They become one piece of wood (glued edge to edge, or blocks that make a bigger block); the first keeps its name.',
+      'Pick **Subtract**, click the part to cut, then the part whose shape to cut out of it. A shelf running into a side cuts its own dado. Untick **Keep the cutting part** when it was drawn only to cut with.',
+      'The **Timeline** along the bottom shows every step in order. Tap a step to see it.',
+      'Type new numbers (a width, a distance, a depth) and press **Change it**. The steps after it are done again on top; one that no longer works turns red and says why.',
+      '**Roll back to here** shows the model as it was right after that step; new steps go in there. **Roll forward** brings the rest back. **Delete step** takes a step out.',
+      'Moves, sizes and joints made with the other tools between steps are kept as **Changes** steps, so changing an earlier step keeps them.'
+    ],
+    tip: 'Undo (Ctrl+Z) takes back a timeline change like any other.',
+    labels: ['Design', 'Custom', 'Custom modeling', 'Join', 'Subtract', 'Keep the cutting part', 'Timeline', 'Change it', 'Roll back to here', 'Roll forward', 'Delete step', 'Changes']
   },
   {
     id: 'case-generator', group: 'Designing', title: 'How do I make a bookcase or cabinet from a few sizes?',

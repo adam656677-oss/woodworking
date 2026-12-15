@@ -2,14 +2,16 @@
 // The 3D view feeds it pointer positions on the plane; the bar feeds it typed sizes. It changes the design through
 // the studio store, so every finished step can be undone.
 import { createStore, useStore } from 'zustand'
-import { isAxisAligned, localAxes, type Axis } from '../model/geometry'
-import type { Project } from '../model/types'
-import { parseInches, snap64 } from '../model/units'
+import { isAxisAligned, localAxes, worldBox, type Axis } from '../model/geometry'
+import { formatInches, parseInches, snap64 } from '../model/units'
 import type { Pt } from '../sketch/types'
 import { studio } from '../ui/store'
-import { cutThrough, facePlane, FLOOR, FRONT, isBlock, offsetPlane, profileProblem, pullProfile, pushPullFace, SIDE, type Profile, type WorkPlane } from './core'
+import { newId } from '../model/ids'
+import type { FaceRef, ModelStep } from '../model/types'
+import { facePlane, FLOOR, FRONT, isBlock, offsetPlane, profileProblem, SIDE, type Profile, type WorkPlane } from './core'
+import { recordStep, runStep } from './history'
 
-export type ModelTool = 'rect' | 'circle' | 'outline' | 'pushpull' | 'face'
+export type ModelTool = 'rect' | 'circle' | 'outline' | 'pushpull' | 'face' | 'join' | 'subtract'
 export type PlaneKind = 'floor' | 'front' | 'side' | 'face'
 
 export type ModelState = {
@@ -19,6 +21,12 @@ export type ModelState = {
   plane: WorkPlane
   /** The part whose face the plane is on (sketching on a part). */
   planeBoardId: string | null
+  /** Which face of it. */
+  planeFace: FaceRef | null
+  /** Parts picked for Join or Subtract, in order. */
+  picks: string[]
+  /** Subtract: keep the part that does the cutting (a shelf in its dado) or take it away (a block drawn to cut with). */
+  keepTool: boolean
   /** Points clicked so far, on the plane. */
   pts: Pt[]
   hover: Pt | null
@@ -43,14 +51,16 @@ const HINTS: Record<ModelTool, string> = {
   circle: 'Click the center, then a point on the edge (or type the radius).',
   outline: 'Click each corner; type 11-3/4@90 or 3,4 for exact sizes. Click the first corner (or press Close) to finish.',
   pushpull: 'Click a face of a part, then drag or type how far to move it (negative pushes in).',
-  face: 'Click a face of a part to sketch on it.'
+  face: 'Click a face of a part to sketch on it.',
+  join: 'Click (or pick in the Parts list) the part to keep, then the part to glue onto it. They become one piece of wood.',
+  subtract: 'Click (or pick in the Parts list) the part to cut, then the part whose shape to cut out of it (a shelf cuts its dado).'
 }
 
 const planeFor = (k: Exclude<PlaneKind, 'face'>): WorkPlane => (k === 'floor' ? FLOOR : k === 'front' ? FRONT : SIDE)
 
 function initial(): ModelState {
   return {
-    active: false, tool: null, planeKind: 'floor', plane: FLOOR, planeBoardId: null, pts: [], hover: null, profile: null, pull: null,
+    active: false, tool: null, planeKind: 'floor', plane: FLOOR, planeBoardId: null, planeFace: null, picks: [], keepTool: true, pts: [], hover: null, profile: null, pull: null,
     face: null, woodId: 'ply-3-4', message: '', error: false, made: 0, splitId: null
   }
 }
@@ -62,6 +72,8 @@ export function parseSigned(text: string): number | null {
   const r = parseInches(neg ? t.slice(1) : t)
   return r.ok ? (neg ? -r.value : r.value) : null
 }
+
+const newPartId = () => newId('b')
 
 export function createModelStore() {
   return createStore<ModelState & {
@@ -77,17 +89,21 @@ export function createModelStore() {
     setPull(d: number | null): void
     finishPull(d?: number): boolean
     pickFace(boardId: string, axis: Axis, side: 'min' | 'max'): void
+    pickPart(boardId: string): void
+    setKeepTool(keep: boolean): void
     cancelStep(): void
     splitSelected(): boolean
   }>()((set, get) => {
     const say = (message: string, error = false) => set({ message, error })
-    const resetStep = () => set({ pts: [], hover: null, profile: null, pull: null, face: null })
-    const apply = (fn: (p: Project) => Project | { error: string }): boolean => {
+    const resetStep = () => set({ pts: [], hover: null, profile: null, pull: null, face: null, picks: [] })
+    /** Does a modeling step and puts it on the timeline (one undo step). */
+    const apply = (step: ModelStep): boolean => {
       let failed: string | null = null
-      studio.getState().apply(p => { const r = fn(p); if ('error' in r) { failed = r.error; return p } return r })
+      studio.getState().apply(p => { const r = runStep(p, step); if ('error' in r) { failed = r.error; return p } return recordStep(p, r, step) })
       if (failed) { say(failed, true); return false }
       return true
     }
+    const stepId = () => newId('k').replace(/^k_/, 'm_')
     const ready = (profile: Profile) => {
       const problem = profileProblem(profile)
       if (problem) { say(problem, true); return }
@@ -118,8 +134,8 @@ export function createModelStore() {
       },
       setPlane(k, at = 0) {
         resetStep()
-        set({ planeKind: k, plane: offsetPlane(planeFor(k), at), planeBoardId: null })
-        if (get().tool === 'face' || get().tool === 'pushpull') set({ tool: 'rect' })
+        set({ planeKind: k, plane: offsetPlane(planeFor(k), at), planeBoardId: null, planeFace: null })
+        if (get().tool !== 'rect' && get().tool !== 'circle' && get().tool !== 'outline') set({ tool: 'rect' })
         say(`Sketching on the ${planeFor(k).label.toLowerCase()}${at ? ` ${at}" out` : ''}. ${HINTS[get().tool ?? 'rect']}`)
       },
       setWood(woodId) { set({ woodId }) },
@@ -209,34 +225,31 @@ export function createModelStore() {
         if (s.face) {
           if (dist === null || dist === undefined || !snap64(dist)) { say('Drag the face or type how far to move it', true); return false }
           const f = s.face
-          if (!apply(p => pushPullFace(p, f.boardId, f.axis, f.side, snap64(dist)))) return false
+          if (!apply({ id: stepId(), kind: 'pushpull', on: { partId: f.boardId, axis: f.axis, side: f.side }, distance: snap64(dist) })) return false
           set({ face: null, pull: null })
-          say(`Moved the face ${snap64(dist)}". Click another face, or choose a tool.`)
+          say(`Moved the face ${formatInches(snap64(dist))}. Click another face, or choose a tool.`)
           return true
         }
         if (!s.profile) return false
         const wood = studio.getState().project.woods.find(w => w.id === s.woodId)
         const raw = dist ?? wood?.thickness ?? 0.75
         const dd = toStock(raw)
-        // Pulled into the part it was sketched on: a cut.
-        if (s.planeBoardId && dd < 0) {
-          const id = s.planeBoardId, pl = s.plane, prof = s.profile
-          if (!apply(p => cutThrough(p, id, pl, prof, dd))) return false
+        // Pulled into the part it was sketched on: a cut that deep (a pocket), or through.
+        if (s.planeBoardId && s.planeFace && dd < 0) {
+          const b = studio.getState().project.boards.find(x => x.id === s.planeBoardId)
+          if (!apply({ id: stepId(), kind: 'cut', on: s.planeFace, profile: s.profile, depth: -dd })) return false
           set({ profile: null, pull: null })
-          say('Cut through. Sketch another shape, or choose a tool.')
+          const extent = b ? Math.abs(worldBox(b).max[s.planeFace.axis] - worldBox(b).min[s.planeFace.axis]) : Infinity
+          say(-dd >= extent - 1e-6 ? 'Cut through. Sketch another shape, or choose a tool.' : `Cut ${formatInches(snap64(-dd))} deep. Sketch another shape, or choose a tool.`)
           return true
         }
         const made = s.made + 1
         const name = `Part ${made}`
-        let newId: string | null = null, note: string | undefined
-        const ok = apply(p => {
-          const r = pullProfile(p, s.plane, s.profile!, dd, s.woodId, name)
-          if ('error' in r) return r
-          newId = r.id
-          note = r.note
-          return r.project
-        })
+        const newId = newPartId()
+        const ok = apply({ id: stepId(), kind: 'pull', name, plane: s.plane, ...(s.planeFace ? { on: s.planeFace } : {}), profile: s.profile, distance: dd, woodId: s.woodId, partId: newId })
         if (!ok) return false
+        const made0 = studio.getState().project.boards.find(b => b.id === newId)
+        const note = made0 && made0.outline && made0.thickness > Math.max(made0.width, made0.length) ? `${name} is thicker than it is wide; check how it will be cut, or pull a rectangle for a block.` : undefined
         set({ profile: null, pull: null, made })
         if (newId) studio.getState().select([newId])
         const made1 = studio.getState().project.boards.find(b => b.id === newId)
@@ -257,13 +270,36 @@ export function createModelStore() {
         if (s.tool === 'face' || s.tool === null) {
           resetStep()
           const thick = localAxes(b).thickness.axis === axis
-          set({ planeKind: 'face', plane: facePlane(b, axis, side), planeBoardId: boardId, tool: 'rect' })
-          say(`Sketching on ${b.name}'s ${thick ? 'face' : 'edge'}. Draw a shape; pull it out to add a part${thick ? ', or pull it into the part (negative) to cut through it' : ''}.`)
+          set({ planeKind: 'face', plane: facePlane(b, axis, side), planeBoardId: boardId, planeFace: { partId: boardId, axis, side }, tool: 'rect' })
+          say(`Sketching on ${b.name}'s ${thick ? 'face' : 'edge'}. Draw a shape; pull it out to add a part, or into the part (negative) to cut a pocket that deep, or through.`)
         }
       },
+      pickPart(boardId) {
+        const s = get()
+        if (s.tool !== 'join' && s.tool !== 'subtract') return
+        const st = studio.getState()
+        const b = st.project.boards.find(x => x.id === boardId)
+        if (!b) return
+        if (!s.picks.length || s.picks[0] === boardId) {
+          set({ picks: [boardId] })
+          st.select([boardId])
+          say(s.tool === 'join' ? `${b.name}: now click the part to glue onto it.` : `${b.name}: now click the part whose shape to cut out of it.`)
+          return
+        }
+        const first = s.picks[0]
+        const firstName = st.project.boards.find(x => x.id === first)?.name ?? 'the part'
+        const ok = s.tool === 'join'
+          ? apply({ id: stepId(), kind: 'join', partId: first, otherId: boardId })
+          : apply({ id: stepId(), kind: 'subtract', partId: first, toolId: boardId, keepTool: s.keepTool })
+        set({ picks: [] })
+        if (!ok) return
+        st.select([first])
+        say(s.tool === 'join' ? `${b.name} is glued onto ${firstName}; they are one part now.` : `${b.name}'s shape is cut out of ${firstName}${s.keepTool ? '' : ` and ${b.name} is gone`}.`)
+      },
+      setKeepTool(keepTool) { set({ keepTool }) },
       cancelStep() {
         const s = get()
-        if (s.pts.length || s.profile || s.face) { resetStep(); say(HINTS[s.tool ?? 'rect']) }
+        if (s.pts.length || s.profile || s.face || s.picks.length) { resetStep(); say(HINTS[s.tool ?? 'rect']) }
         else set({ tool: null, message: 'Choose a tool.' })
       },
       splitSelected() {

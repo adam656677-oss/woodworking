@@ -71,7 +71,16 @@ export type Board = {
   link?: string
   /** Edge banding on these edges (sheet goods). */
   banding?: Banding
+  /** Shapes cut into the part by the 3D modeling tools (pockets, notches, cut-outs from an edge). */
+  modelCuts?: ModelCut[]
 }
+
+/**
+ * A straight-sided shape cut into a board along one of its own axes, from `from` to `to` (board-local inches):
+ * a pocket in a face, a notch or cut-out from an edge. `poly` is in the other two axes (x → (y, z), y → (x, z),
+ * z → (x, y)), the same as a joint's prism cut.
+ */
+export type ModelCut = { id: string; axis: 'x' | 'y' | 'z'; from: number; to: number; poly: [number, number][] }
 
 /** Edge banding: which edges (left/right = along the length, start/end = the ends) and which banding. */
 export type Banding = { edges: ('left' | 'right' | 'start' | 'end')[]; bandId: string }
@@ -242,7 +251,7 @@ export type TemplateState = { templateId: string; params: Record<string, number 
 
 export type Project = {
   /** 2 adds drawings; version 1 files are upgraded when opened. */
-  formatVersion: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12
+  formatVersion: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13
   name: string
   units: 'in'
   boards: Board[]
@@ -275,6 +284,42 @@ export type Project = {
   customJoints?: CustomJoint[]
   /** How the piece gets finished: prep, colour, seal, topcoats, rub-out. */
   finish?: FinishSchedule
+  /** The 3D modeling timeline: every modeling step in order, so an earlier one can be changed (see modeling/history). */
+  history?: ModelHistory
 }
+
+/** The parts of a design the modeling timeline rebuilds; everything else (finish, notes, prices…) is left alone. */
+export type ModelParts = Pick<Project, 'boards' | 'joints' | 'sketches' | 'groups'>
+export type ModelHistory = {
+  /** The design's parts before the first modeling step. */
+  base: ModelParts
+  steps: ModelStep[]
+  /** How many steps are in the model now; the rest are rolled back (greyed on the timeline). */
+  marker: number
+  /** Steps that could not be redone after an earlier one changed, with why. */
+  problems?: Record<string, string>
+}
+/** Which face of a part: its world axis and side. */
+export type FaceRef = { partId: string; axis: 'x' | 'y' | 'z'; side: 'min' | 'max' }
+export type PlaneRef = { origin: Vec3; u: Vec3; v: Vec3; n: Vec3; label: string }
+export type StepProfile = { kind: 'rect'; a: { x: number; y: number }; b: { x: number; y: number } } | { kind: 'circle'; c: { x: number; y: number }; r: number } | { kind: 'poly'; pts: { x: number; y: number }[] }
+/** Changes made with the other tools between modeling steps (moves, sizes, joints…), kept by id. */
+export type EditSet = {
+  put: Partial<Record<keyof ModelParts, Record<string, unknown>>>
+  patch: Partial<Record<keyof ModelParts, Record<string, Record<string, unknown>>>>
+  remove: Partial<Record<keyof ModelParts, string[]>>
+}
+export type ModelStep = { id: string } & (
+  /** A shape sketched on a plane (or a part's face) pulled into a new part. */
+  | { kind: 'pull'; name: string; plane: PlaneRef; on?: FaceRef; profile: StepProfile; distance: number; woodId: string; partId: string }
+  /** A shape sketched on a part's face pushed into it: a pocket `depth` deep, or through. */
+  | { kind: 'cut'; on: FaceRef; profile: StepProfile; depth: number }
+  | { kind: 'pushpull'; on: FaceRef; distance: number }
+  /** Two parts glued into one piece (`partId` keeps its name; `otherId` goes). */
+  | { kind: 'join'; partId: string; otherId: string }
+  /** `toolId`'s shape cut out of `partId` (a dado a shelf fits, a notch); the tool part stays unless keepTool is false. */
+  | { kind: 'subtract'; partId: string; toolId: string; keepTool: boolean }
+  | { kind: 'edits'; label: string; edits: EditSet }
+)
 
 export const SQUARE: EndCut = { miter: 0, bevel: 0 }
