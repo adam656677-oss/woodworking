@@ -49,6 +49,12 @@ describe('blocks into boards', () => {
     expect(ps).toHaveLength(1)
     expect(pieceSize(ps[0])).toEqual({ thickness: 1.5, width: 3.5, length: 17.5 })
   })
+  it('keeps rows one stud wide as separate short pieces, and stops a board at 48"', () => {
+    expect(toPieces(put(put(empty, 'b1x4', 0, 0), 'b1x4', 4, 0))).toHaveLength(2)
+    let long: BlockBuild = empty
+    for (let x = 0; x < 16; x += 4) long = put(long, 'b2x4', x, 0) // 28 studs would be 49"; 16 studs is 28"
+    expect(toPieces(long)).toHaveLength(1)
+  })
   it('does not glue blocks side by side, across a row', () => {
     const b = put(put(empty, 'b1x4', 0, 0), 'b1x4', 0, 1) // two 1-wide rows next to each other
     expect(toPieces(b)).toHaveLength(2)
