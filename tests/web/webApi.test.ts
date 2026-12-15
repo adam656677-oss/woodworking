@@ -114,7 +114,7 @@ describe('inside the phone apps', () => {
       download('Desk.aaw', 'hello')
       await vi.waitFor(() => expect(shared).toEqual([['file:///cache/Desk.aaw']]))
       expect(atob(written[0].data)).toBe('hello')
-      await expect(make({ kv: memoryKv() }).printPdf()).rejects.toThrow(/phone app/)
+      await expect(make({ kv: memoryKv() }).print()).rejects.toThrow(/phone app/)
     } finally {
       delete (globalThis as { Capacitor?: unknown }).Capacitor
       vi.doUnmock('@capacitor/filesystem'); vi.doUnmock('@capacitor/share')
