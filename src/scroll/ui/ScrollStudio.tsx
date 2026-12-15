@@ -2,28 +2,27 @@
 // before cutting, and SVG/DXF for a laser or CNC), a blade helper, and lessons with safety.
 import { useMemo, useState } from 'react'
 import { studio, type Screen } from '../../ui/store'
-import { BLADE_SIZES, DULL_SIGNS, pickBlade, TOOTH_TYPES, type Hardness, type Work } from '../blade'
+import { DULL_SIGNS, pickBlade, TOOTH_TYPES, type Hardness, type Work } from '../blade'
 import { LEVELS, PATTERN_SOURCES, SCROLL_LESSONS, SCROLL_PROJECTS, SCROLL_SAFETY, type ScrollProject } from '../data'
-import { checks, cutMinutes, inchText, stats, toDxf, toSvg } from '../geometry'
+import { cutMinutes, inchText, stats } from '../geometry'
 import { clampParams, defaults, PATTERN_GROUPS, patternById, PATTERNS, type Pattern } from '../patterns'
-import { PatternPages, ShapePreview } from './ShapeView'
+import { ShapePreview } from './ShapeView'
+import { hours, ShapeSheet } from './ShapeSheet'
+import { PatternMaker } from './PatternMaker'
 
-type Tab = 'projects' | 'patterns' | 'blades' | 'lessons'
+type Tab = 'projects' | 'patterns' | 'maker' | 'blades' | 'lessons'
 let backTo: Screen = 'home'
 let startTab: Tab = 'projects'
 export function openScrollStudio(from: Screen, tab: Tab = 'projects') { backTo = from; startTab = tab; studio.getState().goto('scroll') }
 
 const openLink = (url: string) => void window.aa?.openLink?.(url)
-const hours = (min: number) => (min < 60 ? `about ${Math.max(5, Math.round(min / 5) * 5)} min` : `about ${(Math.round(min / 15) / 4).toString()} hr`)
 
-/** The blade a pattern's stock wants by default. */
-const bladeFor = (t: number) => { const a = pickBlade(t, 'medium'); return 'error' in a ? '#5' : a.size }
 
 export function ScrollStudio() {
   const [tab, setTab] = useState<Tab>(startTab)
   const [pattern, setPattern] = useState<string | null>(null)
   const [project, setProject] = useState<string | null>(null)
-  const tabs: [Tab, string][] = [['projects', 'Projects by level'], ['patterns', 'Patterns'], ['blades', 'Blade helper'], ['lessons', 'Lessons and safety']]
+  const tabs: [Tab, string][] = [['projects', 'Projects by level'], ['patterns', 'Patterns'], ['maker', 'Pattern maker'], ['blades', 'Blade helper'], ['lessons', 'Lessons and safety']]
   const go = (t: Tab) => { setTab(t); setPattern(null); setProject(null) }
   return (
     <main className="flex h-full flex-col bg-stone-50">
@@ -37,6 +36,7 @@ export function ScrollStudio() {
       <div className="flex-1 overflow-auto p-6 print:overflow-visible print:p-0">
         {tab === 'projects' && (project ? <ProjectSheet p={SCROLL_PROJECTS.find(x => x.id === project)!} onBack={() => setProject(null)} onPattern={id => { setTab('patterns'); setPattern(id) }} /> : <Ladder onOpen={setProject} />)}
         {tab === 'patterns' && (pattern ? <PatternView pat={patternById(pattern)!} onBack={() => setPattern(null)} /> : <Library onOpen={setPattern} />)}
+        {tab === 'maker' && <PatternMaker />}
         {tab === 'blades' && <BladeHelper />}
         {tab === 'lessons' && <Lessons />}
       </div>
@@ -115,56 +115,16 @@ function Library({ onOpen }: { onOpen(id: string): void }) {
 
 function PatternView({ pat, onBack }: { pat: Pattern; onBack(): void }) {
   const [raw, setRaw] = useState<Record<string, string>>(() => Object.fromEntries(pat.params.map(p => [p.key, String(p.value)])))
-  const [thick, setThick] = useState(String(pat.thickness))
-  const [blade, setBlade] = useState<string>(bladeFor(pat.thickness))
-  const [printing, setPrinting] = useState(false)
-  const [saved, setSaved] = useState<string | null>(null)
   const values = clampParams(pat, Object.fromEntries(Object.entries(raw).map(([k, v]) => [k, Number(v)])))
   const key = JSON.stringify(values)
   const shape = useMemo(() => pat.make(JSON.parse(key) as Record<string, number>), [pat, key])
-  const t = Number(thick) > 0 ? Number(thick) : pat.thickness
-  const st = stats(shape)
-  const list = checks(st, t, blade)
-  const notes = [`${pat.name}. ${st.insideCuts} inside cuts; ${inchText(t)} stock; ${blade} blade.`]
-  const save = async (kind: 'svg' | 'dxf') => {
-    const where = await window.aa?.exportShape(kind, kind === 'svg' ? toSvg(shape, pat.name) : toDxf(shape), `${pat.id}.${kind}`)
-    setSaved(where ? `Saved to ${where}` : null)
-  }
-  if (printing) return (
-    <div className="flex flex-col gap-3">
-      <div className="flex items-center gap-3 print:hidden">
-        <button onClick={() => setPrinting(false)} className="rounded border px-3 py-1 text-sm">← Back to the pattern</button>
-        <button onClick={() => void window.aa?.print({ landscape: false })} className="rounded bg-amber-700 px-4 py-1.5 font-semibold text-white">Print</button>
-        <span className="text-sm text-amber-900">Choose Actual size (100%) in the print box, then check the 1" square.</span>
-      </div>
-      <div className="print-area flex flex-col items-center gap-6 print:gap-0" data-testid="pattern-pages"><PatternPages s={shape} name={pat.name} notes={notes} /></div>
-    </div>
-  )
   return (
     <article aria-label={pat.name} className="flex max-w-5xl flex-col gap-3">
       <button onClick={onBack} className="self-start text-sm text-amber-800 underline">← All patterns</button>
       <h2 className="text-2xl font-bold">{pat.name}</h2>
       <p className="text-sm text-stone-700">{pat.about}</p>
-      <div className="flex flex-wrap gap-6">
-        <ShapePreview s={shape} size={380} label={`${pat.name} pattern`} />
-        <div className="flex min-w-[18rem] flex-1 flex-col gap-3">
-          <div className="flex flex-wrap gap-2">
-            {pat.params.map(p => <label key={p.key} className="flex flex-col text-xs">{p.label}{p.inches ? ' (inches)' : ''}<input aria-label={p.label} value={raw[p.key]} onChange={e => setRaw({ ...raw, [p.key]: e.target.value })} className="w-28 rounded border border-stone-300 px-2 py-1 text-sm" /></label>)}
-            <label className="flex flex-col text-xs">Wood thickness (inches)<input aria-label="Wood thickness" value={thick} onChange={e => setThick(e.target.value)} className="w-28 rounded border border-stone-300 px-2 py-1 text-sm" /></label>
-            <label className="flex flex-col text-xs">Blade<select aria-label="Blade" value={blade} onChange={e => setBlade(e.target.value)} className="rounded border border-stone-300 px-2 py-1 text-sm">{BLADE_SIZES.map(b => <option key={b}>{b}</option>)}</select></label>
-          </div>
-          <section role="status" aria-label="Pattern facts" className="rounded bg-white p-3 text-sm shadow-sm">
-            <p><b>{inchText(st.width)} × {inchText(st.height)}</b> · {st.insideCuts} inside cut{st.insideCuts === 1 ? '' : 's'} · {Math.round(st.cutLength)}" of cutting · {hours(cutMinutes(st, t))} at the saw</p>
-            <ul aria-label="Check before cutting" className="mt-2 space-y-1">{list.map(c => <li key={c.text} className={c.ok ? 'text-stone-700' : 'font-semibold text-red-700'}>{c.ok ? '✓' : '⚠'} {c.text}</li>)}</ul>
-          </section>
-          <div className="flex flex-wrap gap-2">
-            <button onClick={() => setPrinting(true)} className="rounded bg-amber-700 px-4 py-2 font-semibold text-white">Print full size</button>
-            <button onClick={() => void save('svg')} className="rounded border px-3 py-2 text-sm">Save SVG (laser)</button>
-            <button onClick={() => void save('dxf')} className="rounded border px-3 py-2 text-sm">Save DXF (CNC)</button>
-          </div>
-          {saved && <p className="text-xs text-stone-600">{saved}</p>}
-        </div>
-      </div>
+      <ShapeSheet shape={shape} name={pat.name} fileId={pat.id} thickness={pat.thickness}
+        controls={pat.params.map(p => <label key={p.key} className="flex flex-col text-xs">{p.label}{p.inches ? ' (inches)' : ''}<input aria-label={p.label} value={raw[p.key]} onChange={e => setRaw({ ...raw, [p.key]: e.target.value })} className="w-28 rounded border border-stone-300 px-2 py-1 text-sm" /></label>)} />
     </article>
   )
 }

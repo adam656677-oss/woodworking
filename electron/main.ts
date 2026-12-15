@@ -270,7 +270,7 @@ function register(): void {
     const str = (v: unknown, max: number) => typeof v === 'string' && v.length <= max
     const img = (v: unknown) => str(v, 12_000_000) && /^data:image\/(jpeg|png|webp|gif);base64,/.test(v as string)
     const ok = t && typeof t === 'object' && (
-      (t.task === 'photoPlan' && img(t.image) && str(t.known, 200)) ||
+      (t.task === 'photoPlan' && img(t.image) && str(t.known, 200) && (t.sketch === undefined || typeof t.sketch === 'boolean')) ||
       (t.task === 'woodId' && img(t.image)) ||
       (t.task === 'describe' && str(t.text, 4000) && str(t.templates, 20_000)) ||
       (t.task === 'chat' && str(t.text, 4000) && str(t.design, 60_000) && str(t.templates, 20_000) && str(t.species, 20_000) &&

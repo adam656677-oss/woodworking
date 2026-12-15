@@ -420,16 +420,17 @@ export const MASTER_TOPICS: HelpTopic[] = [
   {
     id: 'smart', group: 'Saving and sharing', title: 'How do I set up the Smart Helpers?',
     summary: 'Helpers that describe a project, turn a photo into a plan or guess a wood. Some work offline; some need a key.',
-    keywords: ['smart helpers', 'ai', 'api key', 'claude', 'anthropic', 'describe', 'photo to plan', 'what wood', 'offline', 'settings', 'online'],
+    keywords: ['smart helpers', 'ai', 'api key', 'claude', 'anthropic', 'describe', 'photo to plan', 'what wood', 'offline', 'settings', 'online', 'sketch', 'drawing', 'blueprints'],
     steps: [
       'On Home press **Smart Helpers settings**, or open **✨ Helpers** in the toolbar and choose **Settings…**.',
       '**Describe a project…** works offline: type "A bookshelf 30 inches wide and 4 feet tall" and it shows the closest template, with a button to start from it.',
       'The online helpers (**Photo → plan…** and **What wood is this?…**, and drafting designs no template covers) need your own key from console.anthropic.com. You pay Anthropic directly, a few cents a request.',
       'Type the key in **API key** and press **Save**. It is kept on this computer, encrypted with Windows\' own protection.',
-      'A picture or text is only sent when you press a helper\'s button. **Remove the key** turns the online helpers off.'
+      'A picture or text is only sent when you press a helper\'s button. **Remove the key** turns the online helpers off.',
+      'To turn your own drawing into blueprints, draw it on paper with the sizes written on, photograph it, and in **Photo → plan…** choose **My drawing, with sizes written on it**. The blueprints open when the design is ready.'
     ],
     tip: 'The Kids\' Workshop has no online helpers. Hands-free clapping in Shop Mode and tracing a photo work without a key.',
-    labels: ['Smart Helpers settings', '✨ Helpers', 'Settings…', 'Describe a project…', 'Photo → plan…', 'What wood is this?…', 'API key', 'Save', 'Remove the key']
+    labels: ['Smart Helpers settings', '✨ Helpers', 'Settings…', 'Describe a project…', 'Photo → plan…', 'What wood is this?…', 'API key', 'Save', 'Remove the key', 'My drawing, with sizes written on it']
   },
   {
     id: 'design-chat', group: 'Saving and sharing', title: 'How do I design by chatting?',

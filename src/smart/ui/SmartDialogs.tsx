@@ -37,9 +37,12 @@ const NoKey = () => (
 )
 
 /** Opens a design the helper made, as a new unsaved project, with its steps (and any warning) beside it. */
-function openDesign(text: string, note?: Omit<HelperNote, 'projectKey'>) {
+function openDesign(text: string, note?: Omit<HelperNote, 'projectKey'>, blueprints = false) {
   studio.getState().enterMasterShop()
-  studio.getState().openDesignText(text, { dirty: true, onOpened: note ? () => smart.getState().set({ steps: { ...note, projectKey: studio.getState().projectKey } }) : undefined })
+  studio.getState().openDesignText(text, { dirty: true, onOpened: note || blueprints ? () => {
+    if (note) smart.getState().set({ steps: { ...note, projectKey: studio.getState().projectKey } })
+    if (blueprints) studio.getState().set({ drawingsOpen: true })
+  } : undefined })
 }
 
 /** Snapping to stock thicknesses can leave parts overlapping: say so, rather than leave it to be found. */
@@ -106,23 +109,27 @@ export function PhotoPlanDialog() {
   const [photo, setPhoto] = useState<string | null>(null)
   const [dim, setDim] = useState<Known['dim']>('height')
   const [size, setSize] = useState('30')
+  const [sketch, setSketch] = useState(false)
+  const [blueprints, setBlueprints] = useState(true)
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState<string | null>(null)
   const close = () => smart.getState().set({ open: null })
-  const known = parseInches(size)
+  const parsed = parseInches(size)
+  // A sketch with sizes written on it needs no measurement; a photo needs one to set the scale.
+  const known = parsed.ok ? parsed : sketch && !size.trim() ? null : parsed
   const go = async () => {
-    if (!photo || !known.ok) return
+    if (!photo || (known && !known.ok)) return
     setBusy(true); setMsg(null)
     try {
-      const raw = await window.aa.smartAsk({ task: 'photoPlan', image: photo, known: `overall ${dim} ${known.value} inches` })
+      const raw = await window.aa.smartAsk({ task: 'photoPlan', image: photo, known: known?.ok ? `overall ${dim} ${known.value} inches` : '', ...(sketch ? { sketch: true } : {}) })
       const plan = checkPlan(raw)
       if ('error' in plan) return setMsg(plan.error)
-      const scaled = scalePlan(plan, { dim, value: known.value })
+      const scaled = known?.ok ? scalePlan(plan, { dim, value: known.value }) : plan
       const bad = checkScaled(scaled)
       if (bad) return setMsg(bad)
       const p = planToProject(scaled)
       close()
-      openDesign(serialize(p), { kind: 'plan', name: plan.name, steps: plan.steps, note: overlapNote(p) })
+      openDesign(serialize(p), { kind: 'plan', name: plan.name, steps: plan.steps, note: overlapNote(p) }, blueprints)
     } catch (e) { setMsg(cleanError(e)) } finally { setBusy(false) }
   }
   const trace = async () => {
@@ -133,7 +140,7 @@ export function PhotoPlanDialog() {
       // The chosen photo goes straight in as a tracing picture, on the plane that shows the known measurement.
       const aspect = await new Promise<number>(r => { const im = new Image(); im.onload = () => r(im.naturalWidth / Math.max(1, im.naturalHeight) || 1); im.onerror = () => r(1); im.src = photo })
       st.apply(p => addReference(p, { name: 'Photo to trace', dataUrl: photo, aspect, plane: dim === 'depth' ? 'side' : 'front' }).project)
-      const v = known.ok ? `${known.value}"` : 'the size you know'
+      const v = parsed.ok ? `${parsed.value}"` : 'the size you know'
       smart.getState().set({ steps: { kind: 'trace', name: 'Trace your photo', projectKey: studio.getState().projectKey, steps: [
         `In 🖼 Pictures, press "Scale from two points" on the photo.`,
         `Click the ${dim === 'height' ? 'top and the bottom' : dim === 'width' ? 'left and right sides' : 'front and back'} of the piece in the photo, and type ${v}.`,
@@ -144,14 +151,21 @@ export function PhotoPlanDialog() {
   }
   return (
     <Frame title="Photo → plan" onClose={close}>
-      <p className="text-sm">Take a straight-on photo of the piece, and give one measurement you know. The helper breaks it into parts and drafts a design and build steps for you to check and correct.</p>
+      <div role="radiogroup" aria-label="What is it" className="flex gap-2 text-sm">
+        <button role="radio" aria-checked={!sketch} onClick={() => setSketch(false)} className={`rounded-full border px-3 py-0.5 ${!sketch ? 'border-amber-700 bg-amber-700 text-white' : ''}`}>A photo of a piece</button>
+        <button role="radio" aria-checked={sketch} onClick={() => setSketch(true)} className={`rounded-full border px-3 py-0.5 ${sketch ? 'border-amber-700 bg-amber-700 text-white' : ''}`}>My drawing, with sizes written on it</button>
+      </div>
+      <p className="text-sm">{sketch
+        ? 'Draw your idea on paper and write the sizes on it (like 36" tall, 1x4 legs), then take a photo of the drawing. The helper reads your sizes and drafts the parts, build steps and blueprints for you to check.'
+        : 'Take a straight-on photo of the piece, and give one measurement you know. The helper breaks it into parts and drafts a design and build steps for you to check and correct.'}</p>
       <PhotoPick photo={photo} setPhoto={setPhoto} />
       <div className="flex items-end gap-2 text-sm">
-        <label className="flex flex-col">Known measurement<select aria-label="Which measurement" value={dim} onChange={e => setDim(e.target.value as Known['dim'])} className="rounded border px-1"><option value="height">Overall height</option><option value="width">Overall width</option><option value="depth">Overall depth</option></select></label>
+        <label className="flex flex-col">{sketch ? 'A size to check against (optional)' : 'Known measurement'}<select aria-label="Which measurement" value={dim} onChange={e => setDim(e.target.value as Known['dim'])} className="rounded border px-1"><option value="height">Overall height</option><option value="width">Overall width</option><option value="depth">Overall depth</option></select></label>
         <label className="flex flex-col">Inches<input aria-label="Known size" value={size} onChange={e => setSize(e.target.value)} className="w-24 rounded border px-1" /></label>
       </div>
+      <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={blueprints} onChange={e => setBlueprints(e.target.checked)} />Open the blueprints (drawings with every size) when it's ready</label>
       {hasKey ? <>
-        <button disabled={!photo || !known.ok || busy} onClick={() => void go()} className="self-start rounded bg-amber-700 px-3 py-1 text-sm font-semibold text-white disabled:opacity-40">{busy ? 'Working… (up to a minute)' : 'Make a plan'}</button>
+        <button disabled={!photo || (!!known && !known.ok) || busy} onClick={() => void go()} className="self-start rounded bg-amber-700 px-3 py-1 text-sm font-semibold text-white disabled:opacity-40">{busy ? 'Working… (up to a minute)' : 'Make a plan'}</button>
         <p className="text-xs text-stone-500">{PRIVACY}</p>
       </> : <NoKey />}
       <p className="text-sm">Or <button className="underline" onClick={() => void trace()}>trace it instead</button>: put {photo ? 'this photo' : 'a photo'} in the 3D view as a tracing picture (🖼 Pictures), scale it from the measurement you know, and draw boards over it — no internet needed.</p>
@@ -266,7 +280,10 @@ export function HelperSteps() {
       {steps.kind === 'plan' && <p>Sizes and parts are a first guess: measure what you can and fix them in the design.</p>}
       {steps.note && <p role="note" className="rounded bg-amber-100 p-1">⚠ {steps.note}</p>}
       {steps.steps.length > 0 && <ol className="ml-5 list-decimal">{steps.steps.map((t, i) => <li key={i}>{t}</li>)}</ol>}
-      {steps.kind === 'plan' && steps.steps.length > 0 && <button onClick={() => void toPlan()} className="self-start rounded bg-amber-700 px-3 py-1 font-semibold text-white">Start a plan with these steps</button>}
+      {steps.kind === 'plan' && <div className="flex flex-wrap gap-2">
+        {steps.steps.length > 0 && <button onClick={() => void toPlan()} className="rounded bg-amber-700 px-3 py-1 font-semibold text-white">Start a plan with these steps</button>}
+        <button onClick={() => studio.getState().set({ drawingsOpen: true })} className="rounded border border-amber-700 bg-white px-3 py-1">📐 Blueprints</button>
+      </div>}
       {err && <p role="alert" className="text-red-700">{err}</p>}
     </aside>
   )

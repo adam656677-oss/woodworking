@@ -29,7 +29,7 @@ export async function readSettings(dir: string): Promise<AiSettings> {
 export const writeSettings = (dir: string, s: AiSettings) => safeSave(join(dir, SETTINGS_FILE), JSON.stringify({ model: s.model.trim() || DEFAULT_MODEL }))
 
 export type Task =
-  | { task: 'photoPlan'; image: string; known: string }
+  | { task: 'photoPlan'; image: string; known: string; sketch?: boolean }
   | { task: 'woodId'; image: string }
   | { task: 'describe'; text: string; templates: string }
   | { task: 'chat'; text: string; design: string; templates: string; species: string; history: { from: 'user' | 'helper'; text: string }[] }
@@ -56,6 +56,11 @@ export function buildRequest(t: Task, model: string): { model: string; max_token
     return { type: 'image', source: { type: 'base64', media_type: m[1], data: m[2] } }
   }
   const json = 'Answer with JSON only, no other text.'
+  if (t.task === 'photoPlan' && t.sketch) return {
+    model, max_tokens: 8000,
+    system: `You read a hand-drawn sketch of a woodworking project, with measurements written on it, and turn it into a design made of rectangular wooden parts, for a home woodworker to check and correct. Use the written measurements exactly (feet and inches, fractions); where a size isn't written, estimate it from the drawing's proportions and the written sizes. ${SPACE} Use common lumber thicknesses (3/4" boards and plywood, 1-1/2" for 2x lumber, 1-3/4" legs) unless the sketch says otherwise. Give short, plain build steps in order. ${json} Shape: ${PLAN}`,
+    messages: [{ role: 'user', content: [image(t.image), { type: 'text', text: t.known ? `Also known: ${t.known.slice(0, 100)}. Turn the sketch into parts.` : 'Turn the sketch into parts, using the sizes written on it.' }] }]
+  }
   if (t.task === 'photoPlan') return {
     model, max_tokens: 8000,
     system: `You turn a photo of a piece of furniture into a woodworking design made of rectangular wooden parts, for a home woodworker to check and correct. ${SPACE} Use common lumber thicknesses (3/4" boards and plywood, 1-1/2" for 2x lumber, 1-3/4" legs). Give short, plain build steps in order. ${json} Shape: ${PLAN}`,

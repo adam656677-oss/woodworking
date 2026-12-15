@@ -87,7 +87,7 @@ export function buildCommands(): StudioCommand[] {
     { id: 'library', label: 'Open library', short: 'Library', keywords: 'species hardware parts reference', tooltip: 'Look up woods, hardware and techniques', run: () => openLibrary('master') },
     { id: 'helper-chat', label: 'Open the design chat', short: '💬 Design chat', keywords: 'smart ai talk change words build edit', tooltip: 'Say what to make or change, and the design updates', run: () => openChat() },
     { id: 'helper-describe', label: 'Describe a project to a helper', short: 'Describe a project…', keywords: 'smart ai suggest', tooltip: 'Describe what you want to make', run: () => openHelper('describe') },
-    { id: 'helper-photo', label: 'Turn a photo into a plan', short: 'Photo → plan…', keywords: 'smart ai trace picture', tooltip: 'Turn a photo into a starting plan', run: () => openHelper('photoPlan') },
+    { id: 'helper-photo', label: 'Turn a photo into a plan', short: 'Photo → plan…', keywords: 'smart ai trace picture sketch drawing blueprint', tooltip: 'Turn a photo, or your own drawing with sizes on it, into a plan and blueprints', run: () => openHelper('photoPlan') },
     { id: 'helper-wood', label: 'Identify a wood from a photo', short: 'What wood is this?…', keywords: 'smart ai species', tooltip: 'Find out what wood a board is', run: () => openHelper('woodId') },
     { id: 'helper-settings', label: 'Open helper settings', short: 'Settings…', keywords: 'smart ai key', tooltip: 'Smart Helper settings', run: () => openHelper('settings') }
   )

@@ -30,6 +30,14 @@ test('requests carry only the picture or the words, with the model', () => {
   expect(buildRequest({ task: 'describe', text: 'a box', templates: 'box' }, 'm').system).toContain('template')
 })
 
+test('a drawing with sizes written on it is read as a sketch, with or without a size to check against', () => {
+  const r = buildRequest({ task: 'photoPlan', image: IMG, known: '', sketch: true }, 'm')
+  expect(r.system).toContain('hand-drawn sketch')
+  expect(r.system).toContain('written measurements exactly')
+  expect(JSON.stringify(r.messages)).toContain('sizes written on it')
+  expect(JSON.stringify(buildRequest({ task: 'photoPlan', image: IMG, known: 'overall height 30 inches', sketch: true }, 'm').messages)).toContain('height 30')
+})
+
 test('the answer is read even inside a code fence', () => {
   expect(answerJson({ content: [{ type: 'text', text: 'Here:\n```json\n{"a":1}\n```' }] })).toEqual({ a: 1 })
   expect(answerJson({ content: [{ type: 'text', text: '{"guesses":[]}' }] })).toEqual({ guesses: [] })
