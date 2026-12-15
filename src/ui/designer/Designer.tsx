@@ -25,6 +25,8 @@ import { InspectorTabs } from './InspectorTabs'
 import { ModelingBar } from '../../modeling/ui/ModelingBar'
 import { Timeline } from '../../modeling/ui/Timeline'
 import { useModeling, modeling } from '../../modeling/modelStore'
+import { DesignChat } from '../../smart/ui/DesignChat'
+import { useSmart } from '../../smart/smartStore'
 
 const Scene = lazy(() => import('../three/Scene'))
 
@@ -37,6 +39,7 @@ export function Designer() {
   const modelingActive = useModeling(m => m.active)
   const empty = useStudio(s => s.project.boards.length === 0 && !s.project.template && !s.project.references?.length && !s.project.models?.length)
   const selection = useStudio(s => s.selection)
+  const chatOpen = useSmart(s => s.chatOpen)
   const error = useStudio(s => s.error)
   const recovery = useStudio(s => s.recovery)
   const cutListOpen = useStudio(s => s.cutListOpen)
@@ -109,7 +112,7 @@ export function Designer() {
           {recovery.savedText === null ? 'Dismiss' : 'Open saved version'}
         </button>
       </div>}
-      <div className="flex min-h-0 flex-1 overflow-hidden">
+      <div className="relative flex min-h-0 flex-1 overflow-hidden">
         {kidsMode ? <aside className="flex w-60 flex-col border-r border-stone-300 bg-white">{parts}</aside> :
           <WorkspacePanel title="Parts" side="left" initialWidth={240}>{parts}</WorkspacePanel>}
         <section className="relative min-w-0 flex-1" data-testid="viewport">
@@ -120,6 +123,7 @@ export function Designer() {
           </SceneBoundary>}
           {modelingActive && <Timeline />}
         </section>
+        {!kidsMode && chatOpen && <WorkspacePanel title="Design chat" side="right" initialWidth={320} openOnPhone><DesignChat /></WorkspacePanel>}
         {kidsMode ? <aside className="w-72 overflow-y-auto border-l border-stone-300 bg-white p-3">{properties}</aside> :
           <WorkspacePanel title="Inspector" side="right" initialWidth={288}>
             <InspectorTabs properties={properties}

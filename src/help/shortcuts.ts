@@ -34,6 +34,8 @@ export const DRAWING_TOOL_KEYS: Record<string, { tool: string; name: string }> =
 }
 
 export const SHORTCUTS: Shortcut[] = [
+  { id: 'calc-search', keys: ['Enter'], does: 'In the calculator search box, open the best match.', area: 'Menus, panels and boxes',
+    handlers: [{ file: 'src/tools/ui/CalcHub.tsx', has: ["e.key === 'Enter'"] }] },
   { id: 'help', keys: ['F1'], does: 'Open Help for the screen you are on.', area: 'Everywhere', kids: true,
     handlers: [{ file: 'src/help/ui/HelpHost.tsx', has: ["'F1'"] }] },
   { id: 'close-window', keys: ['Esc'], does: 'Close the window that is open (Help, Drawings, Build plan, Share, Smart Helpers, Save a picture).', area: 'Everywhere', kids: true,

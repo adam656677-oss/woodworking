@@ -1,0 +1,51 @@
+{
+  "id": "toy-boat",
+  "name": "Toy boat",
+  "level": 1,
+  "stars": 1,
+  "minutes": 60,
+  "kind": "toy",
+  "picture": "toy-boat",
+  "blurb": "A chunky boat from a 2x4 scrap that floats in the tub or a puddle.",
+  "tools": [
+    "tape-measure",
+    "square",
+    "pencil",
+    "hand-saw",
+    "miter-box",
+    "glue",
+    "hammer",
+    "sandpaper",
+    "paintbrush"
+  ],
+  "steps": [
+    {
+      "text": "Measure and mark a 10 inch hull on the 2x4 and a 4 inch cabin on the 2x2.",
+      "tool": "tape-measure"
+    },
+    {
+      "text": "Saw both pieces off square in the miter box.",
+      "tool": "hand-saw"
+    },
+    {
+      "text": "Mark a point on one end of the hull: a line from each corner to the middle, 3 inches back.",
+      "tool": "pencil"
+    },
+    {
+      "text": "Saw along the two lines to make the pointed front. A grown-up holds the hull in a clamp.",
+      "tool": "hand-saw"
+    },
+    {
+      "text": "Sand every edge round so the boat is smooth to hold.",
+      "tool": "sandpaper"
+    },
+    {
+      "text": "Glue the cabin on top, then tap in two small nails to hold it.",
+      "tool": "hammer"
+    },
+    {
+      "text": "Paint it with outdoor paint so water stays out.",
+      "tool": "paintbrush"
+    }
+  ]
+}

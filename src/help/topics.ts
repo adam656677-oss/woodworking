@@ -453,15 +453,56 @@ export const MASTER_TOPICS: HelpTopic[] = [
   {
     id: 'smart', group: 'Saving and sharing', title: 'How do I set up the Smart Helpers?',
     summary: 'Helpers that describe a project, turn a photo into a plan or guess a wood. Some work offline; some need a key.',
-    keywords: ['smart helpers', 'ai', 'api key', 'claude', 'anthropic', 'describe', 'photo to plan', 'what wood', 'offline', 'settings', 'online'],
+    keywords: ['smart helpers', 'ai', 'api key', 'claude', 'anthropic', 'describe', 'photo to plan', 'what wood', 'offline', 'settings', 'online', 'sketch', 'drawing', 'blueprints'],
     steps: [
       'On Home press **Smart Helpers settings**, or open **✨ Helpers** in the toolbar and choose **Settings…**.',
       '**Describe a project…** works offline: type "A bookshelf 30 inches wide and 4 feet tall" and it shows the closest template, with a button to start from it.',
       'The online helpers (**Photo → plan…** and **What wood is this?…**, and drafting designs no template covers) need your own key from console.anthropic.com. You pay Anthropic directly, a few cents a request.',
       'Type the key in **API key** and press **Save**. It is kept on this computer, encrypted with Windows\' own protection.',
-      'A picture or text is only sent when you press a helper\'s button. **Remove the key** turns the online helpers off.'
+      'A picture or text is only sent when you press a helper\'s button. **Remove the key** turns the online helpers off.',
+      'To turn your own drawing into blueprints, draw it on paper with the sizes written on, photograph it, and in **Photo → plan…** choose **My drawing, with sizes written on it**. The blueprints open when the design is ready.'
     ],
     tip: 'The Kids\' Workshop has no online helpers. Hands-free clapping in Shop Mode and tracing a photo work without a key.',
-    labels: ['Smart Helpers settings', '✨ Helpers', 'Settings…', 'Describe a project…', 'Photo → plan…', 'What wood is this?…', 'API key', 'Save', 'Remove the key']
+    labels: ['Smart Helpers settings', '✨ Helpers', 'Settings…', 'Describe a project…', 'Photo → plan…', 'What wood is this?…', 'API key', 'Save', 'Remove the key', 'My drawing, with sizes written on it']
+  },
+  {
+    id: 'design-chat', group: 'Saving and sharing', title: 'How do I design by chatting?',
+    summary: 'Type what to make or change, and the 3D design changes as you go. Works offline for everyday changes.',
+    keywords: ['chat', 'design chat', 'talk', 'words', 'change', 'bigger', 'taller', 'wider', 'shelf', 'walnut', 'ai', 'helper'],
+    steps: [
+      'Press **💬 Chat to design it** on the start screen, or open **✨ Helpers** and choose **💬 Design chat**.',
+      'Say what to make: "A bookshelf 30 wide and 4 feet tall with 3 shelves". Then change it: "make it 36 wide", "6 inches taller", "add a shelf", "no back", "make it walnut".',
+      'Change one part by its name: "make the top 1 inch thick", "move the shelf up 2 inches", "remove the back", "rename the top to Cap".',
+      'Each message is one step: press **Undo this** (or Undo in the toolbar) to take it back. Ask "what is it?" for the size and parts.',
+      'With an API key, anything the chat doesn\'t understand goes to the online helper, which can add parts and answer questions about the design.'
+    ],
+    tip: 'Changing a single part turns a template into plain parts, so its size settings go away. "Make it 40 wide" still stretches the whole piece.',
+    labels: ['💬 Chat to design it', '✨ Helpers', '💬 Design chat', 'Undo this']
+  },
+  {
+    id: 'drawing-to-project', group: 'Saving and sharing', title: 'How do I turn a drawing into a project with blueprints?',
+    summary: 'Draw the front of a piece with lines or rectangles; the app makes each board a part, builds it in 3D and opens the blueprints.',
+    keywords: ['draw', 'drawing', 'sketch', 'lines', 'shapes', 'blueprints', 'front view', 'fusion', 'make a project', 'convert'],
+    steps: [
+      'Press **Custom** (a new project) or **New sketch**, and draw the front of the piece with **Line** or **Rectangle**. Type sizes as you draw ("30@90" is 30" straight up).',
+      'Draw it either way: plain lines (every line becomes a board, laid inside the outline) or boards at their real thickness as thin rectangles.',
+      'Press **📐 Turn my drawing into a project…** (under Make, below the drawing tools). Check the parts, type the depth front to back, and choose what each bigger rectangle is: an opening, a door or a back.',
+      'Press **Make the project**. The parts appear in 3D with the blueprints open. Your drawing stays in the project: go back to **Sketch**, change it, and make it again.'
+    ],
+    tip: 'Only level and upright straight lines count. For a curved part, draw it on its own and use Cut a board to this shape.',
+    labels: ['Custom', 'New sketch', 'Line', 'Rectangle', '📐 Turn my drawing into a project…', 'Make the project', 'Sketch']
+  },
+  {
+    id: 'tree-id', group: 'Saving and sharing', title: 'How do I find out what tree or wood I have?',
+    summary: 'Answer a few questions about the leaves and bark, or the end grain of a board. Add photos for the online helper.',
+    keywords: ['tree', 'identify', 'species', 'leaf', 'leaves', 'bark', 'end grain', 'pores', 'camera', 'photo', 'what wood', 'log'],
+    steps: [
+      'Press **Tree & Wood ID** on the start screen, or open the Library and choose **Tree & wood ID**.',
+      'Choose **🌳 A standing tree** or **🪵 A board or log**, then answer the question shown. The next question is always the one that narrows it down most; press **I can\'t tell, skip it** when you aren\'t sure.',
+      'The list on the right keeps only the woods that fit. Press **How to be sure** on one for the tell-tale sign and its Library page.',
+      'With an API key, add up to three photos (📷 Take opens a phone\'s camera) and press **Ask the online helper**.'
+    ],
+    tip: 'Leaves and fruit tell trees apart best; bark alone is often a guess. For a board, pare the end grain clean with a sharp knife and look with a 10× magnifier.',
+    labels: ['Tree & Wood ID', 'Tree & wood ID', '🌳 A standing tree', '🪵 A board or log', "I can't tell, skip it", 'How to be sure', 'Ask the online helper']
   }
 ]

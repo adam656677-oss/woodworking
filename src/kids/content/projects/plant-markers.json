@@ -1,0 +1,45 @@
+{
+  "id": "plant-markers",
+  "name": "Garden plant markers",
+  "level": 1,
+  "stars": 1,
+  "minutes": 45,
+  "kind": "outdoors",
+  "picture": "plant-markers",
+  "blurb": "Pointed stakes with plant names, for the garden or flower pots.",
+  "tools": [
+    "tape-measure",
+    "square",
+    "pencil",
+    "hand-saw",
+    "miter-box",
+    "sandpaper",
+    "paintbrush"
+  ],
+  "steps": [
+    {
+      "text": "Mark six 10 inch pieces on the 1x2.",
+      "tool": "tape-measure"
+    },
+    {
+      "text": "Saw them in the miter box.",
+      "tool": "hand-saw"
+    },
+    {
+      "text": "On one end of each, mark a point and saw the two sides off with a grown-up holding it.",
+      "tool": "hand-saw"
+    },
+    {
+      "text": "Sand the edges and the point.",
+      "tool": "sandpaper"
+    },
+    {
+      "text": "Paint the top half and write a plant name with a paint marker.",
+      "tool": "paintbrush"
+    },
+    {
+      "text": "Brush on an outdoor clear coat so the names last.",
+      "tool": "paintbrush"
+    }
+  ]
+}

@@ -92,6 +92,17 @@ test('lathe: cuts where the tool is, never past its reach; a perfect turning sco
   for (const tg of LATHE_TARGETS) for (const r of tg.radii) { expect(r).toBeGreaterThanOrEqual(TOOL_REACH); expect(r).toBeLessThanOrEqual(1) }
 })
 
+test('lathe: ten shapes, easy to hard, each with its own id', () => {
+  expect(LATHE_TARGETS).toHaveLength(10)
+  expect(new Set(LATHE_TARGETS.map(t => t.id)).size).toBe(10)
+  for (const lv of ['Easy', 'Medium', 'Hard']) expect(LATHE_TARGETS.some(t => t.level === lv)).toBe(true)
+  // Every shape has wood to take off and something left to turn: not a plain cylinder, not all at the tool rest.
+  for (const t of LATHE_TARGETS) {
+    expect([t.id, Math.max(...t.radii) - Math.min(...t.radii) > 0.2]).toEqual([t.id, true])
+    expect([t.id, Math.max(...t.radii) < 1 || t.id === 'candle']).toEqual([t.id, true])
+  }
+})
+
 test('the parent can turn the games off; saved progress keeps it', async () => {
   const { isProgress, newProgress } = await import('../../src/kids/progress')
   expect(isProgress({ ...newProgress(), gamesOff: true })).toBe(true)

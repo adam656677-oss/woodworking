@@ -1,0 +1,53 @@
+{
+  "id": "dollhouse",
+  "name": "Dollhouse or toy garage",
+  "level": 3,
+  "stars": 3,
+  "minutes": 360,
+  "kind": "toy",
+  "picture": "dollhouse",
+  "blurb": "Two rooms, upstairs and down, with windows and a door cut out.",
+  "tools": [
+    "tape-measure",
+    "square",
+    "pencil",
+    "hand-saw",
+    "miter-box",
+    "jigsaw",
+    "drill",
+    "screwdriver",
+    "glue",
+    "sander",
+    "paintbrush"
+  ],
+  "steps": [
+    {
+      "text": "With a grown-up, cut the floor, two walls and the roof at 18 inches and the upstairs floor at 16-1/2 inches, all from the 1x12.",
+      "tool": "hand-saw"
+    },
+    {
+      "text": "Draw windows and a door on the walls.",
+      "tool": "pencil"
+    },
+    {
+      "text": "Drill a hole inside each window, then cut it out with the jigsaw.",
+      "tool": "jigsaw"
+    },
+    {
+      "text": "Drill pilot holes through the floor and roof where the walls meet them.",
+      "tool": "drill"
+    },
+    {
+      "text": "Screw the walls onto the floor, then the roof on top.",
+      "tool": "screwdriver"
+    },
+    {
+      "text": "Fit the upstairs floor halfway up and screw through the walls into it.",
+      "tool": "screwdriver"
+    },
+    {
+      "text": "Sand the window edges and paint the rooms.",
+      "tool": "paintbrush"
+    }
+  ]
+}

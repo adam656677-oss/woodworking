@@ -1,0 +1,49 @@
+# Builds the phone and tablet apps (the web version in a native shell) so they can be tried before the stores:
+# an Android APK to install by hand, and an iPhone/iPad build for the simulator. Store uploads need signing
+# keys and developer accounts, so they are not done here.
+name: Phone and tablet apps
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ['android/**', 'ios/**', 'src/web/**', 'src/ui/public/**', 'capacitor.config.ts', 'package.json', '.github/workflows/mobile-apps.yml']
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21, cache: gradle }
+      - run: npm ci
+        env: { ELECTRON_SKIP_BINARY_DOWNLOAD: '1' }
+      - run: npm run build:web
+      - run: npx cap sync android
+      - name: Build the APK
+        working-directory: android
+        # Maven Central sometimes answers 429 (too many requests); wait and try again.
+        run: |
+          for i in 1 2 3; do
+            ./gradlew assembleDebug --no-daemon && exit 0
+            echo "Build failed (try $i), waiting before the next try"; sleep $((i*60))
+          done
+          exit 1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aa-woodworking-android-debug
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+
+  ios:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+        env: { ELECTRON_SKIP_BINARY_DOWNLOAD: '1' }
+      - run: npm run build:web
+      - run: npx cap sync ios
+      - name: Build for the iPhone simulator
+        run: xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build

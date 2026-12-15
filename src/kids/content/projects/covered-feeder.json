@@ -1,0 +1,51 @@
+{
+  "id": "covered-feeder",
+  "name": "Covered bird feeder",
+  "level": 2,
+  "stars": 2,
+  "minutes": 150,
+  "kind": "outdoors",
+  "picture": "covered-feeder",
+  "blurb": "A feeder with a roof that keeps the seed dry.",
+  "tools": [
+    "tape-measure",
+    "square",
+    "pencil",
+    "hand-saw",
+    "miter-box",
+    "drill",
+    "screwdriver",
+    "sandpaper",
+    "paintbrush"
+  ],
+  "steps": [
+    {
+      "text": "Saw a 10 inch floor and a 12 inch roof from the 1x8.",
+      "tool": "hand-saw"
+    },
+    {
+      "text": "Saw four 8 inch posts from the 2x2.",
+      "tool": "hand-saw"
+    },
+    {
+      "text": "Drill pilot holes up through the floor at each corner and down through the roof ends.",
+      "tool": "drill"
+    },
+    {
+      "text": "Stand a post in each corner of the floor and screw up through the floor into each one.",
+      "tool": "screwdriver"
+    },
+    {
+      "text": "Set the roof on top, overhanging 1 inch at each end, and screw down into the posts.",
+      "tool": "screwdriver"
+    },
+    {
+      "text": "Drill a few small drain holes in the floor.",
+      "tool": "drill"
+    },
+    {
+      "text": "Paint only the roof and outside, then hang it from a branch with wire.",
+      "tool": "paintbrush"
+    }
+  ]
+}

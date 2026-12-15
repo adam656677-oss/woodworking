@@ -1,0 +1,48 @@
+{
+  "id": "step-stool",
+  "name": "Step stool",
+  "level": 2,
+  "stars": 2,
+  "minutes": 180,
+  "kind": "useful",
+  "picture": "step-stool",
+  "blurb": "A strong stool to reach the sink or the top shelf.",
+  "tools": [
+    "tape-measure",
+    "square",
+    "pencil",
+    "hand-saw",
+    "miter-box",
+    "drill",
+    "screwdriver",
+    "glue",
+    "clamps",
+    "sandpaper"
+  ],
+  "steps": [
+    {
+      "text": "Saw two legs at 8-1/4 inches and a top at 16 inches from the 1x10.",
+      "tool": "hand-saw"
+    },
+    {
+      "text": "Saw two aprons at 11-1/2 inches from the 1x4.",
+      "tool": "hand-saw"
+    },
+    {
+      "text": "Glue and clamp the aprons between the legs, flush with the tops. Check with the square.",
+      "tool": "clamps"
+    },
+    {
+      "text": "Drill pilot holes through the legs into the apron ends and drive the screws.",
+      "tool": "drill"
+    },
+    {
+      "text": "Set the top on, overhanging 1-1/2 inches at each end. Drill and screw down into the legs and aprons.",
+      "tool": "screwdriver"
+    },
+    {
+      "text": "Sand all edges round and stand on it with a grown-up to test it.",
+      "tool": "sandpaper"
+    }
+  ]
+}

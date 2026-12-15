@@ -56,7 +56,7 @@ export function CommandPalette() {
 
   return <>
     <button type="button" onClick={show} aria-keyshortcuts="Control+k Meta+k"
-      className="fixed bottom-3 right-3 z-20 rounded-lg border border-stone-300 bg-white px-3 py-2 text-xs font-semibold text-stone-700 shadow hover:bg-stone-100">Commands · Ctrl/Cmd+K</button>
+      className="fixed bottom-3 right-3 z-20 max-md:hidden rounded-lg border border-stone-300 bg-white px-3 py-2 text-xs font-semibold text-stone-700 shadow hover:bg-stone-100">Commands · Ctrl/Cmd+K</button>
     <dialog ref={dialog} aria-labelledby={`${id}-title`} onCancel={() => setOpen(false)}
       // A close event can arrive after the palette was already reopened (Ctrl+K right after running a command); only a closed dialog closes the palette.
       onClose={() => { if (!dialog.current?.open) setOpen(false) }}

@@ -1,0 +1,48 @@
+{
+  "id": "peg-rack",
+  "name": "Peg coat rack",
+  "level": 2,
+  "stars": 2,
+  "minutes": 90,
+  "kind": "useful",
+  "picture": "peg-rack",
+  "blurb": "A board with five pegs for coats, hats or backpacks.",
+  "tools": [
+    "tape-measure",
+    "square",
+    "pencil",
+    "hand-saw",
+    "miter-box",
+    "drill",
+    "screwdriver",
+    "glue",
+    "sandpaper",
+    "finish-rag"
+  ],
+  "steps": [
+    {
+      "text": "Saw an 18 inch piece of 1x4.",
+      "tool": "hand-saw"
+    },
+    {
+      "text": "Mark five peg spots down the middle, 3 inches apart, starting 3 inches from the end.",
+      "tool": "tape-measure"
+    },
+    {
+      "text": "Drill a 1/2 inch hole 1/2 inch deep at each mark. Put tape on the bit to show the depth.",
+      "tool": "drill"
+    },
+    {
+      "text": "Saw five 3 inch pegs from a 1/2 inch dowel and sand their ends.",
+      "tool": "hand-saw"
+    },
+    {
+      "text": "Glue a peg into each hole.",
+      "tool": "glue"
+    },
+    {
+      "text": "Sand and wipe on a finish. A grown-up screws it to the wall into studs.",
+      "tool": "finish-rag"
+    }
+  ]
+}

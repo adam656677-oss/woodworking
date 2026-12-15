@@ -17,7 +17,7 @@ import { pruneHardware } from '../cabinet/hardware'
 import { followMotion } from '../cabinet/motion'
 import { addNote } from '../checks/annotations'
 
-export type Screen = 'home' | 'kids' | 'master' | 'plans' | 'draw' | 'finish' | 'library' | 'joints' | 'tools'
+export type Screen = 'home' | 'kids' | 'master' | 'plans' | 'draw' | 'finish' | 'library' | 'joints' | 'tools' | 'scroll' | 'school'
 export type View = '3d' | 'front' | 'side' | 'top'
 type Snapshot = { project: Project; selection: string[] }
 

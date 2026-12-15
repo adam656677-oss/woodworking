@@ -1,0 +1,52 @@
+{
+  "id": "band-shooter",
+  "name": "Rubber band shooter",
+  "level": 3,
+  "stars": 2,
+  "minutes": 180,
+  "kind": "toy",
+  "picture": "band-shooter",
+  "blurb": "A wooden shooter with a clothespin trigger. Aim only at targets, never people or pets.",
+  "tools": [
+    "tape-measure",
+    "square",
+    "pencil",
+    "hand-saw",
+    "miter-box",
+    "scroll-saw",
+    "drill",
+    "screwdriver",
+    "glue",
+    "sandpaper"
+  ],
+  "steps": [
+    {
+      "text": "Saw a 12 inch barrel from the 1x2 and a 5 inch handle from the 1x3.",
+      "tool": "hand-saw"
+    },
+    {
+      "text": "Round the bottom of the handle on the scroll saw so it fits your hand.",
+      "tool": "scroll-saw"
+    },
+    {
+      "text": "Cut a small notch in the front end of the barrel to hold the band.",
+      "tool": "scroll-saw"
+    },
+    {
+      "text": "Drill two pilot holes down through the barrel into the handle.",
+      "tool": "drill"
+    },
+    {
+      "text": "Glue and screw the barrel on top of the handle.",
+      "tool": "screwdriver"
+    },
+    {
+      "text": "Glue a clothespin on the back end. Squeezing it lets the band go.",
+      "tool": "glue"
+    },
+    {
+      "text": "Sand everything smooth. Set up paper targets for practice.",
+      "tool": "sandpaper"
+    }
+  ]
+}

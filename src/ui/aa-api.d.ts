@@ -50,7 +50,7 @@ export type AaApi = {
   smartSetKey(key: string | null): Promise<void>
   smartSetModel(model: string): Promise<void>
   /** One online helper request (only when the user presses its button); the helper's JSON answer, unchecked. */
-  smartAsk(task: { task: 'photoPlan'; image: string; known: string } | { task: 'woodId'; image: string } | { task: 'describe'; text: string; templates: string }): Promise<unknown>
+  smartAsk(task: { task: 'photoPlan'; image: string; known: string; sketch?: boolean } | { task: 'woodId'; image: string } | { task: 'treeId'; mode: 'tree' | 'board'; photos: { part: string; image: string }[]; answers: string; woods: string } | { task: 'describe'; text: string; templates: string } | { task: 'chat'; text: string; design: string; templates: string; species: string; history: { from: 'user' | 'helper'; text: string }[] }): Promise<unknown>
   /** Backs up everything (app data and the projects folder) to a file the user picks. */
   backup(): Promise<{ path: string; files: number; skipped: string[] } | null>
   /** Restores from a backup file the user picks; replaced files are kept aside in a _before-restore folder. */
@@ -116,5 +116,7 @@ export type AaApi = {
 declare global {
   interface Window {
     aa: AaApi
+    /** Set by the web version (phone, tablet and browser), so text can say "this browser" instead of Windows. */
+    aaWeb?: boolean
   }
 }

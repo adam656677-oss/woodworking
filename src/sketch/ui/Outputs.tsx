@@ -7,6 +7,7 @@ import { useDraw } from '../drawStore'
 import { outlineFromSketch } from '../geometry'
 import { toSvg } from '../svg'
 import { FullSizePrint } from './FullSizePrint'
+import { readFrontView } from '../frontView'
 import { cutBoardFromDrawing, deleteDrawing, saveDrawing } from './session'
 
 export function Outputs({ kids = false }: { kids?: boolean }) {
@@ -18,6 +19,7 @@ export function Outputs({ kids = false }: { kids?: boolean }) {
   const profileOf = useStudio(s => s.project.boards.find(b => b.turning?.sketchId === sketch.id))
   const [choosing, setChoosing] = useState(false)
   const [printing, setPrinting] = useState(false)
+  const manyParts = useMemo(() => readFrontView(sketch).pieces.filter(p => p.kind === 'board').length >= 4, [sketch])
   const [note, setNote] = useState<string | null>(null)
   const result = useMemo(() => outlineFromSketch(sketch), [sketch])
   const problem = 'error' in result ? result.error : null
@@ -47,7 +49,7 @@ export function Outputs({ kids = false }: { kids?: boolean }) {
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      {problem && !profileOf && sketch.entities.length > 0 && <span role="note" className="text-sm text-red-700">{problem}</span>}
+      {problem && !profileOf && !manyParts && sketch.entities.length > 0 && <span role="note" className="text-sm text-red-700">{problem}</span>}
       {note && <span role="status" className="text-sm text-stone-600">{note}</span>}
       {profileOf && <span className="text-sm text-stone-600">Turning profile for {profileOf.name} — the leg follows it when you go back</span>}
       <div className={`relative ${profileOf ? 'hidden' : ''}`}>

@@ -19,8 +19,10 @@ test('Finishing School: a waterborne schedule for the bookshelf shows in Shop Mo
     await win.getByRole('tab', { name: 'Lessons' }).click()
     await win.getByRole('button', { name: 'Finishing safety' }).click()
     await expect(win.getByRole('article', { name: 'Finishing safety' })).toContainText('Oily rags')
-    await win.getByRole('tab', { name: 'Mohawk products' }).click()
+    await win.getByRole('tab', { name: 'Mohawk repair and products' }).click()
     await expect(win.getByText(/not affiliated/)).toBeVisible()
+    await win.getByRole('group', { name: 'Damage' }).getByRole('button', { name: 'Gouge, chip or broken corner' }).click()
+    await expect(win.getByRole('list', { name: 'Repair steps' })).toContainText('Blendal powder')
     await shot(win, 'finish-mohawk')
     await win.getByRole('button', { name: '← Back' }).click()
 
@@ -30,6 +32,7 @@ test('Finishing School: a waterborne schedule for the bookshelf shows in Shop Mo
     const total = Number((await shop.getByTestId('step-count').textContent())!.match(/of (\d+)/)![1])
     for (let i = 1; i < total; i++) await win.keyboard.press('ArrowRight')
     await expect(shop.getByTestId('step-title')).toHaveText(/^Finish: Brush on water-based polyurethane/)
+    await expect(shop.getByRole('list', { name: 'Safety for this step' })).toContainText('oily rags')
     await win.keyboard.press('Escape')
 
     await win.getByRole('button', { name: 'Drawings' }).click()

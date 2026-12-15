@@ -1,0 +1,44 @@
+{
+  "id": "string-art",
+  "name": "Nail and string art",
+  "level": 1,
+  "stars": 1,
+  "minutes": 60,
+  "kind": "gift",
+  "picture": "string-art",
+  "blurb": "A heart, star or letter made with nails and colored string.",
+  "tools": [
+    "tape-measure",
+    "square",
+    "pencil",
+    "hand-saw",
+    "miter-box",
+    "hammer",
+    "sandpaper",
+    "paintbrush"
+  ],
+  "steps": [
+    {
+      "text": "Saw a 12 inch piece of 1x8 and sand the face smooth.",
+      "tool": "hand-saw"
+    },
+    {
+      "text": "Paint or stain the board and let it dry.",
+      "tool": "paintbrush"
+    },
+    {
+      "text": "Tape a paper pattern of your shape on the board.",
+      "tool": "pencil"
+    },
+    {
+      "text": "Tap a nail in at every dot, about 1/2 inch apart, all to the same height.",
+      "tool": "hammer"
+    },
+    {
+      "text": "Tear the paper off."
+    },
+    {
+      "text": "Tie string to one nail and zig-zag it back and forth across the shape. Tie it off at the end."
+    }
+  ]
+}

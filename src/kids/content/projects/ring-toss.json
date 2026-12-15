@@ -1,0 +1,42 @@
+{
+  "id": "ring-toss",
+  "name": "Ring toss game",
+  "level": 2,
+  "stars": 1,
+  "minutes": 90,
+  "kind": "toy",
+  "picture": "ring-toss",
+  "blurb": "A post on a stand and rope rings for a backyard game.",
+  "tools": [
+    "tape-measure",
+    "square",
+    "pencil",
+    "hand-saw",
+    "miter-box",
+    "drill",
+    "screwdriver",
+    "sandpaper",
+    "paintbrush"
+  ],
+  "steps": [
+    {
+      "text": "Saw a 10 inch base from the 1x8 and a 12 inch post from the 2x2.",
+      "tool": "hand-saw"
+    },
+    {
+      "text": "Mark the middle of the base and drill two pilot holes there.",
+      "tool": "drill"
+    },
+    {
+      "text": "Stand the post on the mark and drive two screws up from underneath.",
+      "tool": "screwdriver"
+    },
+    {
+      "text": "Sand and paint it a bright color.",
+      "tool": "paintbrush"
+    },
+    {
+      "text": "Make three rings from rope: tape the ends together into a 6 inch circle."
+    }
+  ]
+}

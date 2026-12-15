@@ -1,0 +1,41 @@
+{
+  "id": "blocks",
+  "name": "Building blocks",
+  "level": 1,
+  "stars": 1,
+  "minutes": 90,
+  "kind": "toy",
+  "picture": "blocks",
+  "blurb": "A set of twelve blocks for towers, bridges and castles.",
+  "tools": [
+    "tape-measure",
+    "square",
+    "pencil",
+    "hand-saw",
+    "miter-box",
+    "sandpaper",
+    "finish-rag"
+  ],
+  "steps": [
+    {
+      "text": "Mark four 3-1/2 inch squares and four 7 inch long blocks on the 2x4.",
+      "tool": "tape-measure"
+    },
+    {
+      "text": "Mark four 1-1/2 inch cubes on the 2x2.",
+      "tool": "pencil"
+    },
+    {
+      "text": "Saw every block in the miter box so the ends are square and the towers stand straight.",
+      "tool": "hand-saw"
+    },
+    {
+      "text": "Sand all the faces and round every corner a little.",
+      "tool": "sandpaper"
+    },
+    {
+      "text": "Wipe on a food-safe oil, like mineral oil, and let it dry.",
+      "tool": "finish-rag"
+    }
+  ]
+}

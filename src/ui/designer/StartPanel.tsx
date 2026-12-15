@@ -2,6 +2,7 @@ import { TEMPLATES } from '../../templates'
 import { studio, useStudio } from '../store'
 import { openHelper } from '../../smart/ui/SmartDialogs'
 import { modeling } from '../../modeling/modelStore'
+import { openChat } from '../../smart/ui/DesignChat'
 
 /** Start a custom sketch, use a live template, or open an existing project. */
 export function StartPanel() {
@@ -32,7 +33,10 @@ export function StartPanel() {
         </div>
         <p className="max-w-xl text-center text-sm text-stone-600">Choose Custom to model in 3D: sketch a rectangle, circle or outline on the floor or a wall, then pull it into parts. Templates provide a dimension-driven starting point.</p>
         <button type="button" disabled={pending || !!recovery} onClick={() => s.setView({ cabinet: 'case' })} className="rounded border border-amber-700 px-3 py-1 text-sm hover:bg-amber-50 disabled:opacity-50">New case… (bookcase or cabinet, with a preview)</button>
-        <button onClick={() => openHelper('describe')} className="rounded border border-amber-700 px-3 py-1 text-sm hover:bg-amber-50">✨ Describe what you want to make…</button>
+        <div className="flex flex-wrap justify-center gap-2">
+          <button onClick={() => openChat()} className="rounded bg-amber-700 px-3 py-1 text-sm font-semibold text-white hover:bg-amber-800">💬 Chat to design it</button>
+          <button onClick={() => openHelper('describe')} className="rounded border border-amber-700 px-3 py-1 text-sm hover:bg-amber-50">✨ Describe what you want to make…</button>
+        </div>
         <p className="text-sm text-stone-500">You can also use Add board in the toolbar or Open a saved project.</p>
       </div>
     </div>

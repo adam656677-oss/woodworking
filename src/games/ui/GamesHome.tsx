@@ -10,7 +10,7 @@ const GAMES: { id: GameId; name: string; about: string; art: string; color: stri
   { id: 'hazard', name: 'Spot the Hazard', about: 'Find the 8 dangers in the shop.', art: 'ear-muffs', color: 'border-red-400 bg-red-100' },
   { id: 'wood', name: 'Match the Wood', about: 'Which wood is it? Use the clue.', art: 'wood-grain', color: 'border-amber-500 bg-amber-100' },
   { id: 'joint', name: 'Joint Puzzle', about: 'Fit the pieces and name the joint.', art: 'tic-tac-toe', color: 'border-teal-400 bg-teal-100' },
-  { id: 'lathe', name: 'Lathe Turning', about: 'Turn a pen, a bowl or a candlestick.', art: 'block-plane', color: 'border-sky-400 bg-sky-100' }
+  { id: 'lathe', name: 'Lathe Turning', about: 'Turn 10 shapes, from a top to a bat.', art: 'block-plane', color: 'border-sky-400 bg-sky-100' }
 ]
 
 export function GamesHome() {

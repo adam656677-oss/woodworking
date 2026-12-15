@@ -1,0 +1,57 @@
+{
+  "id": "treasure-box",
+  "name": "Treasure box",
+  "level": 3,
+  "stars": 3,
+  "minutes": 240,
+  "kind": "gift",
+  "picture": "treasure-box",
+  "blurb": "A box with a hinged lid for special things.",
+  "tools": [
+    "tape-measure",
+    "square",
+    "pencil",
+    "hand-saw",
+    "miter-box",
+    "drill",
+    "screwdriver",
+    "glue",
+    "clamps",
+    "sander",
+    "finish-rag"
+  ],
+  "steps": [
+    {
+      "text": "Saw two 12 inch sides and two 5-3/4 inch ends from the 1x6.",
+      "tool": "hand-saw"
+    },
+    {
+      "text": "Saw a 12 inch bottom and a 12 inch lid from the 1x8.",
+      "tool": "hand-saw"
+    },
+    {
+      "text": "Drill pilot holes through the sides into the ends, so the screws don't split the wood.",
+      "tool": "drill"
+    },
+    {
+      "text": "Glue and screw the sides to the ends, with the ends between the sides. Check it is square.",
+      "tool": "screwdriver"
+    },
+    {
+      "text": "Drill pilot holes up through the bottom, then glue and screw it on.",
+      "tool": "screwdriver"
+    },
+    {
+      "text": "Sand the whole box with the sander until the corners line up.",
+      "tool": "sander"
+    },
+    {
+      "text": "Lay the lid on, mark two hinges along the back, drill small pilot holes and screw the hinges on.",
+      "tool": "drill"
+    },
+    {
+      "text": "Wipe on a finish inside and out.",
+      "tool": "finish-rag"
+    }
+  ]
+}

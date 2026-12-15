@@ -3,6 +3,8 @@ import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 /** Accessible dropdown with keyboard navigation and a stable trigger name. */
 export function ToolbarMenu({ label, title, children }: { label: string; title?: string; children: (close: () => void) => ReactNode }) {
   const [open, setOpen] = useState(false)
+  // Placed on the screen, not inside the toolbar, so a toolbar that scrolls sideways (on a phone) doesn't cut it off.
+  const [at, setAt] = useState<{ left: number; top: number } | null>(null)
   const id = useId()
   const root = useRef<HTMLDivElement>(null)
   const trigger = useRef<HTMLButtonElement>(null)
@@ -13,6 +15,8 @@ export function ToolbarMenu({ label, title, children }: { label: string; title?:
 
   useEffect(() => {
     if (!open) return
+    const r = trigger.current?.getBoundingClientRect()
+    if (r) setAt({ left: Math.max(4, Math.min(r.left, window.innerWidth - 220)), top: r.bottom })
     const available = items()
     const first = lastFirst.current ? available[available.length - 1] : available[0]
     if (first) first.focus()
@@ -44,7 +48,8 @@ export function ToolbarMenu({ label, title, children }: { label: string; title?:
           } else setOpen(true)
         }}>{label} <span>▾</span></button>
       {open && <div ref={menu} id={id} role="menu" aria-labelledby={`${id}-trigger`} tabIndex={-1}
-        className="absolute left-0 top-full z-20 flex max-h-[70vh] min-w-40 flex-col overflow-y-auto rounded border border-stone-300 bg-white py-1 shadow-lg"
+        style={at ? { left: at.left, top: at.top } : undefined}
+        className="fixed z-40 flex max-h-[70vh] min-w-40 flex-col overflow-y-auto rounded border border-stone-300 bg-white py-1 shadow-lg"
         onKeyDown={event => {
           if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return
           event.preventDefault()

@@ -1,0 +1,52 @@
+{
+  "id": "bookcase",
+  "name": "Two-shelf bookcase",
+  "level": 3,
+  "stars": 3,
+  "minutes": 300,
+  "kind": "useful",
+  "picture": "bookcase",
+  "blurb": "A real bookcase, 2 feet tall, for books and treasures.",
+  "tools": [
+    "tape-measure",
+    "square",
+    "pencil",
+    "hand-saw",
+    "miter-box",
+    "drill",
+    "screwdriver",
+    "glue",
+    "clamps",
+    "sander",
+    "paintbrush"
+  ],
+  "steps": [
+    {
+      "text": "With a grown-up, cut two 24 inch sides and three 16-1/2 inch shelves from the 1x10.",
+      "tool": "hand-saw"
+    },
+    {
+      "text": "Mark the shelf lines on both sides at 2 inches, 12 inches and the very top.",
+      "tool": "square"
+    },
+    {
+      "text": "Glue and clamp the bottom and top shelves between the sides. Check that it is square.",
+      "tool": "clamps"
+    },
+    {
+      "text": "Drill pilot holes through the sides and drive three screws into each shelf end.",
+      "tool": "drill"
+    },
+    {
+      "text": "Add the middle shelf the same way.",
+      "tool": "screwdriver"
+    },
+    {
+      "text": "Sand it all, then paint or finish it.",
+      "tool": "sander"
+    },
+    {
+      "text": "A grown-up fastens it to the wall so it can never tip over."
+    }
+  ]
+}

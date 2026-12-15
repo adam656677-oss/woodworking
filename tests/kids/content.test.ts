@@ -14,10 +14,27 @@ test('quiz sizes per level are 8, 6, 6, 6', () => {
 })
 
 test('the five starter projects in order, then the others by level and name', () => {
-  expect(PROJECTS.map(p => p.id)).toEqual(['pencil-holder', 'tic-tac-toe', 'birdhouse', 'picture-frame', 'toolbox', 'coasters', 'bookends', 'finish-sampler', 'phone-stand', 'planter'])
+  expect(PROJECTS.map(p => p.id)).toEqual([
+    'pencil-holder', 'tic-tac-toe', 'birdhouse', 'picture-frame', 'toolbox',
+    'feeder-tray', 'bug-hotel', 'blocks', 'coasters', 'plant-markers', 'string-art', 'name-sign', 'toy-boat',
+    'bookends', 'covered-feeder', 'desk-organizer', 'finish-sampler', 'marble-run', 'peg-rack', 'phone-stand', 'ring-toss', 'step-stool', 'race-car',
+    'animal-puzzle', 'dollhouse', 'kid-bench', 'planter', 'band-shooter', 'catapult', 'treasure-box', 'bookcase'
+  ])
 })
 
-test.each(['pencil-holder', 'tic-tac-toe', 'birdhouse', 'picture-frame', 'toolbox', 'bookends', 'planter', 'phone-stand'])('%s builds with no warnings and only butt joints', id => {
+test('21 more projects: 7 easy, 7 medium and 7 hard, each with its own picture and design', () => {
+  const added = ['toy-boat', 'bug-hotel', 'blocks', 'string-art', 'plant-markers', 'feeder-tray', 'name-sign',
+    'step-stool', 'race-car', 'peg-rack', 'desk-organizer', 'ring-toss', 'marble-run', 'covered-feeder',
+    'animal-puzzle', 'treasure-box', 'band-shooter', 'catapult', 'bookcase', 'dollhouse', 'kid-bench']
+  const found = added.map(id => PROJECTS.find(p => p.id === id))
+  expect(found.every(Boolean)).toBe(true)
+  expect([1, 2, 3].map(lv => found.filter(p => p!.level === lv).length)).toEqual([7, 7, 7])
+  expect(new Set(found.map(p => p!.picture)).size).toBe(21)
+  for (const id of added) expect([id, validate(designFor(id))]).toEqual([id, []])
+})
+
+test.each(['pencil-holder', 'tic-tac-toe', 'birdhouse', 'picture-frame', 'toolbox', 'bookends', 'planter', 'phone-stand',
+  'bug-hotel', 'feeder-tray', 'step-stool', 'desk-organizer', 'marble-run', 'covered-feeder', 'treasure-box', 'catapult', 'bookcase', 'dollhouse', 'kid-bench'])('%s builds with no warnings and only butt joints', id => {
   const d = designFor(id)
   expect(d.boards.length).toBeGreaterThan(1)
   expect(validate(d)).toEqual([])
