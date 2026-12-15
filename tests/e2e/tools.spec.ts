@@ -15,12 +15,19 @@ test('Shop Tools: every calculator answers; a journal entry with a photo; hinges
       'Drawer sizing': 'Drawer boxes', 'Proportions': 'Proportions', 'Shellac': 'Mix shellac', 'Epoxy pour': 'Epoxy'
     }
     for (const [calc, status] of Object.entries(answers)) {
-      await win.getByRole('list', { name: 'Calculators' }).getByRole('button', { name: calc }).click()
+      await win.getByRole('list', { name: 'Calculators' }).getByRole('button', { name: calc, exact: true }).click()
       await expect(win.getByRole('status', { name: status })).toBeVisible()
     }
-    await win.getByRole('list', { name: 'Calculators' }).getByRole('button', { name: 'Compound miter & crown' }).click()
+    await win.getByRole('list', { name: 'Calculators' }).getByRole('button', { name: 'Compound miter & crown', exact: true }).click()
     await expect(win.getByRole('status', { name: 'Crown' })).toContainText('miter 31.6°, bevel 33.9°')
     await shot(win, 'tools-miter')
+    // The hub: one search box finds a calculator by an everyday word.
+    await win.getByLabel('Search calculators').fill('stain')
+    await win.getByLabel('Search calculators').press('Enter')
+    await expect(win.getByRole('status', { name: 'How much stain or finish to buy' })).toContainText('0.96 quarts')
+    await win.getByLabel('Area to cover').fill('80')
+    await expect(win.getByRole('status', { name: 'How much stain or finish to buy' })).toContainText('1.92 quarts')
+    await shot(win, 'tools-hub')
     await win.getByRole('button', { name: '← Back' }).click()
 
     // A bookshelf with a pair of doors: then the journal and the inventory.
