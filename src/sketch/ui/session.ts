@@ -1,4 +1,4 @@
-// Opening and leaving the drawing board, and keeping drawings in the project.
+// Opening and leaving the kids' Draw It! sheet, and keeping drawings in the project.
 import wasmUrl from '@salusoft89/planegcs/dist/planegcs_dist/planegcs.wasm?url'
 import { newId } from '../../model/ids'
 import { addSketch, deleteSketch, shapeBoard, updateSketch } from '../../model/shaped'
@@ -28,33 +28,6 @@ export async function openDrawing(sk: Sketch, ctx: Partial<DrawContext> = {}, ba
 export function newDrawing(mode: 'precise' | 'freehand' = 'precise', back: ReturnTo = 'master') {
   const n = (studio.getState().project.sketches?.length ?? 0) + 1
   return openDrawing(newSketch(newId('k'), mode === 'freehand' ? 'My drawing' : `Drawing ${n}`, mode), { isNew: true, kids: back === 'kids' }, back)
-}
-
-/** "Edit shape" for a board: its drawing, or a new drawing that starts as the board's rectangle (long side across). */
-export function editShape(b: Board) {
-  const p = studio.getState().project
-  const existing = b.outline && p.sketches?.find(s => s.id === b.outline!.sketchId)
-  if (existing) return openDrawing(existing, { boardId: b.id, isNew: false })
-  const L = b.length, W = b.width
-  const sk = newSketch(newId('k'), `${b.name} shape`, 'precise')
-  sk.points = [{ id: 'p1', x: 0, y: 0 }, { id: 'p2', x: L, y: 0 }, { id: 'p3', x: L, y: W }, { id: 'p4', x: 0, y: W }]
-  sk.entities = [
-    { id: 'e1', kind: 'line', a: 'p1', b: 'p2' }, { id: 'e2', kind: 'line', a: 'p2', b: 'p3' },
-    { id: 'e3', kind: 'line', a: 'p3', b: 'p4' }, { id: 'e4', kind: 'line', a: 'p4', b: 'p1' }
-  ]
-  sk.constraints = [
-    { id: 'c1', kind: 'horizontal', refs: ['e1'] }, { id: 'c2', kind: 'horizontal', refs: ['e3'] },
-    { id: 'c3', kind: 'vertical', refs: ['e2'] }, { id: 'c4', kind: 'vertical', refs: ['e4'] },
-    { id: 'c5', kind: 'fixed', refs: ['p1'] }
-  ]
-  return openDrawing(sk, { boardId: b.id, isNew: true })
-}
-
-/** Opens a turned leg's profile on the drawing board. */
-export function editTurning(b: Board) {
-  const sk = b.turning && studio.getState().project.sketches?.find(s => s.id === b.turning!.sketchId)
-  if (!sk) return Promise.resolve()
-  return openDrawing(sk, { boardId: b.id, isNew: false })
 }
 
 /** Puts the drawing into the project (one undo step). Returns false if the project refused it. */

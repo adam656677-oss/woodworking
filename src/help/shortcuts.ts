@@ -5,7 +5,7 @@
 // and that no file with a keyboard handler is missing from this list. If you change a key in the app, change it
 // here too; if you add a key handler, add it here.
 
-export const AREAS = ['Everywhere', 'Design screen', '3D view and parts list', 'Drawing Board', 'Shop Mode', 'Menus, panels and boxes'] as const
+export const AREAS = ['Everywhere', 'Design screen', '3D view and parts list', 'Shop Mode', 'Menus, panels and boxes'] as const
 export type Area = typeof AREAS[number]
 
 export type Shortcut = {
@@ -23,15 +23,6 @@ export type Shortcut = {
 
 const D = 'src/ui/designer/Designer.tsx'
 
-export const DRAWING_TOOL_KEYS: Record<string, { tool: string; name: string }> = {
-  L: { tool: 'line', name: 'Line' },
-  R: { tool: 'rect', name: 'Rectangle' },
-  A: { tool: 'arc3', name: 'Arc (3 points)' },
-  C: { tool: 'circle', name: 'Circle' },
-  S: { tool: 'spline', name: 'Curve' },
-  T: { tool: 'text', name: 'Text' },
-  D: { tool: 'dimension', name: 'Dimension' }
-}
 
 export const SHORTCUTS: Shortcut[] = [
   { id: 'calc-search', keys: ['Enter'], does: 'In the calculator search box, open the best match.', area: 'Menus, panels and boxes',
@@ -83,24 +74,6 @@ export const SHORTCUTS: Shortcut[] = [
   { id: 'orbit', keys: ['Drag', 'Right-drag', 'Wheel'], does: 'Drag to turn the 3D view, right-drag to slide it, wheel to zoom. Front, Side and Top views zoom and slide but do not turn.', area: '3D view and parts list',
     handlers: [{ file: 'src/ui/three/ViewControls.tsx', has: ['<OrbitControls', "enableRotate={view === '3d'}"] }] },
 
-  ...Object.entries(DRAWING_TOOL_KEYS).map(([key, v]): Shortcut => ({
-    id: `draw-tool-${key.toLowerCase()}`, keys: [key], does: `Pick the ${v.name} tool.`, area: 'Drawing Board',
-    handlers: [{ file: 'src/sketch/ui/ToolBar.tsx', has: ['export const SHORTCUTS'] }, { file: 'src/sketch/ui/DrawingBoard.tsx', has: ['SHORTCUTS[e.key.toLowerCase()]'] }]
-  })),
-  { id: 'draw-snap-off', keys: ['Alt (hold)'], does: 'Turn snapping off while you hold it, to place a point exactly where the mouse is.', area: 'Drawing Board',
-    handlers: [{ file: 'src/sketch/ui/Canvas.tsx', has: ['snapOff.current = e.altKey'] }] },
-  { id: 'draw-esc', keys: ['Esc'], does: 'Stop the shape you are drawing and go back to the Select tool. Press it again to pick nothing.', area: 'Drawing Board',
-    handlers: [{ file: 'src/sketch/ui/DrawingBoard.tsx', has: ["e.key === 'Escape'", "s.setTool('select')"] }, { file: 'src/sketch/ui/Canvas.tsx', has: ["e.key === 'Escape'"] }] },
-  { id: 'draw-delete', keys: ['Delete', 'Backspace'], does: 'Delete the picked shapes.', area: 'Drawing Board',
-    handlers: [{ file: 'src/sketch/ui/DrawingBoard.tsx', has: ["e.key === 'Delete' || e.key === 'Backspace'", 's.remove(s.selection)'] }] },
-  { id: 'draw-undo', keys: ['Ctrl+Z', 'Ctrl+Y'], does: 'Undo and redo while drawing.', area: 'Drawing Board',
-    handlers: [{ file: 'src/sketch/ui/DrawingBoard.tsx', has: ["e.key.toLowerCase() === 'z'", "e.key.toLowerCase() === 'y'", 's.undo()', 's.redo()'] }] },
-  { id: 'draw-type', keys: ['0-9', '.', '/', '-', '@', 'x'], does: 'While drawing a line, rectangle or circle, just start typing a size (11-3/4, @45 for an angle, 10 x 4). Enter uses it.', area: 'Drawing Board',
-    handlers: [{ file: 'src/sketch/ui/Canvas.tsx', has: ['[0-9.@\\-/ x]', 'applyTyped'] }] },
-  { id: 'draw-curve', keys: ['Enter'], does: 'Finish a curve (it needs at least two points).', area: 'Drawing Board',
-    handlers: [{ file: 'src/sketch/ui/Canvas.tsx', has: ["e.key === 'Enter' && tool === 'spline'", 'addSpline'] }] },
-  { id: 'draw-zoom', keys: ['Wheel'], does: 'Zoom the drawing sheet in and out.', area: 'Drawing Board',
-    handlers: [{ file: 'src/sketch/ui/Canvas.tsx', has: ['const onWheel'] }] },
 
   { id: 'shop-next', keys: ['Right arrow', 'Page Down', 'Space'], does: 'Go to the next step.', area: 'Shop Mode',
     handlers: [{ file: 'src/shop/ui/ShopMode.tsx', has: ["['ArrowRight', 'PageDown', ' ']"] }] },
@@ -131,8 +104,7 @@ export const SHORTCUTS: Shortcut[] = [
       { file: 'src/cabinet/ui/HardwareList.tsx', has: ["e.key === 'Enter'"] },
       { file: 'src/checks/ui/ChecksPanel.tsx', has: ["e.key === 'Enter'"] },
       { file: 'src/optimize/ui/LayoutTab.tsx', has: ["e.key === 'Enter'"] },
-      { file: 'src/shop/ui/PicturesPanel.tsx', has: ["e.key === 'Enter'"] },
-      { file: 'src/sketch/ui/TracingPicture.tsx', has: ["e.key === 'Enter'"] }
+      { file: 'src/shop/ui/PicturesPanel.tsx', has: ["e.key === 'Enter'"] }
     ] },
   { id: 'box-esc', keys: ['Esc'], does: 'In a size box: put back the size it had before you typed.', area: 'Menus, panels and boxes',
     handlers: [

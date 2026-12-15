@@ -7,7 +7,6 @@ import { studio, type View } from './store'
 import { duplicateSelection, groupBoardIds, groupBoards, rotateGroup, ungroup, wholeGroup } from '../assemblies/ops'
 import { shop } from '../shop/shopStore'
 import { designSession } from '../shop/steps'
-import { editShape, newDrawing, openDrawing } from '../sketch/ui/session'
 import { openShared } from '../family/ui/ShareDialog'
 import { openHelper } from '../smart/ui/SmartDialogs'
 import { openChat } from '../smart/ui/DesignChat'
@@ -53,7 +52,6 @@ export function buildCommands(): StudioCommand[] {
   const s = studio.getState()
   const kids = s.kidsMode
   const sel = s.selection.length > 0
-  const sketches = s.project.sketches ?? []
   const whole = kids ? null : wholeGroup(s.project, s.selection)
   const state = () => studio.getState()
   const list: { group: CommandGroup; defs: Def[] }[] = []
@@ -80,9 +78,6 @@ export function buildCommands(): StudioCommand[] {
     { id: 'cabinet-drawer', label: 'Make a drawer', short: 'Drawer…', keywords: 'cabinet', tooltip: 'Make a drawer box and front', run: () => { state().setView({ cabinet: 'drawer' }) } },
     { id: 'cabinet-frame', label: 'Make a face frame', short: 'Face frame…', keywords: 'cabinet', tooltip: 'Make a face frame for a cabinet', run: () => { state().setView({ cabinet: 'frame' }) } },
     { id: 'cabinet-pins', label: 'Drill shelf pin holes', short: 'Shelf pins…', keywords: 'cabinet holes shelf', tooltip: 'Add shelf pin holes to the selected sides', disabled: s.selection.length < 1 || s.selection.length > 2, run: () => { state().setView({ cabinet: 'pins' }) } },
-    { id: 'draw-new', label: 'Start a new drawing', short: 'New drawing', keywords: 'sketch shape outline', tooltip: 'Draw a shape to cut a board to', run: () => newDrawing('precise') },
-    ...sketches.map((k): Def => ({ id: `draw-open:${k.id}`, label: `Open drawing: ${k.name}`, short: k.name, keywords: 'sketch shape outline', tooltip: `Open the drawing "${k.name}"`, run: () => openDrawing(k, { boardId: state().project.boards.find(b => b.outline?.sketchId === k.id)?.id ?? null }) })),
-    { id: 'edit-shape', label: 'Give the selected board a shape', short: 'Edit shape', keywords: 'sketch outline cut', tooltip: 'Give the selected board a shape', disabled: !oneBoard(), run: () => { const b = oneBoard(); if (b) void editShape(b) } },
     { id: 'pictures', label: 'Open reference pictures', short: '🖼 Pictures', keywords: 'photo trace scale', tooltip: 'Show pictures to design over', run: () => state().setView({ picturesOpen: true }) },
     { id: 'library', label: 'Open library', short: 'Library', keywords: 'species hardware parts reference', tooltip: 'Look up woods, hardware and techniques', run: () => openLibrary('master') },
     { id: 'helper-chat', label: 'Open the design chat', short: '💬 Design chat', keywords: 'smart ai talk change words build edit', tooltip: 'Say what to make or change, and the design updates', run: () => openChat() },
@@ -137,7 +132,6 @@ export function buildCommands(): StudioCommand[] {
 
   add('Go to',
     { id: 'go-dashboard', label: 'Go to Dashboard', keywords: 'home start screen', tooltip: 'Go to the Dashboard', run: () => runGoTo('home') },
-    { id: 'go-drawing-board', label: 'Go to Drawing Board', keywords: 'sketch screen', tooltip: 'Go to the Drawing Board', run: () => runGoTo('draw') },
     { id: 'go-plans', label: 'Go to My Plans', keywords: 'saved plans screen', tooltip: 'Go to My Plans', run: () => runGoTo('plans') }
   )
 
@@ -194,8 +188,7 @@ export const TOOLBAR_LAYOUT: ToolbarSection[] = [
   { group: 'Create', entries: [
     { id: 'add-board' },
     { menu: 'Cabinet', title: 'New cases, doors, drawers, face frames and shelf pins', items: ['case-new', 'cabinet-door', 'cabinet-drawer', 'cabinet-frame', 'cabinet-pins'] },
-    { menu: '✏️ Draw a shape', title: 'Draw a shape to cut a board to', items: ['draw-new', 'draw-open:*'] },
-    { id: 'edit-shape' }, { id: 'pictures' }, { id: 'library' },
+    { id: 'pictures' }, { id: 'library' },
     { menu: '✨ Helpers', title: 'Smart Helpers', items: ['helper-chat', 'helper-describe', 'helper-photo', 'helper-wood', 'identify', 'helper-settings'] }
   ] },
   { group: 'Modify', entries: [

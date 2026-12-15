@@ -8,12 +8,12 @@ import { apron } from './fixtures'
 
 afterEach(cleanup)
 
-test('a shaped part\'s width and length come from its drawing, so they can\'t be typed over', () => {
+test('a shaped part\'s width and length come from its outline, so they can\'t be typed over', () => {
   const r = shapeBoard(addSketch(emptyProject('T'), apron()), null, 'k1', '1x6')
   if ('error' in r) throw new Error(r.error)
   studio.setState({ project: r.project, selection: [r.id] })
   render(<PropertiesPanel />)
   expect((screen.getByLabelText('Width') as HTMLInputElement).disabled).toBe(true)
   expect((screen.getByLabelText('Length') as HTMLInputElement).disabled).toBe(true)
-  expect(screen.getByText(/its size comes from its drawing/)).toBeTruthy()
+  expect(screen.getByText(/its size comes from its outline/)).toBeTruthy()
 })

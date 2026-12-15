@@ -30,7 +30,12 @@ export type Sketch = {
   constraints: SketchConstraint[]
   /** A photo or scan behind the drawing to trace over (drawing inches; x, y = its low-left corner). */
   reference?: SketchReference
+  /** Drawn in 3D (Custom modeling): the plane it lies on; x, y are along the plane's u and v. */
+  plane?: SketchPlane
 }
+
+export type SketchPlane = { origin: V3; u: V3; v: V3; n: V3; label: string }
+type V3 = { x: number; y: number; z: number }
 
 export type SketchReference = { dataUrl: string; x: number; y: number; width: number; height: number; opacity: number }
 

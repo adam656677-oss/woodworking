@@ -23,6 +23,7 @@ import { finishLook, grainFrame, LIGHTS, seedOf, varied, woodLook } from '../../
 import type { WoodUniformsIn } from '../../render/woodMaterial'
 import { CAD_BACKGROUND, Camera, RealStage } from '../../render/ui/Stage'
 import { ModelLayer } from '../../modeling/ui/ModelLayer'
+import { PlaneSketches } from '../../modeling/ui/PlaneSketches'
 import { modeling } from '../../modeling/modelStore'
 import { faceFromNormal } from '../../modeling/core'
 
@@ -204,6 +205,7 @@ export default function Scene() {
       {!kidsMode && <References3D />}
       {!kidsMode && <Models3D />}
       <ModelLayer />
+      {!kidsMode && <PlaneSketches />}
     </Canvas>
   )
 }

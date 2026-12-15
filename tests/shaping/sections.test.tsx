@@ -74,17 +74,11 @@ test('in the Simple Designer: only roundover and chamfer at 1/8 and 1/4; no turn
   expect(screen.getByText(/sand, or router with a grown-up/)).toBeTruthy()
 })
 
-test('a profile changed on the drawing board becomes the leg\'s custom shape; deleting it squares the leg', async () => {
-  const { draw } = await import('../../src/sketch/drawStore')
-  const { editTurning, saveDrawing } = await import('../../src/sketch/ui/session')
+test('deleting a turned leg\'s profile squares the leg', async () => {
   const { deleteSketch } = await import('../../src/model/shaped')
   select('2x2', 1.5, 29)
   fireEvent.click(screen.getByRole('button', { name: 'Turn this leg' }))
-  await editTurning(board())
-  const sk = draw.getState().sketch
-  draw.getState().replace({ ...sk, points: sk.points.map(p => (p.id === 'k2' ? { ...p, y: p.y * 0.9 } : p)) })
-  saveDrawing()
-  expect(board().turning!.style).toBe('custom')
+  expect(board().turning).toBeTruthy()
   studio.getState().apply(p => deleteSketch(p, board().turning!.sketchId))
   expect(board().turning).toBeUndefined()
 })

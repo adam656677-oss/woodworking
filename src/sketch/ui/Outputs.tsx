@@ -6,7 +6,7 @@ import { toDxf } from '../dxf'
 import { useDraw } from '../drawStore'
 import { outlineFromSketch } from '../geometry'
 import { toSvg } from '../svg'
-import { FullSizePrint } from './FullSizePrint'
+import { FullSizePrint } from '../../print/FullSizePrint'
 import { readFrontView } from '../frontView'
 import { cutBoardFromDrawing, deleteDrawing, saveDrawing } from './session'
 

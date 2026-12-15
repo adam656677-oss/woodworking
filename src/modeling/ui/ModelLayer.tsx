@@ -9,6 +9,7 @@ import { worldBox } from '../../model/geometry'
 import type { Vec3 } from '../../model/types'
 import type { Pt } from '../../sketch/types'
 import { studio, useStudio } from '../../ui/store'
+import { arcPoints, bulgeThrough } from '../arcs'
 import { planeToWorld, profilePolygon, pushPullFace, worldToPlane, type Profile, type WorkPlane } from '../core'
 import { modeling, useModeling } from '../modelStore'
 
@@ -101,7 +102,7 @@ export function ModelLayer() {
         if (t !== null) st.setPull(t)
         return
       }
-      if (st.tool === 'rect' || st.tool === 'circle' || st.tool === 'outline') st.hoverAt(onPlane(e))
+      if (st.tool === 'rect' || st.tool === 'circle' || st.tool === 'outline' || st.tool === 'line') st.hoverAt(onPlane(e))
     }
     const press = (e: PointerEvent) => { if (e.button === 0) down = { x: e.clientX, y: e.clientY } }
     const release = (e: PointerEvent) => {
@@ -111,7 +112,7 @@ export function ModelLayer() {
       if (moved > 4) return
       const st = modeling.getState()
       if (st.profile || st.face) { st.finishPull(); return }
-      if (st.tool === 'rect' || st.tool === 'circle' || st.tool === 'outline') {
+      if (st.tool === 'rect' || st.tool === 'circle' || st.tool === 'outline' || st.tool === 'line') {
         const q = onPlane(e)
         if (q) st.clickAt(q)
       }
@@ -147,7 +148,15 @@ export function ModelLayer() {
     const a = s.pts[0], h = s.hover
     if (s.tool === 'rect' && h) draft = profilePolygon({ kind: 'rect', a, b: h }).map(W).concat(W(a))
     else if (s.tool === 'circle' && h) { const r = Math.hypot(h.x - a.x, h.y - a.y); if (r > 0) { const poly = profilePolygon({ kind: 'circle', c: a, r }); draft = poly.map(W).concat(W(poly[0])) } }
-    else if (s.tool === 'outline') draft = [...s.pts, ...(h ? [h] : [])].map(W)
+    else if (s.tool === 'line' && h) draft = [W(a), W(h)]
+    else if (s.tool === 'outline') {
+      // Edges so far (arcs as curves), then a live edge to the pointer: an arc through the clicked point if one is waiting.
+      const done = s.pts.slice(0, -1).flatMap((p, i) => arcPoints(p, s.pts[i + 1], s.bulges[i] ?? 0))
+      const last = s.pts[s.pts.length - 1]
+      const liveBulge = s.arcVia && h ? bulgeThrough(last, s.arcVia, h) ?? 0 : 0
+      const live = h ? [...arcPoints(last, h, liveBulge), h] : [last]
+      draft = [...done, ...live].map(W)
+    }
   }
   const pullD = s.profile ? s.pull ?? project.woods.find(w => w.id === s.woodId)?.thickness ?? 0.75 : 0
   const solid = s.profile && Math.abs(pullD) > 1e-6 ? pullGeometry(pl, s.profile, pullD) : null

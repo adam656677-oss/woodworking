@@ -6,7 +6,7 @@ import { emptyProject } from '../../src/model/woods'
 import { draw } from '../../src/sketch/drawStore'
 import { initSolver } from '../../src/sketch/solver'
 import { Outputs } from '../../src/sketch/ui/Outputs'
-import { editShape, flushDrawing } from '../../src/sketch/ui/session'
+import { flushDrawing } from '../../src/sketch/ui/session'
 import { PropertiesPanel } from '../../src/ui/designer/PropertiesPanel'
 import { studio } from '../../src/ui/store'
 import { apron } from './fixtures'
@@ -28,14 +28,6 @@ test('a drawing in progress goes into the project before a save or autosave, and
   flushDrawing()
   expect(studio.getState().project.sketches?.[0].entities).toHaveLength(5)
   expect(studio.getState().dirty).toBe(true)
-})
-
-test('Edit shape left without changes keeps no extra drawing', async () => {
-  const r = addBoard(emptyProject('T'), { woodId: '1x6', name: 'Rail', width: 4, length: 20 })
-  studio.setState({ project: r.project, screen: 'master', error: null })
-  await editShape(r.project.boards[0])
-  flushDrawing()
-  expect(studio.getState().project.sketches ?? []).toEqual([])
 })
 
 test('a drawing can be deleted; its parts become rectangles', () => {

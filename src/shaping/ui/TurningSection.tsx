@@ -4,11 +4,10 @@ import { formatInches } from '../../model/units'
 import { FormulaInput } from '../../formulas/ui/FormulaInput'
 import { setBoardFormula } from '../../formulas/ops'
 import { studio, useStudio } from '../../ui/store'
-import { editTurning } from '../../sketch/ui/session'
 import { blankOf, isSquareBlank, MSG_SQUARE, profileRadii, turnBoard, turningProblem, unturnBoard, type TurnOptions } from '../turning'
 import type { TurnStyle } from '../types'
 
-export const STYLE_NAMES: Record<TurnStyle, string> = { taper: 'Straight taper', beadCove: 'Bead & cove', vase: 'Vase', ballFoot: 'Ball foot', custom: 'Custom (drawn)' }
+export const STYLE_NAMES: Record<TurnStyle, string> = { taper: 'Straight taper', beadCove: 'Bead & cove', vase: 'Vase', ballFoot: 'Ball foot', custom: 'Custom (Revolve)' }
 
 export function TurningSection({ board, onSheet }: { board: Board; onSheet(): void }) {
   const project = useStudio(s => s.project)
@@ -64,7 +63,6 @@ export function TurningSection({ board, onSheet }: { board: Board; onSheet(): vo
             )}
             <p className="text-xs text-stone-600">Blank {formatInches(board.width)} square · turned from {formatInches(maxD)} down to {formatInches(minD)}</p>
             <div className="flex flex-wrap gap-1">
-              <button onClick={() => void editTurning(board)} className="rounded border border-stone-300 px-2 py-0.5 text-xs hover:bg-stone-100">Edit profile</button>
               <button disabled={!!problem} onClick={onSheet} className="rounded border border-stone-300 px-2 py-0.5 text-xs hover:bg-stone-100 disabled:opacity-40">Turning sheet</button>
               <button onClick={() => studio.getState().apply(p => unturnBoard(p, board.id))} className="rounded border border-stone-300 px-2 py-0.5 text-xs hover:bg-stone-100">Remove turning</button>
             </div>
