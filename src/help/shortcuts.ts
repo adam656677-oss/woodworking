@@ -5,7 +5,7 @@
 // and that no file with a keyboard handler is missing from this list. If you change a key in the app, change it
 // here too; if you add a key handler, add it here.
 
-export const AREAS = ['Everywhere', 'Design screen', '3D view and parts list', 'Shop Mode', 'Menus, panels and boxes'] as const
+export const AREAS = ['Everywhere', 'Design screen', '3D view and parts list', 'Block Builder', 'Shop Mode', 'Menus, panels and boxes'] as const
 export type Area = typeof AREAS[number]
 
 export type Shortcut = {
@@ -42,6 +42,10 @@ export const SHORTCUTS: Shortcut[] = [
 
   { id: 'save', keys: ['Ctrl+S'], does: 'Save the project (Save As the first time).', area: 'Design screen', kids: true,
     handlers: [{ file: D, has: ["e.key.toLowerCase() === 's'", 's.save()'] }] },
+  { id: 'blocks-turn', keys: ['R'], does: 'Turn the block you are putting down a quarter turn.', area: 'Block Builder', kids: true,
+    handlers: [{ file: 'src/kids/blocks/ui/BlockBuilder.tsx', has: ["k === 'r'", 'builder.getState().turn()'] }] },
+  { id: 'blocks-undo', keys: ['Ctrl+Z', 'Ctrl+Y'], does: 'Undo and redo blocks you put down, painted or erased.', area: 'Block Builder', kids: true,
+    handlers: [{ file: 'src/kids/blocks/ui/BlockBuilder.tsx', has: ["k === 'z'", "k === 'y'", 'studio.getState().undo()', 'studio.getState().redo()'] }] },
   { id: 'undo', keys: ['Ctrl+Z'], does: 'Undo the last change.', area: 'Design screen', kids: true,
     handlers: [{ file: D, has: ["e.key.toLowerCase() === 'z'", 's.undo()'] }] },
   { id: 'redo', keys: ['Ctrl+Y', 'Ctrl+Shift+Z'], does: 'Redo what you just undid.', area: 'Design screen', kids: true,

@@ -17,7 +17,7 @@ import { pruneHardware } from '../cabinet/hardware'
 import { followMotion } from '../cabinet/motion'
 import { addNote } from '../checks/annotations'
 
-export type Screen = 'home' | 'kids' | 'master' | 'plans' | 'draw' | 'finish' | 'library' | 'joints' | 'tools' | 'scroll' | 'school'
+export type Screen = 'home' | 'kids' | 'master' | 'blocks' | 'plans' | 'draw' | 'finish' | 'library' | 'joints' | 'tools' | 'scroll' | 'school'
 export type View = '3d' | 'front' | 'side' | 'top'
 type Snapshot = { project: Project; selection: string[] }
 
@@ -78,7 +78,8 @@ export type StudioState = {
 
   goto(screen: Screen): void
   /** Open the kids' Simple Designer: back to the kid's design if there is one, else a blank one. */
-  enterKidsDesigner(): boolean
+  /** Opens the kids' design: its parts in the Simple Designer, or (to 'blocks') the Block Builder it is made in. */
+  enterKidsDesigner(to?: 'master' | 'blocks'): boolean
   /** Open the full Master Shop designer (kids' limits off; the current project stays). */
   enterMasterShop(): void
   /** Open a design given as text (a plan's attached design) in the Master Shop, as an unsaved copy. */
@@ -226,16 +227,16 @@ export function createStudioStore() {
       formulaErrors: {},
 
       goto: screen => set({ screen }),
-      enterKidsDesigner: () => {
+      enterKidsDesigner: (to = 'master') => {
         if (get().kidsMode) {
-          set({ screen: 'master' })
+          set({ screen: to })
           return true
         }
         // A grown-up's unsaved Master Shop work is never put in front of a kid to save or throw away.
         if (get().dirty) return false
         void guard(() => {
           start(newProject('My design'), null, false)
-          set({ kidsMode: true })
+          set({ kidsMode: true, screen: to })
         })
         return true
       },
