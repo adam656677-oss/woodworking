@@ -137,11 +137,12 @@ export function duplicateBoards(p: Project, ids: string[]): { project: Project; 
 }
 
 /** Mirror the selection across its own center plane on `axis`. Miter angles flip so parts stay correct. */
-export function mirrorBoards(p: Project, ids: string[], axis: Axis): Project {
+/** Flips the parts across `axis`: about their own middle, or about the plane at `about` when given. */
+export function mirrorBoards(p: Project, ids: string[], axis: Axis, about?: number): Project {
   const sel = p.boards.filter(b => ids.includes(b.id))
   if (sel.length === 0) return p
   const boxes = sel.map(worldBox)
-  const c = (Math.min(...boxes.map(b => b.min[axis])) + Math.max(...boxes.map(b => b.max[axis]))) / 2
+  const c = about ?? (Math.min(...boxes.map(b => b.min[axis])) + Math.max(...boxes.map(b => b.max[axis]))) / 2
   return {
     ...p,
     boards: p.boards.map(b => {
