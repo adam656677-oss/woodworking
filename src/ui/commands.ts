@@ -123,7 +123,7 @@ export function buildCommands(): StudioCommand[] {
     { id: 'weight', label: 'Inspect weight and balance', short: 'Weight & balance', keywords: 'checks mass centre', tooltip: 'See how heavy it is and whether it tips', run: () => state().setView({ checksOpen: 'weight' }) },
     { id: 'clearance', label: 'Inspect door and drawer clearance', short: 'Door & drawer clearance', keywords: 'checks motion collision cabinet', tooltip: 'Check doors and drawers can open freely', run: () => state().setView({ checksOpen: 'clearance' }) },
     { id: 'notes', label: 'Open dimensions and notes', short: 'Dimensions & notes', keywords: 'annotation checks', tooltip: 'Pin dimensions and notes to the design', run: () => state().setView({ checksOpen: 'notes' }) },
-    { id: 'shop-tools', label: 'Open shop tools', short: 'Shop tools', keywords: 'calculators inventory sag', tooltip: 'Calculators and your tool list', run: () => openShopTools('master') }
+    { id: 'shop-tools', label: 'Open shop tools', short: 'Shop tools', keywords: 'calculators inventory sag safety checklist first aid', tooltip: 'Calculators and your tool list', run: () => openShopTools('master') }
   )
 
   add('Output',

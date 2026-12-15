@@ -6,7 +6,7 @@ import { studio, useStudio, type Screen } from '../../ui/store'
 import { canGoOver, EXAMPLES } from '../compat'
 import { FINISHES, finishById, hoursText, SHELLAC_CUTS, type Method } from '../finishes'
 import { GROUPS, LESSONS } from '../lessons'
-import { MOHAWK_ABOUT, MOHAWK_FAMILIES, MOHAWK_LINKS, MOHAWK_NOTE } from '../mohawk'
+import { MOHAWK_ABOUT, MOHAWK_COMPAT, MOHAWK_FAMILIES, MOHAWK_LINKS, MOHAWK_NOTE, MOHAWK_REPAIRS } from '../mohawk'
 import { checkSchedule, fromTemplate, newStep, scheduleTime, setSchedule, TEMPLATES } from '../schedule'
 import { rankFinishes, WANTS, type Want } from '../select'
 
@@ -24,7 +24,7 @@ const openLink = (url: string) => void window.aa.openLink?.(url)
 
 export function FinishingSchool() {
   const [tab, setTab] = useState<Tab>(startTab)
-  const tabs: [Tab, string][] = [['lessons', 'Lessons'], ['select', 'Choose a finish'], ['check', 'Can I put…?'], ['schedule', 'My finishing schedule'], ['mohawk', 'Mohawk products']]
+  const tabs: [Tab, string][] = [['lessons', 'Lessons'], ['select', 'Choose a finish'], ['check', 'Can I put…?'], ['schedule', 'My finishing schedule'], ['mohawk', 'Mohawk repair and products']]
   return (
     <main className="flex h-full flex-col bg-stone-50">
       <header className="flex items-center gap-4 border-b border-stone-300 bg-white px-4 py-2">
@@ -241,11 +241,35 @@ function ScheduleBuilder() {
   )
 }
 
+function RepairHelper() {
+  const [id, setId] = useState(MOHAWK_REPAIRS[0].id)
+  const r = MOHAWK_REPAIRS.find(x => x.id === id)!
+  return (
+    <section aria-label="Repair helper" className="rounded-lg border border-amber-300 bg-amber-50 p-4">
+      <h3 className="text-xl font-bold">Repair helper: pick the damage, get the fix</h3>
+      <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="Damage">
+        {MOHAWK_REPAIRS.map(x => <button key={x.id} aria-pressed={x.id === id} onClick={() => setId(x.id)} className={`rounded-full border px-3 py-1 text-sm ${x.id === id ? 'border-amber-700 bg-amber-700 text-white' : 'border-stone-400 bg-white hover:bg-stone-100'}`}>{x.damage}</button>)}
+      </div>
+      <div className="mt-3 grid gap-3 md:grid-cols-[1fr_16rem]">
+        <ol aria-label="Repair steps" className="list-decimal space-y-1 pl-6 text-sm">{r.steps.map(s => <li key={s}>{s}</li>)}</ol>
+        <div className="flex flex-col gap-2 text-sm">
+          <div><b>Mohawk products:</b> {r.products.join(', ')}</div>
+          <div><b>Generic choice:</b> {r.generic}</div>
+          <div><b>Also have:</b> {r.tools.join(', ')}</div>
+        </div>
+      </div>
+      {r.watch && <p className="mt-2 rounded bg-white px-3 py-1 text-sm font-semibold text-red-800">⚠ {r.watch}</p>}
+    </section>
+  )
+}
+
 function Mohawk() {
   return (
     <div className="flex max-w-4xl flex-col gap-4">
       <h2 className="text-2xl font-bold">Mohawk Finishing Products</h2>
       {MOHAWK_ABOUT.map((t, i) => <p key={i}>{t}</p>)}
+      <RepairHelper />
+      <section aria-label="Before you mix products"><h3 className="font-bold">Before you mix products</h3><ul className="list-disc pl-6 text-sm">{MOHAWK_COMPAT.map(c => <li key={c}>{c}</li>)}</ul></section>
       <ul aria-label="Mohawk product families" className="flex flex-col gap-2">
         {MOHAWK_FAMILIES.map(f => (
           <li key={f.name} className="rounded-lg bg-white p-3 shadow-sm">

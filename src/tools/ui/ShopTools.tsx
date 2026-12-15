@@ -6,8 +6,9 @@ import { StockPanel } from '../../optimize/ui/LayoutTab'
 import { studio, useStudio, type Screen } from '../../ui/store'
 import { entryFor, GENERAL, journalTotals, lowStock, newItemId, thumbnail, tools, useTools, type Cost, type FinishStock, type ProjectRef, type ToolItem } from '../store'
 import { CalcHub } from './CalcHub'
+import { SafetyCenter } from '../../safety/ui/SafetyCenter'
 
-type Tab = 'calc' | 'journal' | 'inventory'
+type Tab = 'calc' | 'journal' | 'inventory' | 'safety'
 let backTo: Screen = 'home'
 let startTab: Tab = 'calc'
 export function openShopTools(from: Screen, tab: Tab = 'calc') { backTo = from; startTab = tab; studio.getState().goto('tools') }
@@ -22,7 +23,7 @@ export function ShopTools() {
         <button className="rounded border px-3 py-1 text-sm hover:bg-stone-100" onClick={() => studio.getState().goto(backTo)}>← Back</button>
         <h1 className="text-xl font-bold">Shop Tools</h1>
         <nav role="tablist" className="flex gap-1">
-          {([['calc', 'Calculators'], ['journal', 'Shop journal'], ['inventory', 'Inventory']] as [Tab, string][]).map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={`px-3 py-1 text-sm ${tab === k ? 'border-b-2 border-amber-700 font-semibold' : 'text-stone-600'}`}>{l}</button>)}
+          {([['calc', 'Calculators'], ['journal', 'Shop journal'], ['inventory', 'Inventory'], ['safety', 'Safety']] as [Tab, string][]).map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={`px-3 py-1 text-sm ${tab === k ? 'border-b-2 border-amber-700 font-semibold' : 'text-stone-600'}`}>{l}</button>)}
         </nav>
       </header>
       <div className="flex-1 overflow-auto p-6">
@@ -30,6 +31,7 @@ export function ShopTools() {
         {tab === 'calc' && <CalcHub />}
         {tab === 'journal' && (loaded ? <Journal /> : <p>Loading…</p>)}
         {tab === 'inventory' && (loaded ? <InventoryView /> : <p>Loading…</p>)}
+        {tab === 'safety' && <SafetyCenter />}
       </div>
     </main>
   )
