@@ -1,7 +1,6 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
-import { AREAS, DRAWING_TOOL_KEYS, KEY_FILES_NOT_LISTED, SHORTCUTS, shortcutsByArea } from '../../src/help/shortcuts'
-import { SHORTCUTS as DRAW_TOOL_SHORTCUTS } from '../../src/sketch/ui/ToolBar'
+import { AREAS, KEY_FILES_NOT_LISTED, SHORTCUTS, shortcutsByArea } from '../../src/help/shortcuts'
 
 const root = process.cwd()
 const read = (file: string) => readFileSync(join(root, file), 'utf8')
@@ -30,16 +29,6 @@ it('ids are unique and each shortcut says what it does, where, and with which ke
     expect(s.keys.length, s.id).toBeGreaterThan(0)
     expect(s.does.length, s.id).toBeGreaterThan(5)
     expect(AREAS).toContain(s.area)
-  }
-})
-
-it('the Drawing Board tool letters match the ones the board really uses', () => {
-  const listed = Object.fromEntries(Object.entries(DRAWING_TOOL_KEYS).map(([key, v]) => [key.toLowerCase(), v.tool]))
-  expect(listed).toEqual(DRAW_TOOL_SHORTCUTS)
-  for (const key of Object.keys(DRAWING_TOOL_KEYS)) {
-    const s = SHORTCUTS.find(x => x.id === `draw-tool-${key.toLowerCase()}`)
-    expect(s, key).toBeDefined()
-    expect(s!.keys).toEqual([key])
   }
 })
 

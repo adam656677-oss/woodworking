@@ -2,7 +2,6 @@ import { expect, test, type Page } from '@playwright/test'
 import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { enterMasterShop, kill, launch, newDirs, startTemplate } from './helpers'
-import { sheetBox } from './drawHelpers'
 
 const SHOTS = process.env.AA_SHOTS
 const shot = async (win: Page, name: string) => { if (SHOTS) await win.screenshot({ path: `${SHOTS}/${name}.png` }) }
@@ -71,34 +70,6 @@ test('2. a reference picture in 3D: add it, scale it from two points', async () 
     // Clicked by pixel, so within a fraction of an inch of 72".
     await expect(row).toContainText(/(71\.[5-9]\d*|72(\.[0-4]\d*)?)" × /)
     await shot(win, 'reference-3d')
-  } finally {
-    kill(app)
-  }
-})
-
-test('3. a tracing picture on the drawing board: add it and scale it from two points', async () => {
-  const dirs = newDirs()
-  const { app, win } = await launch(dirs)
-  try {
-    await enterMasterShop(win)
-    await win.getByRole('button', { name: '✏️ Draw a shape ▾' }).click()
-    await win.getByRole('menuitem', { name: 'New drawing' }).click()
-    await expect(win.getByTestId('drawing-sheet')).toBeVisible()
-    await win.getByRole('button', { name: '🖼 Tracing picture' }).click()
-    const panel = win.getByRole('region', { name: 'Tracing picture' })
-    await panel.getByLabel('Add tracing picture').setInputFiles(picture(dirs.docs))
-    const img = win.getByTestId('tracing-picture')
-    await expect(img).toBeVisible()
-    await expect(panel).toContainText('24" × 24"')
-    await panel.getByRole('button', { name: 'Scale from two points' }).click()
-    const b = await sheetBox(win)
-    const [x, y, w, h] = await Promise.all(['x', 'y', 'width', 'height'].map(async a => Number(await img.getAttribute(a))))
-    await win.mouse.click(b.x + x + w * 0.25, b.y + y + h / 2)
-    await win.mouse.click(b.x + x + w * 0.75, b.y + y + h / 2)
-    await panel.getByLabel('Real distance').fill('6')
-    await panel.getByRole('button', { name: 'Scale', exact: true }).click()
-    await expect(panel).toContainText('12" × 12"')
-    await shot(win, 'tracing')
   } finally {
     kill(app)
   }

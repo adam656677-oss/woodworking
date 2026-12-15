@@ -1,6 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
 import { cutListRows, enterMasterShop, kill, launch, newDirs } from './helpers'
-import { drawApron } from './drawHelpers'
 
 const SHOTS = process.env.AA_SHOTS
 
@@ -64,11 +63,15 @@ test('shaping 3. roundover a tabletop\'s top edges, and an arched apron\'s outli
     await win.getByRole('button', { name: 'All top edges' }).click()
     await win.getByRole('button', { name: 'Add roundover' }).click()
     await expect(win.getByText('1/4" roundover — top edges (all 4)')).toBeVisible()
-    await drawApron(win)
-    await win.getByRole('button', { name: 'Cut a board to this shape' }).click()
-    const pick = win.getByRole('dialog', { name: 'Choose the wood' })
-    await pick.getByLabel('Wood').selectOption('1x6')
-    await pick.getByRole('button', { name: 'Cut it' }).click()
+    // The arched apron, drawn in Custom: an outline with a curved bottom edge, pulled 3/4 thick.
+    const bar = win.getByRole('toolbar', { name: 'Custom modeling' })
+    const typeSize = async (t: string) => { const i = bar.getByRole('textbox'); await i.fill(t); await i.press('Enter') }
+    await win.getByRole('region', { name: 'Design tools' }).getByRole('button', { name: 'Custom', exact: true }).click()
+    await bar.getByRole('button', { name: 'Front', exact: true }).click()
+    await bar.getByRole('button', { name: 'Outline', exact: true }).click()
+    for (const t of ['0,0', '24,0 R30', '0,4', '-24,0', '0,-4', '3/4']) await typeSize(t)
+    await bar.getByRole('button', { name: 'Done' }).click()
+    await win.getByRole('list', { name: 'Parts', exact: true }).getByRole('listitem').last().click()
     await open(win, 'Edges')
     await win.getByRole('radio', { name: '3/8"' }).click()
     await win.getByRole('button', { name: 'Add roundover' }).click()

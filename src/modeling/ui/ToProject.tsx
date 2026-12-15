@@ -1,16 +1,16 @@
-// "Turn my drawing into a project": the drawing read as the front of a piece (see ../frontView), checked part by
-// part, then built in 3D with its blueprints open.
+// "Turn sketch into a project": a sketch kept on the Front plane in Custom modeling, read as the front of a piece
+// (see sketch/frontView), checked part by part, then built in 3D with its blueprints open.
 import { useMemo, useState } from 'react'
 import { serialize } from '../../model/fileFormat'
 import { formatInches, parseInches } from '../../model/units'
 import { emptyProject } from '../../model/woods'
 import { planToProject } from '../../smart/plan'
 import { openDesign } from '../../smart/ui/SmartDialogs'
+import { modeling } from '../modelStore'
 import { smart } from '../../smart/smartStore'
 import { studio, useStudio } from '../../ui/store'
-import { useDraw } from '../drawStore'
-import { frontViewToPlan, readFrontView, THIN, type Piece, type PieceKind } from '../frontView'
-import { saveDrawing } from './session'
+import { frontViewToPlan, readFrontView, THIN, type Piece, type PieceKind } from '../../sketch/frontView'
+import type { Sketch } from '../../sketch/types'
 
 const KIND_LABEL: Record<PieceKind, string> = { board: 'Board', opening: 'Opening (left empty)', door: 'Door or panel in front', back: 'Back panel' }
 const FILL: Record<PieceKind, string> = { board: '#b07246', opening: 'none', door: '#e7c9a0', back: '#d6d3d1' }
@@ -30,8 +30,7 @@ function Preview({ pieces }: { pieces: Piece[] }) {
   )
 }
 
-export function ToProjectDialog({ onClose }: { onClose(): void }) {
-  const sketch = useDraw(s => s.sketch)
+export function ToProjectDialog({ sketch, onClose }: { sketch: Sketch; onClose(): void }) {
   const [stockText, setStockText] = useState('3/4')
   const [depthText, setDepthText] = useState('12')
   const [blueprints, setBlueprints] = useState(true)
@@ -50,7 +49,6 @@ export function ToProjectDialog({ onClose }: { onClose(): void }) {
 
   const make = () => {
     if (problem || !depth.ok) return
-    saveDrawing()
     const name = sketch.name.trim() || 'My drawing'
     const plan = frontViewToPlan(name, pieces, depth.value, stock.ok ? stock.value : 0.75)
     const st = studio.getState()
@@ -58,21 +56,22 @@ export function ToProjectDialog({ onClose }: { onClose(): void }) {
     if (!st.project.boards.length) {
       // A project with only drawings so far (Custom starts one): the parts go into it, as one undo step.
       st.apply(p => ({ ...planToProject(plan, p), name: p.boards.length || p.name !== 'Custom design' ? p.name : name }))
-      st.enterMasterShop()
+      modeling.getState().stop()
       smart.getState().set({ steps: { kind: 'plan', name, steps: plan.steps, projectKey: studio.getState().projectKey } })
       if (blueprints) studio.getState().set({ drawingsOpen: true })
       return
     }
     // Otherwise a new project, with the drawing kept in it.
+    modeling.getState().stop()
     openDesign(serialize(planToProject(plan, { ...emptyProject(name), sketches: [sketch] })), { kind: 'plan', name, steps: plan.steps }, blueprints)
   }
 
   return (
-    <div role="dialog" aria-label="Turn your drawing into a project" className="fixed inset-0 z-50 flex items-start justify-center overflow-auto bg-black/30 p-4">
+    <div role="dialog" aria-label="Turn your sketch into a project" className="fixed inset-0 z-50 flex items-start justify-center overflow-auto bg-black/30 p-4">
       <div className="flex w-full max-w-2xl flex-col gap-3 rounded-lg bg-white p-4 text-stone-900 shadow-xl">
-        <h2 className="text-lg font-bold">Turn your drawing into a project</h2>
+        <h2 className="text-lg font-bold">Turn your sketch into a project</h2>
         <p className="text-sm text-stone-600">
-          The drawing is read as the <b>front</b> of the piece. Draw boards at their real thickness as thin rectangles,
+          The sketch is read as the <b>front</b> of the piece. Draw boards at their real thickness as thin rectangles,
           or just draw lines: then every line is a board. Each board runs the full depth you type below.
         </p>
         <Preview pieces={pieces} />
@@ -102,9 +101,9 @@ export function ToProjectDialog({ onClose }: { onClose(): void }) {
             </tbody>
           </table>
         )}
-        {view.skipped > 0 && <p className="text-xs text-stone-500">{view.skipped} curved or slanted {view.skipped === 1 ? 'shape is' : 'shapes are'} left out. For a curved part, use “Cut a board to this shape” on its own drawing.</p>}
+        {view.skipped > 0 && <p className="text-xs text-stone-500">{view.skipped} curved or slanted {view.skipped === 1 ? 'shape is' : 'shapes are'} left out. For a curved part, draw it with Outline and pull it into a part instead.</p>}
         <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={blueprints} onChange={e => setBlueprints(e.target.checked)} />Open the blueprints (drawings with every size) when it's ready</label>
-        <p className="text-xs text-stone-500">Your drawing stays with the project, so you can come back to Sketch and change it. {hasParts ? 'This project already has parts, so this starts a new project.' : ''}</p>
+        <p className="text-xs text-stone-500">Your sketch stays with the project, so you can come back and change it. {hasParts ? 'This project already has parts, so this starts a new project.' : ''}</p>
         {problem && <p role="alert" className="text-sm text-red-700">{problem}</p>}
         <div className="flex justify-end gap-2">
           <button onClick={onClose} className="rounded px-3 py-1 text-sm hover:bg-stone-100">Cancel</button>

@@ -2,7 +2,7 @@
 import { sketchOf } from '../../model/shaped'
 import type { Board } from '../../model/types'
 import { formatInches } from '../../model/units'
-import { FullSizePages } from '../../sketch/ui/FullSizePrint'
+import { FullSizePages } from '../../print/FullSizePrint'
 import { newSketch, type Sketch } from '../../sketch/types'
 import { useStudio } from '../../ui/store'
 import { stations } from '../turning'

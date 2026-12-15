@@ -2,12 +2,14 @@
 import { useEffect, useRef, useState } from 'react'
 import { studio, useStudio } from '../../ui/store'
 import { isBlock } from '../core'
+import { planeSketch } from '../planeSketch'
 import { modeling, useModeling, type ModelTool, type PlaneKind } from '../modelStore'
 
 const TOOLS: { id: ModelTool; label: string; title: string }[] = [
   { id: 'rect', label: 'Rectangle', title: 'Draw a rectangle on the plane, then pull it into a solid' },
   { id: 'circle', label: 'Circle', title: 'Draw a circle on the plane, then pull it into a solid' },
-  { id: 'outline', label: 'Outline', title: 'Click corners of any straight-sided shape, then pull it into a solid' },
+  { id: 'line', label: 'Line', title: 'Draw lines that stay flat on the plane (on the Front plane they can become a whole project)' },
+  { id: 'outline', label: 'Outline', title: 'Click the corners of any shape (Arc curves an edge), then pull it into a solid' },
   { id: 'pushpull', label: 'Push/Pull', title: 'Click a face of a part and move it in or out' },
   { id: 'join', label: 'Join', title: 'Glue two parts into one piece of wood' },
   { id: 'subtract', label: 'Subtract', title: "Cut one part's shape out of another (a shelf cuts its own dado)" }
@@ -24,6 +26,7 @@ export function ModelingBar() {
   const woods = useStudio(x => x.project.woods)
   const selection = useStudio(x => x.selection)
   const boards = useStudio(x => x.project.boards)
+  const hasSketch = useStudio(x => !!planeSketch(x.project, s.plane)?.entities.length)
   const [text, setText] = useState('')
   const input = useRef<HTMLInputElement>(null)
   // On a phone-sized screen the tool buttons fold away behind one button so the model shows.
@@ -49,7 +52,7 @@ export function ModelingBar() {
     return () => window.removeEventListener('keydown', onKey)
   }, [])
   const btn = 'rounded border border-stone-300 bg-white px-2 py-1 text-sm hover:bg-stone-100 aria-pressed:border-amber-800 aria-pressed:bg-amber-100 disabled:opacity-40'
-  const sizeLabel = s.profile || s.face ? 'Distance' : s.tool === 'rect' ? 'Size (W x H)' : s.tool === 'circle' ? 'Radius' : s.tool === 'outline' ? (s.pts.length ? 'Length@angle or X,Y' : 'First corner X,Y') : 'Size'
+  const sizeLabel = s.profile || s.face ? 'Distance' : s.tool === 'rect' ? 'Size (W x H)' : s.tool === 'circle' ? 'Radius' : s.tool === 'line' ? (s.pts.length ? 'Length@angle or X,Y' : 'Start X,Y') : s.tool === 'outline' ? (s.pts.length ? 'Length@angle or X,Y (R for arc)' : 'First corner X,Y') : 'Size'
   const pickPlane = (p: (typeof PLANES)[number]) => {
     if (p.id === 'face') { modeling.getState().setTool('face'); return }
     modeling.getState().setPlane(p.id)
@@ -70,8 +73,12 @@ export function ModelingBar() {
         </span>
         <span role="group" aria-label="Tools" className="flex flex-wrap items-center gap-1 border-l border-stone-300 pl-2">
           {TOOLS.map(t => <button key={t.id} type="button" className={btn} title={t.title} aria-pressed={s.tool === t.id} onClick={() => { modeling.getState().setTool(t.id); picked() }}>{t.label}</button>)}
-          {s.tool === 'outline' && s.pts.length >= 3 && !s.profile && <button type="button" className={btn} onClick={() => modeling.getState().closeOutline()}>Close</button>}
+          {s.tool === 'outline' && s.pts.length >= 1 && !s.profile && <button type="button" className={btn} aria-pressed={s.arc} title="Curve the next edge: click a point it passes through, then where it ends" onClick={() => modeling.getState().toggleArc()}>Arc</button>}
+          {s.tool === 'outline' && s.pts.length >= (s.bulges.some(b => b) ? 2 : 3) && !s.profile && <button type="button" className={btn} onClick={() => modeling.getState().closeOutline()}>Close</button>}
+          {s.profile && <button type="button" className={btn} title="Leave the shape flat on the plane instead of pulling it into a solid" onClick={() => modeling.getState().keepAsSketch()}>Keep as sketch</button>}
+          {s.profile && s.profile.kind !== 'circle' && <button type="button" className={btn} title="Spin the shape around its straight left edge into a turned part (a leg, a spindle, a bowl blank)" onClick={() => modeling.getState().revolve()}>Revolve</button>}
           <button type="button" className={btn} disabled={!block} title="Turn the selected block into sides, top, bottom, back and shelves" onClick={() => modeling.getState().splitSelected()}>Split into panels…</button>
+          {hasSketch && <button type="button" className={btn} title="Read the lines and shapes kept on this plane as the front of a piece, and build it with blueprints" onClick={() => modeling.getState().openToProject()}>Turn sketch into a project…</button>}
         </span>
         <label className="flex items-center gap-1 border-l border-stone-300 pl-2 text-xs font-semibold text-stone-600">Wood
           <select aria-label="Wood" className="rounded border border-stone-300 px-1 py-1 text-sm font-normal" value={s.woodId} onChange={e => modeling.getState().setWood(e.target.value)}>
@@ -96,7 +103,7 @@ export function ModelingBar() {
         <button type="button" className="rounded bg-amber-700 px-3 py-1 text-sm font-semibold text-white" onClick={() => { modeling.getState().stop(); studio.getState().set({ view: '3d' }) }}>Done</button>
       </div>
       <p role="status" aria-label="Modeling hint" className={`text-xs ${s.error ? 'text-red-700' : 'text-stone-600'}`}>
-        {(s.tool === null || ['rect', 'circle', 'outline'].includes(s.tool)) && <span className="font-semibold">{s.planeKind === 'face' ? s.plane.label : `${s.plane.label} plane`}: </span>}{s.message}
+        {(s.tool === null || ['rect', 'circle', 'outline', 'line'].includes(s.tool)) && <span className="font-semibold">{s.planeKind === 'face' ? s.plane.label : `${s.plane.label} plane`}: </span>}{s.message}
       </p>
     </div>
   )

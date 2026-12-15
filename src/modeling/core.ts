@@ -10,6 +10,7 @@ import type { Board, Project, Vec3 } from '../model/types'
 import { snap64 } from '../model/units'
 import { findWood } from '../model/woods'
 import type { Pt, Sketch, SketchEntity, SketchPoint } from '../sketch/types'
+import { arcCircle, flattenOutline, outlineBounds } from './arcs'
 
 /**
  * A flat surface to sketch on: `origin` plus `u` (sketch x) and `v` (sketch y), with `n` = u × v pointing out of it.
@@ -20,7 +21,8 @@ export type WorkPlane = { origin: Vec3; u: Vec3; v: Vec3; n: Vec3; label: string
 export type Profile =
   | { kind: 'rect'; a: Pt; b: Pt }
   | { kind: 'circle'; c: Pt; r: number }
-  | { kind: 'poly'; pts: Pt[] }
+  /** Corners, and optionally a bulge per edge (edge i runs from pts[i] to the next corner; 0 = straight). */
+  | { kind: 'poly'; pts: Pt[]; bulges?: number[] }
 
 const V = (x: number, y: number, z: number): Vec3 => ({ x, y, z })
 const add = (a: Vec3, b: Vec3): Vec3 => V(a.x + b.x, a.y + b.y, a.z + b.z)
@@ -73,24 +75,27 @@ export function profilePolygon(p: Profile, segs = 48): Pt[] {
     return [{ x: x0, y: y0 }, { x: x1, y: y0 }, { x: x1, y: y1 }, { x: x0, y: y1 }]
   }
   if (p.kind === 'circle') return Array.from({ length: segs }, (_, i) => ({ x: p.c.x + p.r * Math.cos((TAU * i) / segs), y: p.c.y + p.r * Math.sin((TAU * i) / segs) }))
-  const area = p.pts.reduce((s, a, i) => { const b = p.pts[(i + 1) % p.pts.length]; return s + a.x * b.y - b.x * a.y }, 0)
-  return area < 0 ? [...p.pts].reverse() : p.pts
+  const pts = p.bulges?.some(b => b) ? flattenOutline(p.pts, p.bulges) : p.pts
+  const area = pts.reduce((s, a, i) => { const b = pts[(i + 1) % pts.length]; return s + a.x * b.y - b.x * a.y }, 0)
+  return area < 0 ? [...pts].reverse() : pts
 }
 
 /** Why a profile can't be pulled, or null. */
 export function profileProblem(p: Profile): string | null {
   if (p.kind === 'rect') return Math.abs(p.a.x - p.b.x) < 1 / 64 || Math.abs(p.a.y - p.b.y) < 1 / 64 ? 'Draw a rectangle with some width and height' : null
   if (p.kind === 'circle') return p.r < 1 / 64 ? 'Give the circle a size' : null
-  if (p.pts.length < 3) return 'An outline needs at least three corners'
-  // Edges must not cross each other.
-  const n = p.pts.length
+  const curved = p.bulges?.some(b => b)
+  if (p.pts.length < (curved ? 2 : 3)) return 'An outline needs at least three corners'
+  // Edges must not cross each other (arcs checked as their short straight pieces).
+  const pts = curved ? flattenOutline(p.pts, p.bulges) : p.pts
+  const n = pts.length
   const crosses = (a: Pt, b: Pt, c: Pt, d: Pt) => {
     const o = (p1: Pt, p2: Pt, p3: Pt) => (p2.x - p1.x) * (p3.y - p1.y) - (p2.y - p1.y) * (p3.x - p1.x)
     return o(a, b, c) * o(a, b, d) < 0 && o(c, d, a) * o(c, d, b) < 0
   }
   for (let i = 0; i < n; i++) for (let k = i + 2; k < n; k++) {
     if (i === 0 && k === n - 1) continue
-    if (crosses(p.pts[i], p.pts[(i + 1) % n], p.pts[k], p.pts[(k + 1) % n])) return 'The outline crosses itself; move a corner so the edges do not cross'
+    if (crosses(pts[i], pts[(i + 1) % n], pts[k], pts[(k + 1) % n])) return 'The outline crosses itself; move a corner so the edges do not cross'
   }
   return null
 }
@@ -151,6 +156,18 @@ function profileSketch(name: string, p: Profile, extraLoops: Pt[][] = [], id?: s
     const c = newId('p')
     sk.points.push({ id: c, x: snap64(p.c.x), y: snap64(p.c.y) })
     sk.entities.push({ id: newId('s'), kind: 'circle', center: c, r: snap64(p.r) })
+  } else if (p.kind === 'poly' && p.bulges?.some(b => b)) {
+    // Real arcs, so the shaped part, its drawings and its DXF keep true curves.
+    const ids = p.pts.map(q => { const id = newId('p'); sk.points.push({ id, x: snap64(q.x), y: snap64(q.y) } as SketchPoint); return id })
+    ids.forEach((a, i) => {
+      const b = ids[(i + 1) % ids.length], bulge = p.bulges![i] ?? 0
+      if (!bulge) { sk.entities.push({ id: newId('s'), kind: 'line', a, b } as SketchEntity); return }
+      const { c } = arcCircle(p.pts[i], p.pts[(i + 1) % p.pts.length], bulge)
+      const cid = newId('p')
+      sk.points.push({ id: cid, x: c.x, y: c.y } as SketchPoint)
+      // Sketch arcs run counter-clockwise from start to end.
+      sk.entities.push({ id: newId('s'), kind: 'arc', center: cid, start: bulge > 0 ? a : b, end: bulge > 0 ? b : a } as SketchEntity)
+    })
   } else addLoop(profilePolygon(p))
   for (const loop of extraLoops) addLoop(loop)
   return sk
@@ -192,9 +209,10 @@ export function pullProfile(p: Project, pl: WorkPlane, profile: Profile, distanc
   if ('error' in shaped) return shaped
   next = shaped.project
   const b = next.boards.find(x => x.id === shaped.id)!
+  // Exact bounds: a circle's or arc's furthest points, not just where its short pieces happen to fall.
   const poly = profilePolygon(profile)
-  const minX = Math.min(...poly.map(q => q.x)), minY = Math.min(...poly.map(q => q.y))
-  const maxY = Math.max(...poly.map(q => q.y))
+  const bounds = profile.kind === 'poly' ? outlineBounds(profile.pts, profile.bulges) : profile.kind === 'circle' ? { minX: profile.c.x - profile.r, minY: profile.c.y - profile.r, maxY: profile.c.y + profile.r } : { minX: Math.min(...poly.map(q => q.x)), minY: Math.min(...poly.map(q => q.y)), maxY: Math.max(...poly.map(q => q.y)) }
+  const { minX, minY, maxY } = bounds
   const turn = b.outline!.turn ?? 0
   // turn 0: the part's x = sketch x, y = sketch y. turn 90: x = (maxY − sketch y), y = sketch x.
   const widthDir = turn === 90 ? scale(pl.v, -1) : pl.u

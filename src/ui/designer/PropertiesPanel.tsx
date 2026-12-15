@@ -6,6 +6,7 @@ import { formatInches } from '../../model/units'
 import { studio, useStudio } from '../store'
 import { NumberInput } from '../common/NumberInput'
 import { KID_WOODS, round8 } from '../../kids/kidWords'
+import { PatternTools } from '../../modeling/ui/PatternTools'
 import { InchInput } from './InchInput'
 import { FormulaInput, type FormulaSet } from '../../formulas/ui/FormulaInput'
 import { RulesOnPart } from '../../formulas/ui/RuleDialog'
@@ -127,10 +128,11 @@ export function PropertiesPanel() {
       </div>
       {board.outline && (
         <div className="flex flex-col gap-1 text-xs text-stone-600">
-          <p>Shaped part — its size comes from its drawing. Use <strong>Edit shape</strong> to change it.</p>
+          <p>Shaped part — its size comes from its outline. Change it in <strong>Custom</strong>: Push/Pull its broad faces, or sketch on it and cut.</p>
           <button onClick={() => apply(p => unshapeBoard(p, board.id))} className="self-start rounded border border-stone-300 px-2 py-0.5 hover:bg-stone-100">Make it a rectangle again</button>
         </div>
       )}
+      {!kidsMode && <PatternTools board={board} />}
       <div className="grid grid-cols-3 gap-2">
         {kidsMode ? (
           <>

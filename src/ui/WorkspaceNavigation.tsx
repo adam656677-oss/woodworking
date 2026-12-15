@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { studio, useStudio, type Screen } from './store'
-import { newDrawing, saveDrawing } from '../sketch/ui/session'
 import { openFinishing } from '../finish/ui/FinishingSchool'
 import { openShopTools } from '../tools/ui/ShopTools'
 import { openScrollStudio } from '../scroll/ui/ScrollStudio'
@@ -17,17 +16,15 @@ const destinations = [
   ['finish', 'Finishing'], ['scroll', 'Scroll Saw'], ['tools', 'Shop Tools']
 ] as const
 
-/** Keep the internal draw route for old sketches and the kids' workshop. */
+/** Goes to a workspace (the flat drawing sheet is only the kids' Draw It!, opened from the Kids' Workshop). */
 export async function goToWorkspace(target: Screen, screen: Screen): Promise<string | null> {
   try {
-    if (screen === 'draw' && !saveDrawing()) return 'Your drawing could not be kept in the project. Resolve the drawing error before leaving.'
     const s = studio.getState()
     switch (target) {
       case 'master':
         await s.checkUntitledAutosave()
         s.enterMasterShop()
         break
-      case 'draw': await newDrawing('precise'); break
       case 'plans':
         s.goto('plans')
         await plans.getState().openLibrary(false, () => studio.getState().goto(screen))
@@ -53,7 +50,7 @@ export function WorkspaceNavigation() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   if (screen === 'kids' || kidsMode) return null
-  const inDesign = screen === 'master' || screen === 'draw'
+  const inDesign = screen === 'master'
   const navigate = async (target: Screen) => {
     if (target === screen || (target === 'master' && inDesign) || busy || pending) return
     setBusy(true)
