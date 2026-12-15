@@ -15,7 +15,12 @@ async function typeSize(win: Page, text: string) {
 async function startCustom(win: Page, narrow = false) {
   await enterMasterShop(win)
   // On a phone or tablet the side panels fold to thin strips (the web version starts them that way).
-  if (narrow) for (const panel of ['Parts', 'Inspector']) await win.getByRole('button', { name: `Collapse ${panel}` }).click()
+  // Phone-sized windows already start with them folded, so only fold what's still open.
+  if (narrow) for (const panel of ['Parts', 'Inspector']) {
+    await expect(win.getByRole('button', { name: new RegExp(`^(Collapse|Expand) ${panel}$`) })).toBeVisible()
+    const collapse = win.getByRole('button', { name: `Collapse ${panel}` })
+    if (await collapse.isVisible()) await collapse.click()
+  }
   await win.getByRole('region', { name: 'Design tools' }).getByRole('button', { name: 'Custom', exact: true }).click()
   await expect(bar(win)).toBeVisible()
 }
