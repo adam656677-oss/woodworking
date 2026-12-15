@@ -187,7 +187,20 @@ function renamePart(p: Project, from: string, to: string | undefined): { project
  * Pulls a profile on a plane into a solid `distance` inches along the plane's normal (negative = the other way)
  * and adds it to the design as a part.
  */
+/** An outline that is really a plain, square-cornered rectangle (straight edges, extra points along a side allowed), as a rect. */
+export function rectFromOutline(profile: Profile): Profile | null {
+  if (profile.kind !== 'poly' || profile.bulges?.some(b => b)) return null
+  const xs = [...new Set(profile.pts.map(q => snap64(q.x)))], ys = [...new Set(profile.pts.map(q => snap64(q.y)))]
+  if (xs.length !== 2 || ys.length !== 2) return null
+  // Every edge runs along x or y, so the loop is the rectangle and not a bow-tie through its corners.
+  const n = profile.pts.length
+  const square = profile.pts.every((q, i) => { const r = profile.pts[(i + 1) % n]; return snap64(q.x) === snap64(r.x) || snap64(q.y) === snap64(r.y) })
+  return square ? { kind: 'rect', a: { x: Math.min(...xs), y: Math.min(...ys) }, b: { x: Math.max(...xs), y: Math.max(...ys) } } : null
+}
+
 export function pullProfile(p: Project, pl: WorkPlane, profile: Profile, distance: number, woodId: string, name: string, opts: PullOptions = {}): PullResult | OpError {
+  // A rectangle drawn with Outline is the same block as one drawn with Rectangle: its thinnest side is the thickness.
+  if (!opts.holes?.length) profile = rectFromOutline(profile) ?? profile
   const problem = profileProblem(profile)
   if (problem) return { error: problem }
   if (Math.abs(distance) < 1 / 64) return { error: 'Pull it out some distance (type it, like 3/4)' }

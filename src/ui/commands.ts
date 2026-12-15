@@ -8,6 +8,7 @@ import { duplicateSelection, groupBoardIds, groupBoards, rotateGroup, ungroup, w
 import { shop } from '../shop/shopStore'
 import { designSession } from '../shop/steps'
 import { openShared } from '../family/ui/ShareDialog'
+import { openJointSuggestions } from '../joinery/ui/JointSuggestions'
 import { openHelper } from '../smart/ui/SmartDialogs'
 import { openChat } from '../smart/ui/DesignChat'
 import { startImport } from '../exchange/ui/ExchangeDialog'
@@ -110,6 +111,7 @@ export function buildCommands(): StudioCommand[] {
   )
 
   add('Joinery',
+    { id: 'suggest-joints', label: 'Suggest joints for touching parts', short: 'Suggest joints…', keywords: 'auto dado rabbet butt pocket screw joinery touching', tooltip: 'Find parts that touch and pick a joint for each', disabled: s.project.boards.length < 2, run: () => openJointSuggestions() },
     { id: 'joint-designer', label: 'Open joint designer', short: 'Joint designer', keywords: 'dado rabbet mortise tenon dovetail', tooltip: 'Design how parts join together', run: () => openJointDesigner('master') }
   )
 
@@ -198,7 +200,7 @@ export const TOOLBAR_LAYOUT: ToolbarSection[] = [
     { menu: 'Rotate 90°', title: 'Turn the selected parts a quarter turn', items: ['rotate-x', 'rotate-y', 'rotate-z'] },
     { id: 'delete' }, { id: 'group' }, { id: 'ungroup' }, { id: 'isolate' }, { id: 'show-all' }, { id: 'woods' }, { id: 'finish' }
   ] },
-  { group: 'Joinery', entries: [{ id: 'joint-designer' }] },
+  { group: 'Joinery', entries: [{ id: 'suggest-joints' }, { id: 'joint-designer' }] },
   { group: 'Inspect', entries: [
     { id: 'measure' }, { id: 'view-3d' }, { id: 'view-front' }, { id: 'view-side' }, { id: 'view-top' }, { id: 'fit' },
     { menu: 'Checks', title: 'Check the design for problems', items: ['interference', 'weight', 'clearance', 'notes'] },

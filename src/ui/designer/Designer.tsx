@@ -1,3 +1,4 @@
+import { JointSuggestions } from '../../joinery/ui/JointSuggestions'
 import { lazy, Suspense, useEffect, useMemo } from 'react'
 import { deleteBoards } from '../../model/ops'
 import { studio, useStudio } from '../store'
@@ -143,6 +144,7 @@ export function Designer() {
       {woodsOpen && <WoodLibraryDialog />}
       <PictureDialog />
       {!kidsMode && <CabinetDialog />}
+      {!kidsMode && <JointSuggestions />}
       {!kidsMode && <ExchangeDialog />}
     </div>
   )

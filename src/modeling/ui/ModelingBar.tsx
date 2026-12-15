@@ -1,4 +1,5 @@
 // The Custom modeling bar over the 3D view: where to sketch, the tools, the wood, a box for typed sizes, and the hint.
+import { openJointSuggestions } from '../../joinery/ui/JointSuggestions'
 import { useEffect, useRef, useState } from 'react'
 import { studio, useStudio } from '../../ui/store'
 import { isBlock } from '../core'
@@ -100,6 +101,7 @@ export function ModelingBar() {
         </form>
         <span className="flex-1" />
         {(!folded || busy) && <button type="button" className={btn} onClick={() => { modeling.getState().cancelStep(); setText('') }} disabled={!busy}>Cancel step</button>}
+        <button type="button" className={btn} title="Find the parts that touch and pick a joint for each (dado, rabbet, pocket screws…)" onClick={() => openJointSuggestions()}>Suggest joints…</button>
         <button type="button" className="rounded bg-amber-700 px-3 py-1 text-sm font-semibold text-white" onClick={() => { modeling.getState().stop(); studio.getState().set({ view: '3d' }) }}>Done</button>
       </div>
       <p role="status" aria-label="Modeling hint" className={`text-xs ${s.error ? 'text-red-700' : 'text-stone-600'}`}>

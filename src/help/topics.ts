@@ -179,6 +179,19 @@ export const MASTER_TOPICS: HelpTopic[] = [
     labels: ['Design', 'Custom', 'Custom modeling', 'Sketch on', 'Floor', 'Front', 'Side', 'Part face', 'Rectangle', 'Circle', 'Outline', 'Close', 'Push/Pull', 'Split into panels…', 'Done', 'Parts', 'Cut List', 'Drawings']
   },
   {
+    id: 'suggest-joints', group: 'Designing', title: 'How do I add joints to parts I modeled?',
+    summary: 'Suggest joints finds every pair of parts that touch with no joint yet and picks a joint for each: a dado for a shelf, a rabbet for a top or a back, pocket screws for a face frame.',
+    keywords: ['joint', 'joints', 'suggest', 'auto', 'dado', 'rabbet', 'pocket screw', 'butt', 'miter', 'joinery', 'touching', 'custom', '3d'],
+    steps: [
+      'Model the piece with its parts touching (in **Custom**, or any other way).',
+      'Press **Suggest joints…** in the toolbar (or on the **Custom modeling** bar).',
+      'Each row shows the part the joint is cut in, the part that goes in it, and the suggested joint with why. Change a **Joint**, or pick **None** to skip it.',
+      'Press **Add** to add them. Grooves get cut into the parts, and every joint shows in the cut list, the drawings and the build plan.'
+    ],
+    tip: 'Change one later in the joint panel: select the two parts.',
+    labels: ['Custom', 'Suggest joints…', 'Custom modeling', 'Joint', 'None', 'Add']
+  },
+  {
     id: 'custom-3d-timeline', group: 'Designing', title: 'How do I join parts, cut one out of another, or change an earlier step?',
     summary: 'In Custom modeling, Join glues parts into one, Subtract cuts one part\'s shape out of another, and the Timeline lets you change any step and have the rest redone.',
     keywords: ['join', 'combine', 'glue up', 'subtract', 'boolean', 'dado', 'notch', 'timeline', 'history', 'earlier step', 'parametric', 'roll back', 'fusion'],

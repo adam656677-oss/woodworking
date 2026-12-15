@@ -138,3 +138,19 @@ test('a block (every side 4" or more) is offered for splitting into panels; a bo
   const brd = ok(pullProfile(P(), FLOOR, { kind: 'rect', a: { x: 0, y: 0 }, b: { x: 30, y: 12 } }, 0.75, 'ply-3-4', 'Shelf'))
   expect(isBlock(part(brd.project, brd.id))).toBe(false)
 })
+
+it('a rectangle drawn with Outline pulls into the same block as one drawn with Rectangle', () => {
+  const pts = [{ x: 0, y: 0 }, { x: 0.75, y: 0 }, { x: 0.75, y: 12 }, { x: 0, y: 12 }]
+  const p0 = emptyProject('T')
+  const a = pullProfile(p0, FLOOR, { kind: 'poly', pts }, 30, '1x12', 'Side')
+  const b = pullProfile(p0, FLOOR, { kind: 'rect', a: { x: 0, y: 0 }, b: { x: 0.75, y: 12 } }, 30, '1x12', 'Side')
+  if ('error' in a || 'error' in b) throw new Error('pull failed')
+  const ba = a.project.boards[0], bb = b.project.boards[0]
+  expect([ba.thickness, ba.width, ba.length]).toEqual([0.75, 12, 30])
+  expect(ba.outline).toBeUndefined()
+  expect(worldBox(ba)).toEqual(worldBox(bb))
+  // An L-shaped outline still makes a shaped part.
+  const l = pullProfile(p0, FLOOR, { kind: 'poly', pts: [{ x: 0, y: 0 }, { x: 6, y: 0 }, { x: 6, y: 2 }, { x: 2, y: 2 }, { x: 2, y: 6 }, { x: 0, y: 6 }] }, 0.75, '1x12', 'L')
+  if ('error' in l) throw new Error(l.error)
+  expect(l.project.boards[0].outline).toBeDefined()
+})
