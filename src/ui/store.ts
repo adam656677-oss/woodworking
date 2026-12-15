@@ -1,4 +1,5 @@
 // The app's single store: the project (with undo history), selection, file state and screen.
+import type { OpenedProject } from './aa-api'
 import { libraryAdvice } from '../library/advice'
 import { trackEdits } from '../modeling/history'
 import { createStore, useStore } from 'zustand'
@@ -92,6 +93,10 @@ export type StudioState = {
   newFromTemplate(id: string): void
   newBlank(): void
   open(): Promise<void>
+  /** Opens a project kept in sync on this device (iPad, phone, browser). */
+  openSynced(name: string): Promise<void>
+  /** A device changed the open project's file: show the new version unless there are unsaved changes here. True if reloaded. */
+  reloadIfOpen(path: string, text: string): boolean
   resolveRecovery(useAutosave: boolean): void
   resolvePending(choice: 'save' | 'discard' | 'cancel'): Promise<void>
   save(): Promise<boolean>
@@ -124,7 +129,8 @@ const api = () => window.aa
 
 function nameFromPath(path: string): string {
   const base = path.split(/[\\/]/).pop() ?? path
-  return base.replace(/\.aaw$/i, '')
+  // Web and app paths carry where the file lives ("browser:", "file:", "sync:"); the name is what follows.
+  return base.replace(/^(browser|file|sync):/, '').replace(/\.aaw$/i, '')
 }
 
 const LIVE_TEMPLATE = 'This is a live template — change its sizes in the template panel, or Unlock to edit parts freely.'
@@ -154,8 +160,16 @@ export function createStudioStore() {
     }
     const start = (project: Project, filePath: string | null, dirty: boolean) => {
       history = new History<Snapshot>({ project, selection: [] })
+      api()?.editing?.(filePath)
       set({ filePath, screen: 'master', error: null, recovery: null, projectKey: get().projectKey + 1, hidden: [], isolated: null, explode: 0, section: null, placingNote: false, pendingNote: null, refPick: null, openAmount: 0, cabinet: null, exchange: null, modelOpen: null })
       sync(dirty)
+    }
+    const openResult = (r: OpenedProject) => {
+      if (r.autosaveNewer && r.autosaveText) {
+        set({ recovery: { path: r.path, savedText: r.text, autosaveText: r.autosaveText, backupPath: r.backupPath } })
+        return
+      }
+      loadText(r.text, r.path, r.backupPath, false)
     }
     const loadText = (text: string, path: string | null, backupPath: string | null, dirty: boolean) => {
       try {
@@ -305,12 +319,20 @@ export function createStudioStore() {
       open: () => guard(async () => {
         const r = await api().openProject()
         if (!r) return
-        if (r.autosaveNewer && r.autosaveText) {
-          set({ recovery: { path: r.path, savedText: r.text, autosaveText: r.autosaveText, backupPath: r.backupPath } })
-          return
-        }
-        loadText(r.text, r.path, r.backupPath, false)
+        openResult(r)
       }),
+      openSynced: name => guard(async () => {
+        const r = await api().syncOpen?.(name)
+        if (!r) { set({ error: 'That project is no longer on this device. Sync again to get it back.' }); return }
+        openResult(r)
+      }),
+      reloadIfOpen: (path, text) => {
+        if (get().filePath !== path || get().dirty || get().screen === 'kids') return false
+        const keep = get().screen
+        loadText(text, path, null, false)
+        if (keep !== 'master') set({ screen: keep })
+        return true
+      },
       resolveRecovery: useAutosave => {
         const rec = get().recovery
         if (!rec) return

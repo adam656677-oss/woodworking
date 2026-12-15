@@ -1,6 +1,7 @@
 import type { Progress } from '../kids/progress'
 import type { Plan, TextLine } from '../plans/types'
 import type { Wood } from '../model/types'
+import type { SyncResult } from '../sync/core'
 
 export type OpenedProject = {
   path: string
@@ -121,7 +122,40 @@ export type AaApi = {
   woodModelLoad?(): Promise<Uint8Array | null>
   /** Delete the kept model to free the space. */
   woodModelRemove?(): Promise<void>
+
+  // ─── Sync: the computer shares its projects over home Wi-Fi; the iPad and phone join it ───
+  /** Computer: whether sharing is on, its addresses, the six-digit join code and the joined devices. */
+  shareStatus?(): Promise<ShareStatus>
+  shareStart?(): Promise<ShareStatus>
+  shareStop?(): Promise<ShareStatus>
+  /** Shut a joined device out (it has to join again with a new code). */
+  shareForget?(id: string): Promise<ShareStatus>
+  /** A project file was changed by a device: its full path and new text. */
+  onShareChanged?(cb: (path: string, text: string) => void): void
+  /** iPad, phone, browser: which computer this device is joined to, and when it last synced. */
+  syncStatus?(): Promise<DeviceSync>
+  /** Join a computer with its address and the six-digit code it shows. Rejects with a plain-words message. */
+  syncJoin?(address: string, code: string): Promise<DeviceSync>
+  /** Sync now: projects new or changed on either side move across. */
+  syncNow?(): Promise<SyncResult>
+  syncLeave?(): Promise<void>
+  /** The projects kept in sync on this device, newest first. */
+  syncProjects?(): Promise<{ name: string; saved: number }[]>
+  /** Open one of them (as openProject would). */
+  syncOpen?(name: string): Promise<OpenedProject | null>
+  /** The editor says which project file is open (null for none), so sync never swaps it out mid-work. */
+  editing?(path: string | null): void
 }
+
+export type ShareStatus = {
+  on: boolean
+  addresses: string[]
+  port: number
+  code: string | null
+  devices: { id: string; name: string; added: number; lastSeen: number | null }[]
+  error: string | null
+}
+export type DeviceSync = { joined: false } | { joined: true; computer: string; address: string; device: string; lastSync: number | null }
 
 declare global {
   interface Window {

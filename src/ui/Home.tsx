@@ -8,6 +8,7 @@ import { BackupBar } from '../family/ui/BackupBar'
 import { openHelper } from '../smart/ui/SmartDialogs'
 import { AboutBar } from './common/AboutBar'
 import { HelpButton } from '../help/ui/HelpButton'
+import { canSync, SyncDialog } from '../sync/ui/SyncDialog'
 
 const card = 'flex flex-col items-start gap-2 rounded-xl border border-stone-200 bg-white p-5 text-left shadow-sm transition hover:border-amber-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600'
 
@@ -20,6 +21,7 @@ export function Home() {
   const kidsMode = useStudio(s => s.kidsMode)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [syncOpen, setSyncOpen] = useState(false)
   useEffect(() => {
     if (!tools.getState().loaded) void tools.getState().load().catch(() => setError('Shop inventory could not be loaded. Try opening Shop Tools.'))
   }, [])
@@ -46,12 +48,14 @@ export function Home() {
             <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">A&amp;A Woodworking Studio</h1>
             <p className="mt-2 text-stone-600">Design it together. Build it together.</p>
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
+            {canSync() && <button type="button" onClick={() => setSyncOpen(true)} className="rounded-lg border border-stone-300 bg-white px-4 py-2 text-sm hover:bg-stone-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600">🔄 Sync devices</button>}
             <HelpButton className="rounded-lg border border-stone-300 bg-white px-4 py-2 text-sm hover:bg-stone-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600" />
             <button type="button" onClick={() => openHelper('settings')} className="rounded-lg border border-stone-300 bg-white px-4 py-2 text-sm hover:bg-stone-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600">Smart Helpers settings</button>
           </div>
         </header>
 
+        {syncOpen && <SyncDialog onClose={() => setSyncOpen(false)} />}
         {error && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-red-800">{error}</p>}
 
         <section aria-labelledby="project-heading" className="grid gap-6 lg:grid-cols-3">

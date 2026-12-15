@@ -29,7 +29,7 @@ export const SHORTCUTS: Shortcut[] = [
     handlers: [{ file: 'src/tools/ui/CalcHub.tsx', has: ["e.key === 'Enter'"] }] },
   { id: 'help', keys: ['F1'], does: 'Open Help for the screen you are on.', area: 'Everywhere', kids: true,
     handlers: [{ file: 'src/help/ui/HelpHost.tsx', has: ["'F1'"] }] },
-  { id: 'close-window', keys: ['Esc'], does: 'Close the window that is open (Help, Drawings, Build plan, Share, Smart Helpers, Save a picture).', area: 'Everywhere', kids: true,
+  { id: 'close-window', keys: ['Esc'], does: 'Close the window that is open (Help, Drawings, Build plan, Share, Smart Helpers, Sync devices, Save a picture).', area: 'Everywhere', kids: true,
     handlers: [
       { file: 'src/help/ui/HelpHost.tsx', has: ["'Escape'"] },
       { file: 'src/drawings/ui/DrawingsDialog.tsx', has: ["e.key === 'Escape'"] },
@@ -37,6 +37,7 @@ export const SHORTCUTS: Shortcut[] = [
       { file: 'src/family/ui/ShareDialog.tsx', has: ["e.key === 'Escape'"] },
       { file: 'src/family/ui/BackupBar.tsx', has: ["e.key === 'Escape'"] },
       { file: 'src/smart/ui/SmartDialogs.tsx', has: ["e.key === 'Escape'"] },
+      { file: 'src/sync/ui/SyncDialog.tsx', has: ["e.key === 'Escape'"] },
       { file: 'src/render/ui/RenderControls.tsx', has: ["e.key === 'Escape'"] }
     ] },
 

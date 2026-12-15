@@ -2,6 +2,7 @@ import { downloadModel, loadModel, modelReady, removeModel } from './woodModel'
 import { app, BrowserWindow, dialog, ipcMain, nativeImage, net, powerSaveBlocker, safeStorage, shell } from 'electron'
 import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises'
 import { basename, join } from 'node:path'
+import { createShareServer } from './syncServer'
 import { autosavePath, defaultFolder, deleteAutosave, load, loadJson, safeSave, writeAutosave } from './fileStore'
 import { checkPin, loadProgress, pinFilePath, pinIsSet, saveProgress, setPin, addProfile, familyProgress, loadProfiles, photoName, removeProfile, switchProfile } from './kidsStore'
 import {
@@ -15,7 +16,7 @@ import { ask as aiAsk, readKey, readSettings, writeKey, writeSettings, type Task
 import { collectBackup, readPackage, restoreBackup, writeBackup, writePackage, type Package } from './backup'
 import type { Progress } from '../src/kids/progress'
 import { createLogger, sanitizeReport } from './logger'
-import { release as osRelease } from 'node:os'
+import { hostname, release as osRelease } from 'node:os'
 
 // Test hooks: e2e runs point these at temp folders so they never touch real documents or settings.
 if (process.env.AA_USER_DATA) app.setPath('userData', process.env.AA_USER_DATA)
@@ -268,6 +269,22 @@ function register(): void {
   handle('wood:download', e => downloadModel(app.getPath('userData'), (done, total) => { if (!e.sender.isDestroyed()) e.sender.send('wood:progress', done, total) }))
   handle('wood:load', () => loadModel(app.getPath('userData')))
   handle('wood:remove', () => removeModel(app.getPath('userData')))
+  // Sharing projects with the iPad and phone over home Wi-Fi (stays on across restarts once turned on).
+  const shareFile = join(app.getPath('userData'), 'share.json')
+  const share = createShareServer({
+    folder: () => defaultFolder(docsDir()),
+    devicesFile: join(app.getPath('userData'), 'share-devices.json'),
+    computerName: hostname().replace(/\.local$/i, ''),
+    onChanged: path => { void readFile(path, 'utf8').then(text => { if (win && !win.isDestroyed()) win.webContents.send('share:changed', path, text) }).catch(() => {}) }
+  })
+  const sharePort = testing && process.env.AA_SHARE_PORT ? Number(process.env.AA_SHARE_PORT) : undefined
+  const remember = (on: boolean) => mkdir(app.getPath('userData'), { recursive: true }).then(() => safeSave(shareFile, JSON.stringify({ on }))).catch(() => {})
+  handle('share:status', () => share.devicesNow())
+  handle('share:start', async () => { const st = await share.start(sharePort); if (st.on) await remember(true); return st })
+  handle('share:stop', async () => { await remember(false); return share.stop() })
+  handle('share:forget', (_e, id: string) => share.forget(String(id)))
+  app.on('before-quit', () => { void share.stop() })
+  void readFile(shareFile, 'utf8').then(t => { if (JSON.parse(t)?.on === true) return share.start(sharePort) }).catch(() => {})
   handle('smart:ask', async (_e, t: Task) => {
     const d = await aiDir()
     const key = await readKey(d, crypt)

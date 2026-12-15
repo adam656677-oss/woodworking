@@ -405,6 +405,21 @@ export const MASTER_TOPICS: HelpTopic[] = [
     labels: ['My Plans', 'Plan library', '📖 Find a plan in the library', 'Skill', 'Time', 'Good to build with kids', 'Open as a design', 'Create Build Plan']
   },
   {
+    id: 'sync', group: 'More of the Studio', title: 'How do I keep projects the same on my computer, iPad and phone?',
+    summary: 'The computer shares its projects over your home Wi-Fi; the iPad and phone join once with a code and then stay in step.',
+    keywords: ['sync', 'synchronize', 'ipad', 'phone', 'tablet', 'android', 'wi-fi', 'wifi', 'devices', 'share projects', 'same projects'],
+    steps: [
+      'On the computer, on the Home screen, press **🔄 Sync devices** and tick **Share projects on home Wi-Fi**. It shows the computer address and a six-digit code.',
+      'If Windows asks whether to allow the app on networks, choose **Private networks**.',
+      'On the iPad or phone (on the same Wi-Fi), open the app, press **🔄 Sync devices**, type the address and the code, and press **Join**.',
+      'Projects saved in the A&A Woodworking folder in Documents show up on the device. Press **Open** beside one to work on it there.',
+      'Saving on the device sends the change to the computer by itself; **Sync now** does it straight away.',
+      'If one project was changed in both places, nothing is lost: the device keeps its version as a copy named after the device.'
+    ],
+    tip: 'A device can be shut out any time with **Remove** on the computer. Nothing goes over the internet.',
+    labels: ['🔄 Sync devices', 'Share projects on home Wi-Fi', 'Private networks', 'Join', 'Open', 'Sync now', 'Remove']
+  },
+  {
     id: 'plans', group: 'More of the Studio', title: 'How do I bring in a plan I already have?',
     summary: 'My Plans keeps plans from PDFs, photos or web pages, checks them with you, and can run them in Shop Mode.',
     keywords: ['plans', 'import', 'pdf', 'photo', 'scan', 'web', 'website', 'build guide', 'kid-friendly', 'ocr', 'check', 'accept', 'draft'],

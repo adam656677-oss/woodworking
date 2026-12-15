@@ -36,6 +36,13 @@ export default function App() {
       const ok = await studio.getState().save()
       window.aa.closeAfterSave(ok)
     })
+    // A device changed a shared project: show its version if that project is open here with nothing unsaved.
+    window.aa?.onShareChanged?.((path, text) => {
+      const st = studio.getState()
+      const same = (a: string | null) => !!a && a.replace(/\\/g, '/').toLowerCase() === path.replace(/\\/g, '/').toLowerCase()
+      if (!same(st.filePath)) return
+      if (!st.reloadIfOpen(st.filePath!, text)) studio.setState({ error: 'This project was just changed on another device. Your unsaved changes here are kept: use Save As to keep both, or close it without saving and open it again to see the other version.' })
+    })
     const timer = setInterval(() => { flushDrawing(); void studio.getState().autosaveNow() }, AUTOSAVE_MS)
     return () => clearInterval(timer)
   }, [])

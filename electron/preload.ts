@@ -32,6 +32,14 @@ contextBridge.exposeInMainWorld('aa', {
   keepAwake: (on: boolean) => ipcRenderer.invoke('aa:keepAwake', on),
   exportFile: (ext: string, data: Uint8Array | string, suggestedName: string, mtl?: string) => ipcRenderer.invoke('aa:exportFile', ext, data, suggestedName, mtl),
   importModel: () => ipcRenderer.invoke('aa:importModel'),
+  shareStatus: () => ipcRenderer.invoke('share:status'),
+  shareStart: () => ipcRenderer.invoke('share:start'),
+  shareStop: () => ipcRenderer.invoke('share:stop'),
+  shareForget: (id: string) => ipcRenderer.invoke('share:forget', id),
+  onShareChanged: (cb: (path: string, text: string) => void) => {
+    ipcRenderer.removeAllListeners('share:changed')
+    ipcRenderer.on('share:changed', (_e, path: string, text: string) => cb(path, text))
+  },
   loadStock: () => ipcRenderer.invoke('aa:loadStock'),
   saveStock: (items: unknown) => ipcRenderer.invoke('aa:saveStock', items),
   loadUserWoods: () => ipcRenderer.invoke('aa:loadUserWoods'),
