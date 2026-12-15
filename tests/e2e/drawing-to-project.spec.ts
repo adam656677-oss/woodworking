@@ -40,6 +40,7 @@ test('a drawing of lines becomes a project in 3D with its blueprints', async () 
     await win.keyboard.press('Escape')
     await expect(win.locator('path[data-kind="line"]')).toHaveCount(5)
 
+    await shot(win, 'drawing-to-project-button')
     await win.getByRole('button', { name: '📐 Turn my drawing into a project…' }).click()
     const d = win.getByRole('dialog', { name: 'Turn your drawing into a project' })
     const table = d.getByRole('table', { name: 'Parts from your drawing' })
