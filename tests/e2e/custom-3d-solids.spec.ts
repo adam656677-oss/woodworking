@@ -142,3 +142,14 @@ for (const [label, w, h] of [['phone', 390, 844], ['tablet', 820, 1180], ['compu
     } finally { kill(app) }
   })
 }
+
+// A desktop window with the side panels open still shows every tool (only phone-sized screens fold them).
+test('a 1024-wide desktop window keeps the modeling tools open', async () => {
+  const { app, win } = await launch(newDirs())
+  try {
+    await app.evaluate(({ BrowserWindow }) => { const x = BrowserWindow.getAllWindows()[0]; x.unmaximize(); x.setContentSize(1024, 700) })
+    await enterMasterShop(win)
+    await win.getByRole('region', { name: 'Design tools' }).getByRole('button', { name: 'Custom', exact: true }).click()
+    await expect(win.getByRole('toolbar', { name: 'Custom modeling' }).getByRole('button', { name: 'Rectangle', exact: true })).toBeVisible()
+  } finally { kill(app) }
+})

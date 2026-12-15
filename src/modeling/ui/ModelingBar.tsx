@@ -26,13 +26,11 @@ export function ModelingBar() {
   const boards = useStudio(x => x.project.boards)
   const [text, setText] = useState('')
   const input = useRef<HTMLInputElement>(null)
-  const root = useRef<HTMLDivElement>(null)
-  // In a narrow 3D view (a phone, a squeezed window) the tool buttons fold away behind one button so the model shows.
+  // On a phone-sized screen the tool buttons fold away behind one button so the model shows.
   const [folded, setFolded] = useState(false)
   const narrow = useRef(false)
   useEffect(() => {
-    const view = root.current?.parentElement
-    if (view && view.clientWidth < 560) { narrow.current = true; setFolded(true) }
+    if (window.innerWidth < 640) { narrow.current = true; setFolded(true) }
   }, [])
   /** In a narrow view, picking a tool folds the buttons away again. */
   const picked = () => { if (narrow.current) setFolded(true) }
@@ -58,7 +56,7 @@ export function ModelingBar() {
     if (p.view) studio.getState().set({ view: p.view })
   }
   return (
-    <div ref={root} role="toolbar" aria-label="Custom modeling" className="absolute left-2 right-2 top-2 z-20 flex max-h-[45%] flex-col gap-1 overflow-y-auto rounded-lg border border-amber-700/40 bg-white/95 p-2 shadow">
+    <div role="toolbar" aria-label="Custom modeling" className="absolute left-2 right-2 top-2 z-20 flex max-h-[45%] flex-col gap-1 overflow-y-auto rounded-lg border border-amber-700/40 bg-white/95 p-2 shadow">
       <div className="flex flex-wrap items-center gap-2">
         <button type="button" className={btn} aria-expanded={!folded} title={folded ? 'Show the sketch planes, tools and wood' : 'Fold the tools away to see more of the model'} onClick={() => setFolded(f => !f)}>
           {folded ? `${s.tool === 'face' ? 'Part face' : toolName} ▾` : 'Fewer tools ▴'}
