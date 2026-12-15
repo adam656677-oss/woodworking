@@ -19,7 +19,7 @@ test('a drawing of lines becomes a project in 3D with its blueprints', async () 
 
     // The outline: 24" wide, 30" tall.
     await win.getByRole('button', { name: 'Line', exact: true }).click()
-    await clickSheet(win, 120, 560)
+    await clickSheet(win, 120, Math.min(560, b0.height - 60)) // near the bottom of the sheet, whatever the window size
     for (const t of ['30@90', '24@0', '30@-90', '24@180']) {
       const b = await sheetBox(win)
       await win.mouse.move(b.x + 500, b.y + 300)
@@ -40,7 +40,7 @@ test('a drawing of lines becomes a project in 3D with its blueprints', async () 
     await win.keyboard.press('Escape')
     await expect(win.locator('path[data-kind="line"]')).toHaveCount(5)
 
-    await win.getByRole('button', { name: 'Turn my drawing into a project…' }).click()
+    await win.getByRole('button', { name: '📐 Turn my drawing into a project…' }).click()
     const d = win.getByRole('dialog', { name: 'Turn your drawing into a project' })
     const table = d.getByRole('table', { name: 'Parts from your drawing' })
     for (const n of ['Top', 'Side', 'Side 2', 'Shelf', 'Bottom']) await expect(table.getByRole('cell', { name: n, exact: true })).toBeVisible()

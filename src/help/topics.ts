@@ -453,11 +453,11 @@ export const MASTER_TOPICS: HelpTopic[] = [
     steps: [
       'Press **Custom** (a new project) or **New sketch**, and draw the front of the piece with **Line** or **Rectangle**. Type sizes as you draw ("30@90" is 30" straight up).',
       'Draw it either way: plain lines (every line becomes a board, laid inside the outline) or boards at their real thickness as thin rectangles.',
-      'Press **Turn my drawing into a project…**. Check the parts, type the depth front to back, and choose what each bigger rectangle is: an opening, a door or a back.',
+      'Press **📐 Turn my drawing into a project…** (under Make, below the drawing tools). Check the parts, type the depth front to back, and choose what each bigger rectangle is: an opening, a door or a back.',
       'Press **Make the project**. The parts appear in 3D with the blueprints open. Your drawing stays in the project: go back to **Sketch**, change it, and make it again.'
     ],
     tip: 'Only level and upright straight lines count. For a curved part, draw it on its own and use Cut a board to this shape.',
-    labels: ['Custom', 'New sketch', 'Line', 'Rectangle', 'Turn my drawing into a project…', 'Make the project', 'Sketch']
+    labels: ['Custom', 'New sketch', 'Line', 'Rectangle', '📐 Turn my drawing into a project…', 'Make the project', 'Sketch']
   },
   {
     id: 'tree-id', group: 'Saving and sharing', title: 'How do I find out what tree or wood I have?',
