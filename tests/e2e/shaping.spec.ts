@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { cutListRows, enterMasterShop, kill, launch, newDirs, openKidsWood } from './helpers'
+import { cutListRows, enterMasterShop, kill, launch, newDirs, openKidsWood, tool } from './helpers'
 
 const SHOTS = process.env.AA_SHOTS
 
@@ -20,7 +20,7 @@ test('shaping 1. turn a 2x2 leg (vase) and print its turning sheet', async () =>
     await open(win, 'Turning')
     await win.getByRole('button', { name: 'Turn this leg' }).click()
     await expect(win.getByLabel('Turning style')).toHaveValue('vase')
-    if (SHOTS) { await win.getByRole('button', { name: 'Fit' }).click(); await win.waitForTimeout(800); await win.screenshot({ path: `${SHOTS}/turned.png` }) }
+    if (SHOTS) { await tool(win, 'Fit'); await win.waitForTimeout(800); await win.screenshot({ path: `${SHOTS}/turned.png` }) }
     const rows = await cutListRows(win)
     expect(rows[0][7]).toContain('Turned — 3" pommel (see turning sheet)')
     await win.getByRole('button', { name: 'Turning sheet' }).click()
@@ -42,7 +42,7 @@ test('shaping 2. taper a leg on two faces; the cut list note and the taper sheet
     await open(win, 'Taper')
     await win.getByRole('button', { name: 'Taper this part' }).click()
     await expect(win.getByText(/off each face at the foot/)).toBeVisible()
-    if (SHOTS) { await win.getByRole('button', { name: 'Fit' }).click(); await win.waitForTimeout(800); await win.screenshot({ path: `${SHOTS}/tapered.png` }) }
+    if (SHOTS) { await tool(win, 'Fit'); await win.waitForTimeout(800); await win.screenshot({ path: `${SHOTS}/tapered.png` }) }
     const rows = await cutListRows(win)
     expect(rows[0][7]).toMatch(/Taper 2 faces: 1-1\/2" → \S+ over \S+, starting \S+ from the top/)
     await win.getByRole('button', { name: 'Taper sheet' }).click()
@@ -76,7 +76,7 @@ test('shaping 3. roundover a tabletop\'s top edges, and an arched apron\'s outli
     await win.getByRole('radio', { name: '3/8"' }).click()
     await win.getByRole('button', { name: 'Add roundover' }).click()
     await expect(win.getByText('3/8" roundover — top outline')).toBeVisible()
-    if (SHOTS) { await win.getByRole('button', { name: 'Fit' }).click(); await win.waitForTimeout(800); await win.screenshot({ path: `${SHOTS}/edges.png` }) }
+    if (SHOTS) { await tool(win, 'Fit'); await win.waitForTimeout(800); await win.screenshot({ path: `${SHOTS}/edges.png` }) }
     const notes = (await cutListRows(win)).map(r => r[7]).join(' | ')
     expect(notes).toContain('1/4" roundover — top edges (all 4)')
     expect(notes).toContain('3/8" roundover — top outline')

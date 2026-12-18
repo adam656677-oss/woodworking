@@ -1,7 +1,7 @@
 import { createServer, type Server } from 'node:http'
 import { join } from 'node:path'
 import { expect, test } from '@playwright/test'
-import { enterMasterShop, kill, launch, newDirs } from './helpers'
+import { enterMasterShop, kill, launch, newDirs, tool } from './helpers'
 
 // A stand-in for the online service: answers by which helper asked.
 let server: Server
@@ -46,7 +46,7 @@ test('smart helpers: offline describe without a key; with a key, describe, photo
     await expect(win.getByText('PARTS (9)')).toBeVisible()
 
     // Add a key.
-    await win.getByRole('button', { name: '✨ Helpers ▾' }).click()
+    await tool(win, '✨ Helpers ▾')
     await win.getByRole('menuitem', { name: 'Settings…' }).click()
     const st = win.getByRole('dialog', { name: 'Smart Helpers settings' })
     await st.getByLabel('API key').fill('sk-ant-test-0123456789abcdef')
@@ -65,7 +65,7 @@ test('smart helpers: offline describe without a key; with a key, describe, photo
     await st.getByRole('button', { name: 'Close' }).click()
 
     // Describe online → template.
-    await win.getByRole('button', { name: '✨ Helpers ▾' }).click()
+    await tool(win, '✨ Helpers ▾')
     await win.getByRole('menuitem', { name: 'Describe a project…' }).click()
     await d.getByLabel('Description').fill('something to hold my books')
     await d.getByRole('button', { name: 'Ask the online helper' }).click()
@@ -75,7 +75,7 @@ test('smart helpers: offline describe without a key; with a key, describe, photo
     await expect(win.getByText('PARTS (7)')).toBeVisible()
 
     // Photo → plan.
-    await win.getByRole('button', { name: '✨ Helpers ▾' }).click()
+    await tool(win, '✨ Helpers ▾')
     await win.getByRole('menuitem', { name: 'Photo → plan…' }).click()
     const pp = win.getByRole('dialog', { name: 'Photo → plan' })
     await pp.getByLabel('Photo').setInputFiles(join(process.cwd(), 'tests/plans/fixtures/photo-page.jpg'))
@@ -91,7 +91,7 @@ test('smart helpers: offline describe without a key; with a key, describe, photo
     await expect(win.getByRole('complementary', { name: 'Helper build steps' })).toContainText('Screw the top on')
 
     // My own drawing with sizes written on it: no measurement needed, and the helper is told it's a sketch.
-    await win.getByRole('button', { name: '✨ Helpers ▾' }).click()
+    await tool(win, '✨ Helpers ▾')
     await win.getByRole('menuitem', { name: 'Photo → plan…' }).click()
     const sk = win.getByRole('dialog', { name: 'Photo → plan' })
     await sk.getByRole('radio', { name: 'My drawing, with sizes written on it' }).click()
@@ -108,7 +108,7 @@ test('smart helpers: offline describe without a key; with a key, describe, photo
     await drawings.getByRole('button', { name: 'Close' }).click()
 
     // What wood is this?
-    await win.getByRole('button', { name: '✨ Helpers ▾' }).click()
+    await tool(win, '✨ Helpers ▾')
     await win.getByRole('menuitem', { name: 'What wood is this?…' }).click()
     const w = win.getByRole('dialog', { name: 'What wood is this?' })
     await w.getByLabel('Photo').setInputFiles(join(process.cwd(), 'tests/plans/fixtures/photo-page.jpg'))
@@ -124,7 +124,7 @@ test('without a key, "trace it instead" puts the chosen photo in Pictures with t
   const { app, win } = await launch(newDirs())
   try {
     await enterMasterShop(win)
-    await win.getByRole('button', { name: '✨ Helpers ▾' }).click()
+    await tool(win, '✨ Helpers ▾')
     await win.getByRole('menuitem', { name: 'Photo → plan…' }).click()
     const pp = win.getByRole('dialog', { name: 'Photo → plan' })
     await pp.getByLabel('Photo').setInputFiles(join(process.cwd(), 'tests/plans/fixtures/photo-page.jpg'))

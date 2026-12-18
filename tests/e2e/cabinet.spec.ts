@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { cutListRows, enterMasterShop, kill, launch, newDirs, startTemplate } from './helpers'
+import { cutListRows, enterMasterShop, kill, launch, newDirs, startTemplate, tool } from './helpers'
 
 const SHOTS = process.env.AA_SHOTS
 const shot = async (win: Page, name: string) => { if (SHOTS) await win.screenshot({ path: `${SHOTS}/${name}.png` }) }
@@ -49,7 +49,7 @@ test('a Shaker door and a drawer: cut list, hardware, opened in 3D, clearance ch
 
     await win.getByLabel('Open doors and drawers').fill('100')
     await shot(win, 'opened')
-    await win.getByRole('button', { name: 'Checks ▾' }).click()
+    await tool(win, 'Checks ▾')
     await win.getByRole('menuitem', { name: 'Door & drawer clearance' }).click()
     await win.getByRole('button', { name: 'Check clearance' }).click()
     await expect(win.getByRole('status')).toContainText('Every door and drawer opens clear', { timeout: 30_000 })

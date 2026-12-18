@@ -56,7 +56,13 @@ dimension edit reaches JS idle in about 133 ms; the cut list opens in about 1 s 
 
 - Cold CSG (about 1 s for joinery, interferences and clearance on first use). A worker or progress indicator
   would hide it.
-- Create Build Plan is about 8.5 s, almost all hidden-line ray casting in `src/drawings/lines.ts` (about 700k
+- 2026-12-18: Create Build Plan went from about 9.2 s cold / 7.3 s warm to 4.5 s / 2.9 s on this machine, with
+  every page byte-for-byte the same (the SHA-1 guard passes unchanged). The hidden-line test now uses
+  `src/drawings/anyHit.ts`: the same box and triangle arithmetic as three-mesh-bvh's `raycastFirst`, but it stops
+  at the first hit, reads the tree without re-wrapping its buffer per ray and builds no hit records
+  (`tests/drawings/anyHit.test.ts` checks it answers exactly as the raycaster). The cover reuses the views sheet's
+  picture instead of drawing it again. What is left is mostly ray traversal (~1.2M rays) and cold CSG.
+- Before that: Create Build Plan was about 8.5 s, almost all hidden-line ray casting in `src/drawings/lines.ts` (about 700k
   rays). A micro-optimisation there gained about 5% and was reverted. Real gains need a worker, progress UI, or a
   coarser sampling strategy. The build-plan area belongs to another agent, so it was left alone.
 - Selecting a part costs about 65 ms of JS in the app, spent re-rendering 347 `BoardMesh` components.

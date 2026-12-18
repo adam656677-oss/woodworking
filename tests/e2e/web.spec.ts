@@ -45,6 +45,12 @@ test('web version on a phone: design a bookshelf by chatting, and save it', asyn
   await expect(chat).toContainText("Here's a bookshelf")
   await chat.getByRole('button', { name: 'Collapse Design chat' }).click()
   await expect(page.locator('canvas').first()).toBeVisible()
+  // The view tools start folded into a small button, so they don't cover the design; a tap opens and closes them.
+  await expect(page.getByRole('toolbar', { name: 'View tools' })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Show view tools' }).click()
+  await expect(page.getByRole('toolbar', { name: 'View tools' }).getByLabel('Explode')).toBeVisible()
+  await page.getByRole('button', { name: 'Hide view tools' }).click()
+  await expect(page.getByRole('button', { name: 'Show view tools' })).toBeVisible()
   await page.waitForTimeout(800)
   if (process.env.AA_SHOTS) await page.screenshot({ path: `${process.env.AA_SHOTS}/web-phone-bookshelf.png` })
 

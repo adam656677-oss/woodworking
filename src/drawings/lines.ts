@@ -3,6 +3,7 @@ import * as THREE from 'three'
 import { acceleratedRaycast, computeBoundsTree, disposeBoundsTree } from 'three-mesh-bvh'
 import { Brush, Evaluator, SUBTRACTION } from 'three-bvh-csg'
 import { boardMatrix, localSolids } from '../checks/solids'
+import { anyHitAlong } from './anyHit'
 import type { Project, Vec3 } from '../model/types'
 
 ;(THREE.BufferGeometry.prototype as any).computeBoundsTree = computeBoundsTree
@@ -111,16 +112,10 @@ export function viewLines(p: Project, view: View, opts: { ids?: string[]; offset
     all.setAttribute('position', new THREE.BufferAttribute(arr, 3))
   }
   if (all.getAttribute('position').count) all.computeBoundsTree()
-  const meshes = all.getAttribute('position').count ? [new THREE.Mesh(all, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }))] : []
-  const ray = new THREE.Raycaster()
-  ray.firstHitOnly = true
-  const occluded = (q: THREE.Vector3) => {
-    // From just in front of the point toward the viewer: anything hit is in the way.
-    ray.set(q.clone().addScaledVector(dir, 2e-3), dir)
-    ray.near = 0
-    ray.far = 1e5
-    return ray.intersectObjects(meshes, false).length > 0
-  }
+  // From just in front of a point toward the viewer: anything hit is in the way.
+  const hits = all.getAttribute('position').count ? anyHitAlong(all, dir, 0, 1e5) : null
+  const from = new THREE.Vector3()
+  const occluded = (a: THREE.Vector3, b: THREE.Vector3, t: number) => !!hits && hits(from.copy(a).lerp(b, t).addScaledVector(dir, 2e-3))
   const segs: Seg[] = []
   const P = (q: THREE.Vector3): [number, number] => [dot(q, view.right), dot(q, view.up)]
   for (const { id, pos } of edges) {
@@ -132,9 +127,9 @@ export function viewLines(p: Project, view: View, opts: { ids?: string[]; offset
       if (len < 1e-4) continue
       const n = Math.max(1, Math.min(40, Math.ceil(len / 0.25)))
       let runStart = 0
-      let runHidden = occluded(a.clone().lerp(b, 0.5 / n))
+      let runHidden = occluded(a, b, 0.5 / n)
       for (let k = 1; k <= n; k++) {
-        const h = k < n ? occluded(a.clone().lerp(b, (k + 0.5) / n)) : !runHidden
+        const h = k < n ? occluded(a, b, (k + 0.5) / n) : !runHidden
         if (h !== runHidden || k === n) {
           const t0 = runStart / n, t1 = k / n
           segs.push({ a: P(a.clone().lerp(b, t0)), b: P(a.clone().lerp(b, t1)), hidden: runHidden, boardId: id })
@@ -144,7 +139,7 @@ export function viewLines(p: Project, view: View, opts: { ids?: string[]; offset
       }
     }
   }
-  if (meshes.length) all.disposeBoundsTree()
+  if (hits) all.disposeBoundsTree()
   all.dispose()
   const kept = opts.hidden === false ? segs.filter(s => !s.hidden) : segs
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity

@@ -2,8 +2,7 @@ import { expect, test } from '@playwright/test'
 import { existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 import {
-  cutListRows, enterMasterShop, kill, launch, newDirs, part, startTemplate, stubOpenDialog, stubSaveDialog, typeInches, unlockTemplate
-} from './helpers'
+  cutListRows, enterMasterShop, kill, launch, newDirs, part, startTemplate, stubOpenDialog, stubSaveDialog, typeInches, unlockTemplate, tool } from './helpers'
 
 test('1. box template: change the width, the cut list follows', async () => {
   const { app, win } = await launch(newDirs())
@@ -217,7 +216,7 @@ test('6. free-form picture frame: four miters give 4 × 3/4 × 2 × 14 with 45°
       await typeInches(win, 'Width', '2')
       await typeInches(win, 'Length', length)
       if (rotate) {
-        await win.getByRole('button', { name: 'Rotate 90° ▾' }).click()
+        await tool(win, 'Rotate 90° ▾')
         await win.getByRole('menuitem', { name: 'About Z' }).click()
       }
       await typeInches(win, 'X', x)

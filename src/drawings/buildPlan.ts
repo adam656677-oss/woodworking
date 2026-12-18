@@ -4,7 +4,7 @@ import { stepsFromDesign } from '../shop/steps'
 import { hardwareList } from '../cabinet/hardware'
 import { joineryHardware } from '../joinery/cuts'
 import { shapedParts, templatesFor } from './tiles'
-import { coverSheet, drawingSheets, partList, type SheetOpts } from './views'
+import { coverSheet, drawingSheets, partList, sharingPictures, type SheetOpts } from './views'
 import { createShoppingSnapshot, isShoppingSnapshotCurrent, type ShoppingInputs } from './shoppingSnapshot'
 
 export function buildPlanIssues(project: Project): string[] {
@@ -27,6 +27,10 @@ export function buildPlanIssues(project: Project): string[] {
 
 /** Drawing-sheet numbering excludes the flowing appendices and full-size templates, whose page counts depend on printing. */
 export function createBuildPlan(project: Project, options: SheetOpts, shoppingInputs?: ShoppingInputs) {
+  return sharingPictures(() => makeBuildPlan(project, options, shoppingInputs))
+}
+
+function makeBuildPlan(project: Project, options: SheetOpts, shoppingInputs?: ShoppingInputs) {
   const issues = buildPlanIssues(project)
   if (issues.length) return { ok: false as const, issues }
   const sourceSnapshot = JSON.stringify(project)

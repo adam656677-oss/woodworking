@@ -4,7 +4,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { serialize } from '../../src/model/fileFormat'
 import { emptyProject } from '../../src/model/woods'
 import { makeBoard, ORIENT } from '../../src/templates/place'
-import { cutListRows, enterMasterShop, kill, launch, newDirs, part, stubOpenDialog } from './helpers'
+import { cutListRows, enterMasterShop, kill, launch, newDirs, part, stubOpenDialog, tool } from './helpers'
 
 const SHOTS = process.env.AA_SHOTS
 const shot = async (win: Page, name: string) => { if (SHOTS) await win.screenshot({ path: `${SHOTS}/${name}.png` }) }
@@ -36,7 +36,7 @@ test('joinery: a mortise and tenon lengthens the rail in the cut list; a lap des
     expect(rows.find(r => r[1] === 'Rail')?.[4]).toBe('21-1/4"')
 
     // Design a half lap and use it between the beams.
-    await win.getByRole('button', { name: 'Joint designer' }).click()
+    await tool(win, 'Joint designer')
     await win.getByRole('button', { name: 'Lap' }).click()
     await expect(win.getByRole('status', { name: 'Feedback' })).toContainText('This joint works')
     await win.getByLabel('Joint name').fill('Lap splice')
