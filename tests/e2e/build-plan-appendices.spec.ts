@@ -6,7 +6,7 @@ import { serialize } from '../../src/model/fileFormat'
 import { addSketch, shapeBoard } from '../../src/model/shaped'
 import { emptyProject } from '../../src/model/woods'
 import { apron } from '../sketch/fixtures'
-import { enterMasterShop, kill, launch, newDirs, stubOpenDialog, stubSaveDialog } from './helpers'
+import { enterMasterShop, kill, launch, newDirs, stubOpenDialog, stubSaveDialog, tool } from './helpers'
 
 test('build plan PDF: numbered landscape drawing sheets, hardware appendix and true-size portrait templates', async ({}, testInfo) => {
   const dirs = newDirs()
@@ -20,7 +20,7 @@ test('build plan PDF: numbered landscape drawing sheets, hardware appendix and t
   try {
     await enterMasterShop(win)
     await stubOpenDialog(app, file)
-    await win.getByRole('button', { name: 'Open', exact: true }).click()
+    await tool(win, 'Open')
     const trigger = win.getByRole('button', { name: 'Create Build Plan', exact: true })
     await trigger.click()
     const preview = win.getByRole('dialog', { name: 'Build plan preview', exact: true })

@@ -25,7 +25,7 @@ test('joinery: a mortise and tenon lengthens the rail in the cut list; a lap des
   try {
     await enterMasterShop(win)
     await stubOpenDialog(app, file)
-    await win.getByRole('button', { name: 'Open', exact: true }).click()
+    await tool(win, 'Open')
     await part(win, 'Leg').click()
     await part(win, 'Rail').click({ modifiers: ['Control'] })
     const panel = win.getByRole('region', { name: 'Joint' })

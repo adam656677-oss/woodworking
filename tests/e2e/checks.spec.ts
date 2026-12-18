@@ -55,13 +55,13 @@ test('keep a measured dimension and a note; they come back after save and reopen
       await win.getByRole('button', { name: 'Bookshelf', exact: true }).click()
       await unlockTemplate(win)
       await win.getByRole('button', { name: 'Front', exact: true }).click()
-      await win.getByRole('button', { name: 'Measure', exact: true }).click()
+      await tool(win, 'Measure')
       const box = (await win.getByTestId('scene').boundingBox())!
       await win.mouse.click(box.x + box.width * 0.5, box.y + box.height * 0.3)
       await win.mouse.click(box.x + box.width * 0.5, box.y + box.height * 0.7)
       await win.getByRole('button', { name: 'Keep' }).click()
       await expect(win.getByTestId('dimension-label')).toHaveCount(1)
-      await win.getByRole('button', { name: 'Measure', exact: true }).click()
+      await tool(win, 'Measure')
       const notes = win.getByRole('region', { name: 'Dimensions & notes' })
       await notes.getByRole('button', { name: 'Add note' }).click()
       await win.mouse.click(box.x + box.width * 0.45, box.y + box.height * 0.4)
@@ -79,7 +79,7 @@ test('keep a measured dimension and a note; they come back after save and reopen
   try {
     await enterMasterShop(win)
     await stubOpenDialog(app, file)
-    await win.getByRole('button', { name: 'Open', exact: true }).click()
+    await tool(win, 'Open')
     await expect(win.getByTestId('dimension-label')).toHaveCount(1)
     await expect(win.getByTestId('note-label')).toHaveText('📝 Glue the back last')
   } finally { kill(app) }

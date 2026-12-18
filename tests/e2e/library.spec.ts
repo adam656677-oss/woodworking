@@ -29,7 +29,7 @@ test('Library: a species page; a 36" pine shelf warns about sag and opens the ca
     await win.getByRole('button', { name: '← Back' }).click()
 
     await stubOpenDialog(app, file)
-    await win.getByRole('button', { name: 'Open', exact: true }).click()
+    await tool(win, 'Open')
     const warn = win.getByRole('region', { name: 'Warnings' })
     await expect(warn).toContainText('Sag: loaded with books, Shelf (36" span)')
     await shot(win, 'sag-warning')
