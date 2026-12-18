@@ -7,16 +7,18 @@ import { partMeshes } from '../meshes'
 import { addModel } from '../models'
 import { guessUnit, readModel, ReadError, UNIT_SCALE, type FileUnit, type ReadResult } from '../readers'
 import { to3mf, toGlb, toObj, toStep, toStl, type Units } from '../writers'
+import { CncPanel } from '../../cnc/ui/CncPanel'
 
-type Format = 'stl' | 'obj' | '3mf' | 'glb' | 'step' | 'dxf'
+type Format = 'stl' | 'obj' | '3mf' | 'glb' | 'step' | 'dxf' | 'nc'
 const FORMATS: [Format, string][] = [
   ['stl', 'STL — 3D printing'], ['obj', 'OBJ — other 3D programs'], ['3mf', '3MF — 3D printing (keeps part names and inches)'],
-  ['glb', 'glTF (.glb) — web and AR viewers'], ['step', 'STEP — other CAD programs'], ['dxf', 'DXF flat patterns — laser, CNC, templates']
+  ['glb', 'glTF (.glb) — web and AR viewers'], ['step', 'STEP — other CAD programs'], ['dxf', 'DXF flat patterns — laser, CNC, templates'],
+  ['nc', 'G-code toolpaths — CNC router (.nc)']
 ]
 const UNIT_NAMES: Record<FileUnit, string> = { in: 'inches', mm: 'millimetres', cm: 'centimetres', m: 'metres' }
 
 /** Builds the file for the chosen format. */
-export function exportData(format: Format, ids: string[] | undefined, units: Units): { data: Uint8Array | string; mtl?: string; parts: number } {
+export function exportData(format: Exclude<Format, 'nc'>, ids: string[] | undefined, units: Units): { data: Uint8Array | string; mtl?: string; parts: number } {
   const p = studio.getState().project
   if (format === 'dxf') return { data: flatPatterns(p, ids), parts: (ids ?? p.boards.map(b => b.id)).length }
   const parts = partMeshes(p, ids)
@@ -32,7 +34,7 @@ export function exportData(format: Format, ids: string[] | undefined, units: Uni
 function Shell({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div className="fixed inset-0 z-40 flex items-start justify-center overflow-y-auto bg-black/30 p-6">
-      <div role="dialog" aria-label={title} className="flex w-[520px] flex-col gap-3 rounded-xl bg-white p-4 shadow-xl">
+      <div role="dialog" aria-label={title} className="flex w-[min(640px,100%)] flex-col gap-3 rounded-xl bg-white p-4 shadow-xl">
         <h2 className="text-lg font-bold">{title}</h2>
         {children}
       </div>
@@ -53,6 +55,7 @@ function ExportDialog() {
     setBusy(true)
     try {
       const ids = scope === 'selection' ? selection : undefined
+      if (format === 'nc') return
       const r = exportData(format, ids, units)
       const path = await window.aa.exportFile(format, r.data, project.name, r.mtl)
       if (path) {
@@ -83,10 +86,11 @@ function ExportDialog() {
       )}
       {format === 'step' && <p className="text-xs text-stone-500">Each part is a solid made of flat facets: exact for flat parts, close for curved ones.</p>}
       {format === 'dxf' && <p className="text-xs text-stone-500">Each part laid flat with its holes, and its grooves as dashed lines, labelled, in rows 1" apart.</p>}
+      {format === 'nc' && <CncPanel project={project} ids={scope === 'selection' ? selection : undefined} />}
       {msg && <p role="status" className="text-sm text-green-800">{msg}</p>}
       <div className="flex justify-end gap-2">
-        <button onClick={close} className="rounded px-3 py-1 hover:bg-stone-100">{msg ? 'Done' : 'Cancel'}</button>
-        <button onClick={() => void go()} disabled={busy || !project.boards.length} className="rounded bg-amber-700 px-4 py-1 font-semibold text-white disabled:opacity-50">{busy ? 'Exporting…' : 'Export…'}</button>
+        <button onClick={close} className="rounded px-3 py-1 hover:bg-stone-100">{msg || format === 'nc' ? 'Done' : 'Cancel'}</button>
+        {format !== 'nc' && <button onClick={() => void go()} disabled={busy || !project.boards.length} className="rounded bg-amber-700 px-4 py-1 font-semibold text-white disabled:opacity-50">{busy ? 'Exporting…' : 'Export…'}</button>}
       </div>
     </Shell>
   )

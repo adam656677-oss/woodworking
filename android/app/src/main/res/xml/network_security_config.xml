@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sync talks to the A&A Woodworking app on the computer over home Wi-Fi (plain http to a local address such as
+     192.168.1.20). Android can't list "any home-network address", so plain http is allowed; nothing else in the
+     app uses http. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

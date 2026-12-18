@@ -367,13 +367,27 @@ export const MASTER_TOPICS: HelpTopic[] = [
     keywords: ['export', 'import', 'stl', 'obj', '3mf', 'glb', 'step', 'dxf', 'csv', 'reference model', '3d print', 'cad', 'millimetres', 'mm', 'png'],
     steps: [
       'To send the design out: open the **3D files** menu and choose **Export…**.',
-      'Pick a **Format**: STL, OBJ, 3MF, glTF, STEP, or DXF flat patterns. Choose all parts or just the selected ones, and the **Units**.',
+      'Pick a **Format**: STL, OBJ, 3MF, glTF, STEP, DXF flat patterns, or G-code for a CNC router. Choose all parts or just the selected ones, and the **Units**.',
       'Press **Export…** and choose where to save.',
       'To bring a model in: open **3D files** and choose **Import reference model…**, pick the file, check **Model units**, then press **Add to the design**.',
       'A reference model shows in grey and counts in the interference and clearance checks. It is not a part, so it is not in the cut list.'
     ],
     tip: 'Other ways out: **Save as CSV** in the cut list, **DXF** and **SVG** under **Pattern** for one part, and **📷 Picture…** for a PNG.',
     labels: ['3D files', 'Export…', 'Format', 'Units', 'Import reference model…', 'Model units', 'Add to the design', 'Save as CSV', 'DXF', 'SVG', 'Pattern', '📷 Picture…']
+  },
+  {
+    id: 'cnc', group: 'Cut list and building', title: 'How do I cut my parts on a CNC router?',
+    summary: 'Turn the design into G-code: each sheet of parts with its holes, pockets, grooves and outlines, ready for the router.',
+    keywords: ['cnc', 'g-code', 'gcode', 'nc', 'toolpath', 'router', 'shapeoko', 'x-carve', 'grbl', 'tabs', 'end mill', 'bit', 'feed'],
+    steps: [
+      'Open the **3D files** menu, choose **Export…**, and pick G-code toolpaths as the **Format**.',
+      'Type your **Bit (flat end mill)** size, **Depth per pass**, **Feed (in/min)** and **Plunge (in/min)** speeds, and your sheet size. Untick **Tabs** to cut parts loose. The app remembers them.',
+      'Check the picture of each sheet with ◀ and ▶. Holes are red, pockets and grooves blue, cut-outs purple, outlines green.',
+      'Press the save button under the picture for each sheet in turn.',
+      'On the router: set zero at the front-left corner of the sheet, on top of the sheet, then run the file. Cut the tabs and sand them flush.'
+    ],
+    tip: 'Cuts the machine can\'t reach from above (joints in an edge, bevels, holes smaller than the bit) are listed under the picture for doing by hand.',
+    labels: ['3D files', 'Export…', 'Format', 'Bit (flat end mill)', 'Depth per pass', 'Feed (in/min)', 'Plunge (in/min)', 'Tabs']
   },
 
   // ---------------------------------------------------------------- More of the Studio
@@ -389,6 +403,34 @@ export const MASTER_TOPICS: HelpTopic[] = [
       'The schedule shows up in Shop Mode and can be printed from **Drawings** → **Extras**. **Start over** clears it.'
     ],
     labels: ['Drawings', 'Extras', 'Finishing School', 'Finishing', 'Finish', 'Lessons', 'Choose a finish', 'Mohawk products', 'Can I put…?', 'My finishing schedule', 'Add a step', 'Start over']
+  },
+  {
+    id: 'plan-library', group: 'More of the Studio', title: 'How do I find a ready-made plan?',
+    summary: 'Search the plan library for something to build, look it over, and open it as your own design.',
+    keywords: ['plan library', 'find a plan', 'search', 'ideas', 'project ideas', 'catalog', 'ready-made', 'beginner', 'weekend'],
+    steps: [
+      'Open **My Plans** and press **Plan library**, or press **📖 Find a plan in the library** on the empty design screen.',
+      'Type what you want to make, or pick a kind of project, a **Skill** level and a **Time**. Tick **Good to build with kids** for family projects.',
+      'Press a plan to see its size, parts, wood and tools.',
+      'Press **Open as a design** to make it your own: change its sizes, check the cut list, and press **Create Build Plan** for drawings and steps.'
+    ],
+    tip: 'Every plan is built by the app itself, so its cut list and joints always match its sizes.',
+    labels: ['My Plans', 'Plan library', '📖 Find a plan in the library', 'Skill', 'Time', 'Good to build with kids', 'Open as a design', 'Create Build Plan']
+  },
+  {
+    id: 'sync', group: 'More of the Studio', title: 'How do I keep projects the same on my computer, iPad and phone?',
+    summary: 'The computer shares its projects over your home Wi-Fi; the iPad and phone join once with a code and then stay in step.',
+    keywords: ['sync', 'synchronize', 'ipad', 'phone', 'tablet', 'android', 'wi-fi', 'wifi', 'devices', 'share projects', 'same projects'],
+    steps: [
+      'On the computer, on the Home screen, press **🔄 Sync devices** and tick **Share projects on home Wi-Fi**. It shows the computer address and a six-digit code.',
+      'If Windows asks whether to allow the app on networks, choose **Private networks**.',
+      'On the iPad or phone (on the same Wi-Fi), open the app, press **🔄 Sync devices**, type the address and the code, and press **Join**.',
+      'Projects saved in the A&A Woodworking folder in Documents show up on the device. Press **Open** beside one to work on it there.',
+      'Saving on the device sends the change to the computer by itself; **Sync now** does it straight away.',
+      'If one project was changed in both places, nothing is lost: the device keeps its version as a copy named after the device.'
+    ],
+    tip: 'A device can be shut out any time with **Remove** on the computer. Nothing goes over the internet.',
+    labels: ['🔄 Sync devices', 'Share projects on home Wi-Fi', 'Private networks', 'Join', 'Open', 'Sync now', 'Remove']
   },
   {
     id: 'plans', group: 'More of the Studio', title: 'How do I bring in a plan I already have?',

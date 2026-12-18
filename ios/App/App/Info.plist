@@ -48,6 +48,13 @@
 	</array>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<true/>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>To sync your projects with the A&amp;A Woodworking app on your computer over your home Wi-Fi.</string>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
 	<key>NSCameraUsageDescription</key>
 	<string>Take photos of leaves, bark, end grain or furniture for the Smart Helpers and the Tree &amp; Wood ID.</string>
 	<key>NSPhotoLibraryUsageDescription</key>

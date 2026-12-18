@@ -11,6 +11,8 @@ import type { ProjectPackage } from '../family/package'
 import type { Wood } from '../model/types'
 import { answerJson, buildRequest, DEFAULT_MODEL, statusError, UNREADABLE, type Task } from '../smart/request'
 import { indexedKv, type Kv } from './kv'
+import { createDeviceSync, nativeFetch } from './deviceSync'
+import type { Fetch } from '../sync/lan'
 
 export const WEB_VERSION = '1.1.0-web'
 
@@ -107,7 +109,7 @@ const WOOD_PREFIX = 'wood:model:'
 const woodKey = () => `${WOOD_PREFIX}${WOOD_MODEL.name}`
 let woodProgress: ((done: number, total: number) => void) | undefined
 
-export type WebDeps = { kv?: Kv; fetch?: typeof fetch; aiBase?: string }
+export type WebDeps = { kv?: Kv; fetch?: typeof fetch; aiBase?: string; syncFetch?: Fetch; device?: string }
 
 export function createWebApi(deps: WebDeps = {}): AaApi {
   const kv = deps.kv ?? indexedKv()
@@ -117,6 +119,12 @@ export function createWebApi(deps: WebDeps = {}): AaApi {
   let dirty = false
   if (typeof window !== 'undefined') window.addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); e.returnValue = '' } })
   let wake: { release(): Promise<void> } | null = null
+  const sync = createDeviceSync({ kv, fetch: deps.syncFetch ?? (inNativeApp() ? nativeFetch() : (url, init) => fetchFn(url, init)), ...(deps.device ? { device: deps.device } : {}) })
+  if (typeof document !== 'undefined') {
+    // Catch up whenever the app comes back to the front, and shortly after it starts.
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') sync.soon(500) })
+    if (!deps.kv) sync.soon(2000)
+  }
 
   const profiles = async () => (await kv.get<{ active: string; profiles: { id: string; name: string }[] }>('kids:profiles')) ?? { active: 'main', profiles: [{ id: 'main', name: 'Me' }] }
   const progressOf = async (id: string) => { const p = await kv.get(`kids:progress:${id}`); return isProgress(p) ? p : newProgress() }
@@ -137,6 +145,7 @@ export function createWebApi(deps: WebDeps = {}): AaApi {
     const h = handles.get(path)
     if (h) { const w = await h.createWritable(); await w.write(text); await w.close() }
     await kv.set(`project:${path}`, { text, saved: Date.now() })
+    sync.saved(path)
   }
 
   const api: AaApi = {
@@ -155,6 +164,9 @@ export function createWebApi(deps: WebDeps = {}): AaApi {
     },
     saveProject: async (path, text) => saveProjectText(path, text),
     saveAs: async (text, suggestedName) => {
+      // Joined to a computer: new projects go into the synced ones, and on to the computer.
+      const synced = await sync.savePath(suggestedName)
+      if (synced) { await saveProjectText(synced, text); return synced }
       const name = withExt(safeName(suggestedName), 'aaw')
       const picker = (globalThis as unknown as { showSaveFilePicker?: SavePicker }).showSaveFilePicker
       if (picker) {
@@ -171,6 +183,14 @@ export function createWebApi(deps: WebDeps = {}): AaApi {
       download(name, text, 'application/json')
       return path
     },
+    syncStatus: () => sync.status(),
+    syncJoin: (address, code) => sync.join(address, code),
+    syncNow: () => sync.syncNow(),
+    syncLeave: () => sync.leave(),
+    syncProjects: () => sync.projects(),
+    syncOpen: name => sync.openProject(name),
+    editing: path => sync.opened(path),
+
     writeAutosave: (path, text) => kv.set(`autosave:${path ?? 'untitled'}`, text),
     readUntitledAutosave: async () => (await kv.get<string>('autosave:untitled')) ?? null,
     deleteAutosave: path => kv.del(`autosave:${path ?? 'untitled'}`),
@@ -241,7 +261,7 @@ export function createWebApi(deps: WebDeps = {}): AaApi {
     backup: async () => {
       const keys = await kv.keys()
       const entries: Record<string, unknown> = {}
-      for (const k of keys) if (k !== 'smart:key' && !k.startsWith(WOOD_PREFIX)) entries[k] = await kv.get(k)
+      for (const k of keys) if (k !== 'smart:key' && k !== 'sync:join' && !k.startsWith(WOOD_PREFIX)) entries[k] = await kv.get(k)
       const day = new Date().toISOString().slice(0, 10)
       const name = `A&A Woodworking backup ${day}.aawebbackup`
       download(name, await gzip(JSON.stringify({ format: 'aa-web-backup', version: 1, entries })))
@@ -254,7 +274,7 @@ export function createWebApi(deps: WebDeps = {}): AaApi {
       let b: { format?: string; entries?: Record<string, unknown> }
       try { b = JSON.parse(await gunzip(f)) } catch { b = {} }
       if (b.format !== 'aa-web-backup' || !b.entries || typeof b.entries !== 'object') throw new Error("That file isn't a backup from the web version.")
-      for (const k of await kv.keys()) if (k !== 'smart:key') await kv.del(k)
+      for (const k of await kv.keys()) if (k !== 'smart:key' && k !== 'sync:join') await kv.del(k)
       for (const [k, v] of Object.entries(b.entries)) await kv.set(k, v)
       return { files: Object.keys(b.entries).length, keptUser: null, keptDocs: null }
     },
