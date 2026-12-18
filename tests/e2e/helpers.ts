@@ -121,3 +121,27 @@ export async function openKidsWood(win: Page) {
   await win.getByRole('button', { name: '🪵 Make it from wood' }).click()
   await win.getByRole('button', { name: 'Add board', exact: true }).waitFor()
 }
+
+/**
+ * Click a toolbar button, or open a toolbar menu ("Checks ▾"), wherever it is: on the row, or in its group's "⋯"
+ * menu when the row is too narrow for everything (a folded menu's items are then in the "⋯" menu, under its name).
+ */
+export async function tool(win: Page, name: string) {
+  const bar = win.getByRole('navigation', { name: 'Toolbar', exact: true })
+  await expect(bar).toBeVisible()
+  const direct = bar.getByRole('button', { name, exact: true })
+  if (await direct.isVisible()) return direct.click()
+  const menu = name.endsWith(' ▾') ? name.slice(0, -2) : null
+  for (const more of await bar.getByRole('button', { name: /^More / }).all()) {
+    await more.click()
+    const list = win.getByRole('menu')
+    await list.waitFor()
+    if (menu ? await list.getByText(menu, { exact: true }).count() : await list.getByRole('menuitem', { name, exact: true }).count()) {
+      if (!menu) await list.getByRole('menuitem', { name, exact: true }).click()
+      return
+    }
+    await win.keyboard.press('Escape')
+    await list.waitFor({ state: 'detached' })
+  }
+  throw new Error(`No toolbar command "${name}"`)
+}

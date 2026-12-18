@@ -1,5 +1,5 @@
 import { expect, test as base, type ElectronApplication, type Page } from '@playwright/test'
-import { enterMasterShop, kill, launch, newDirs, openKidsWood } from './helpers'
+import { enterMasterShop, kill, launch, newDirs, openKidsWood, tool } from './helpers'
 
 const test = base.extend<{ workspace: { app: ElectronApplication; win: Page } }>({
   workspace: async ({}, use) => {
@@ -42,7 +42,7 @@ test('Inspector keyboard navigation and toolbar requests expose their controls',
   await properties.press('ArrowRight')
   await expect(inspector.getByRole('tab', { name: 'Template', exact: true })).toBeFocused()
   await expect(inspector.getByRole('tabpanel')).toContainText('This project has no live template')
-  await win.getByRole('button', { name: 'Checks ▾', exact: true }).click()
+  await tool(win, 'Checks ▾')
   await win.getByRole('menuitem', { name: 'Interference', exact: true }).click()
   await expect(inspector.getByRole('tab', { name: 'Checks', exact: true })).toHaveAttribute('aria-selected', 'true')
   await expect(inspector.getByRole('button', { name: 'Check for interference' })).toBeVisible()

@@ -1,6 +1,6 @@
 import { createServer, type Server } from 'node:http'
 import { expect, test } from '@playwright/test'
-import { enterMasterShop, kill, launch, newDirs } from './helpers'
+import { enterMasterShop, kill, launch, newDirs, tool } from './helpers'
 
 // A stand-in for the online service: the design chat's helper adds a kick board.
 let server: Server
@@ -65,7 +65,7 @@ test('design chat: build a bookshelf in words, change it, undo, and ask the onli
     await expect(messages).toContainText('API key')
     expect(sent).toHaveLength(0)
 
-    await win.getByRole('button', { name: '✨ Helpers ▾' }).click()
+    await tool(win, '✨ Helpers ▾')
     await win.getByRole('menuitem', { name: 'Settings…' }).click()
     const st = win.getByRole('dialog', { name: 'Smart Helpers settings' })
     await st.getByLabel('API key').fill('sk-ant-test-0123456789abcdef')
@@ -84,7 +84,7 @@ test('design chat: build a bookshelf in words, change it, undo, and ask the onli
     // The design chat is in the Helpers menu too, and closes.
     await chat.getByRole('button', { name: 'Close design chat' }).click()
     await expect(chat).toHaveCount(0)
-    await win.getByRole('button', { name: '✨ Helpers ▾' }).click()
+    await tool(win, '✨ Helpers ▾')
     await win.getByRole('menuitem', { name: '💬 Design chat' }).click()
     await expect(win.getByRole('complementary', { name: 'Design chat' })).toBeVisible()
   } finally { await kill(app) }

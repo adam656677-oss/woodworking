@@ -209,6 +209,21 @@ export const TOOLBAR_LAYOUT: ToolbarSection[] = [
   { group: 'Output', entries: [{ id: 'cut-list', accent: true }, { id: 'drawings' }, { id: 'shop-mode', strong: true }] }
 ]
 
+/** A toolbar entry's key: its command id, or `menu:` and the menu's name. */
+export const entryKey = (e: ToolbarEntry): string => ('menu' in e ? `menu:${e.menu}` : e.id)
+
+/**
+ * When the toolbar is too narrow for one row, entries fold into their group's "⋯" (more) menu in this order (least
+ * used first). Entries not listed always stay on the row.
+ */
+export const TOOLBAR_FOLD_ORDER: string[] = [
+  'show-all', 'ungroup', 'isolate', 'group', 'finish', 'woods',
+  'menu:3D files', 'menu:Share', 'save-as',
+  'shop-tools', 'menu:Checks', 'pictures', 'menu:✨ Helpers', 'library', 'joint-designer',
+  'menu:Rotate 90°', 'menu:Align', 'menu:Mirror', 'fit', 'view-side', 'view-top',
+  'redo', 'measure', 'duplicate', 'open'
+]
+
 /** The Simple Designer for kids: the same commands, fewer of them. */
 export const KIDS_TOOLBAR: ToolbarSection[] = [
   { group: 'File', entries: [{ id: 'new-blank', name: 'New' }, { id: 'open' }, { id: 'save' }, { id: 'save-as' }, { id: 'undo' }, { id: 'redo' }] },

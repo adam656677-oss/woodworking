@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { enterMasterShop, kill, launch, newDirs, stubOpenDialog, stubSaveDialog } from './helpers'
+import { enterMasterShop, kill, launch, newDirs, stubOpenDialog, stubSaveDialog, tool } from './helpers'
 
 const SHOTS = process.env.AA_SHOTS
 const shot = async (win: Page, name: string) => { if (SHOTS) await win.screenshot({ path: `${SHOTS}/${name}.png` }) }
@@ -27,7 +27,7 @@ test('export a bookshelf as STL; bring in a STEP cube as a reference and the int
     await win.getByRole('button', { name: 'Bookshelf', exact: true }).click()
     const stl = join(dirs.docs, 'shelf.stl')
     await stubSaveDialog(app, stl)
-    await win.getByRole('button', { name: '3D files ▾' }).click()
+    await tool(win, '3D files ▾')
     await win.getByRole('menuitem', { name: 'Export…' }).click()
     const dlg = win.getByRole('dialog', { name: 'Export' })
     await dlg.getByRole('button', { name: 'Export…' }).click()
@@ -45,7 +45,7 @@ test('export a bookshelf as STL; bring in a STEP cube as a reference and the int
     const step = join(dirs.docs, 'cube.step')
     writeFileSync(step, stepCube())
     await stubOpenDialog(app, step)
-    await win.getByRole('button', { name: '3D files ▾' }).click()
+    await tool(win, '3D files ▾')
     await win.getByRole('menuitem', { name: 'Import reference model…' }).click()
     const imp = win.getByRole('dialog', { name: 'Import a reference model' })
     await expect(imp).toContainText("The file says it's in inches")
@@ -61,7 +61,7 @@ test('export a bookshelf as STL; bring in a STEP cube as a reference and the int
       await box.press('Enter')
     }
     await shot(win, 'model')
-    await win.getByRole('button', { name: 'Checks ▾' }).click()
+    await tool(win, 'Checks ▾')
     await win.getByRole('menuitem', { name: 'Interference' }).click()
     await win.getByRole('button', { name: 'Check for interference' }).click()
     await expect(win.getByRole('list', { name: 'Interferences' })).toContainText(/Shelf and cube run into each other/, { timeout: 30_000 })

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { cutListRows, enterMasterShop, kill, launch, newDirs, part, selectInspectorTab, startTemplate, typeInches } from './helpers'
+import { cutListRows, enterMasterShop, kill, launch, newDirs, part, selectInspectorTab, startTemplate, typeInches, tool } from './helpers'
 
 const SHOTS = process.env.AA_SHOTS
 const shot = async (win: Page, name: string) => { if (SHOTS) await win.screenshot({ path: `${SHOTS}/${name}.png` }) }
@@ -24,7 +24,7 @@ test('group a drawer, make two linked copies, change one part: all three follow;
     await blankWith(win, ['Front', 'Side', 'Bottom'])
     await part(win, 'Front').click()
     await part(win, 'Bottom').click({ modifiers: ['Shift'] })
-    await win.getByRole('button', { name: 'Group', exact: true }).click()
+    await tool(win, 'Group')
     const dialog = win.getByRole('dialog', { name: 'Name the group' })
     await dialog.getByLabel('Group name').fill('Drawer')
     await dialog.getByRole('button', { name: 'Group' }).click()
@@ -45,11 +45,18 @@ test('group a drawer, make two linked copies, change one part: all three follow;
     await win.getByRole('button', { name: 'Hide Drawer' }).first().click()
     await expect(win.getByRole('button', { name: 'Show Drawer' })).toHaveCount(1)
     await win.getByRole('button', { name: 'Group Drawer' }).nth(1).click()
-    await win.getByRole('button', { name: 'Isolate' }).click()
+    await tool(win, 'Isolate')
     await shot(win, 'isolated')
-    await win.getByRole('button', { name: 'Show all' }).click()
+    await tool(win, 'Show all')
     await expect(win.getByRole('button', { name: 'Show Drawer' })).toHaveCount(0)
-    await expect(win.getByRole('button', { name: 'Show all' })).toBeDisabled()
+    // Show all is in Modify's "⋯" menu when the row is folded; either way it is off now.
+    const showAll = win.getByRole('button', { name: 'Show all', exact: true })
+    if (await showAll.isVisible()) await expect(showAll).toBeDisabled()
+    else {
+      await win.getByRole('button', { name: 'More Modify', exact: true }).click()
+      await expect(win.getByRole('menuitem', { name: 'Show all', exact: true })).toBeDisabled()
+      await win.keyboard.press('Escape')
+    }
   } finally {
     kill(app)
   }

@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { enterMasterShop, kill, launch, newDirs, stubSaveDialog } from './helpers'
+import { enterMasterShop, kill, launch, newDirs, stubSaveDialog, tool } from './helpers'
 
 const SHOTS = process.env.AA_SHOTS
 const shot = async (win: Page, name: string) => { if (SHOTS) await win.screenshot({ path: `${SHOTS}/${name}.png` }) }
@@ -12,7 +12,7 @@ test('a bookshelf becomes CNC G-code: sheets previewed, settings kept, a file in
   try {
     await enterMasterShop(win)
     await win.getByRole('button', { name: 'Bookshelf', exact: true }).click()
-    await win.getByRole('button', { name: '3D files ▾' }).click()
+    await tool(win, '3D files ▾')
     await win.getByRole('menuitem', { name: 'Export…' }).click()
     const dlg = win.getByRole('dialog', { name: 'Export' })
     await dlg.getByRole('combobox', { name: 'Format' }).selectOption('nc')

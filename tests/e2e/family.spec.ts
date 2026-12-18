@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { expect, test, type Page } from '@playwright/test'
-import { enterMasterShop, kill, launch, newDirs, stubOpenDialog, stubSaveDialog } from './helpers'
+import { enterMasterShop, kill, launch, newDirs, stubOpenDialog, stubSaveDialog, tool } from './helpers'
 
 const SHOTS = process.env.AA_SHOTS
 const shot = async (win: Page, name: string) => { if (SHOTS) await win.screenshot({ path: `${SHOTS}/${name}.png` }) }
@@ -59,7 +59,7 @@ test('family: a second child with their own progress; back up, change, restore; 
     await win.getByRole('button', { name: 'Bookshelf', exact: true }).click()
     const pkg = join(dirs.docs, 'shelf.aapkg')
     await stubSaveDialog(app, pkg)
-    await win.getByRole('button', { name: 'Share ▾' }).click()
+    await tool(win, 'Share ▾')
     await win.getByRole('menuitem', { name: 'Share this project…' }).click()
     const dlg = win.getByRole('dialog', { name: 'Share this project' })
     await dlg.getByLabel('From').fill('Adam')
@@ -70,7 +70,7 @@ test('family: a second child with their own progress; back up, change, restore; 
     await win.getByRole('button', { name: 'New ▾' }).click()
     await win.getByRole('menuitem', { name: 'Blank project' }).click()
     await stubOpenDialog(app, pkg)
-    await win.getByRole('button', { name: 'Share ▾' }).click()
+    await tool(win, 'Share ▾')
     await win.getByRole('menuitem', { name: 'Open a shared project…' }).click()
     await expect(win.getByRole('status').filter({ hasText: 'Try it in oak' })).toBeVisible()
     await expect(win.getByText('PARTS (8)')).toBeVisible()

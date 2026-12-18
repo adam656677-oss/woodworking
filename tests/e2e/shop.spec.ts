@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { enterMasterShop, kill, launch, newDirs, startTemplate } from './helpers'
+import { enterMasterShop, kill, launch, newDirs, startTemplate, tool } from './helpers'
 
 const SHOTS = process.env.AA_SHOTS
 const shot = async (win: Page, name: string) => { if (SHOTS) await win.screenshot({ path: `${SHOTS}/${name}.png` }) }
@@ -49,7 +49,7 @@ test('2. a reference picture in 3D: add it, scale it from two points', async () 
     await startTemplate(win, 'Box')
     await win.getByRole('button', { name: 'New ▾' }).click()
     await win.getByRole('menuitem', { name: 'Blank project' }).click()
-    await win.getByRole('button', { name: '🖼 Pictures' }).click()
+    await tool(win, '🖼 Pictures')
     const panel = win.getByRole('region', { name: 'Pictures' })
     await panel.getByLabel('Add picture').setInputFiles(picture(dirs.docs))
     const row = panel.getByRole('listitem', { name: 'Picture chair' })

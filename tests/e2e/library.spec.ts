@@ -4,7 +4,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { serialize } from '../../src/model/fileFormat'
 import { emptyProject } from '../../src/model/woods'
 import { butt, makeBoard, ORIENT } from '../../src/templates/place'
-import { enterMasterShop, kill, launch, newDirs, stubOpenDialog } from './helpers'
+import { enterMasterShop, kill, launch, newDirs, stubOpenDialog, tool } from './helpers'
 
 const SHOTS = process.env.AA_SHOTS
 const shot = async (win: Page, name: string) => { if (SHOTS) await win.screenshot({ path: `${SHOTS}/${name}.png` }) }
@@ -21,7 +21,7 @@ test('Library: a species page; a 36" pine shelf warns about sag and opens the ca
   const { app, win } = await launch(dirs)
   try {
     await enterMasterShop(win)
-    await win.getByRole('button', { name: 'Library', exact: true }).click()
+    await tool(win, 'Library')
     await win.getByLabel('Search species').fill('walnut')
     await win.getByRole('list', { name: 'Species list' }).getByText('Black walnut').click()
     await expect(win.getByRole('article', { name: 'Black walnut' })).toContainText('1010 lbf')
@@ -29,7 +29,7 @@ test('Library: a species page; a 36" pine shelf warns about sag and opens the ca
     await win.getByRole('button', { name: '← Back' }).click()
 
     await stubOpenDialog(app, file)
-    await win.getByRole('button', { name: 'Open', exact: true }).click()
+    await tool(win, 'Open')
     const warn = win.getByRole('region', { name: 'Warnings' })
     await expect(warn).toContainText('Sag: loaded with books, Shelf (36" span)')
     await shot(win, 'sag-warning')

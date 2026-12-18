@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { copyFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { cutListRows, enterMasterShop, kill, launch, newDirs, part, stubOpenDialog, typeInches } from './helpers'
+import { cutListRows, enterMasterShop, kill, launch, newDirs, part, stubOpenDialog, typeInches, tool } from './helpers'
 
 // A full kitchen (tests/fixtures/kitchen.aaw: 16 cabinets, ~350 parts) in the real app: it opens, the 3D view stays a
 // sane size to draw, and changing one dimension updates the cut list in good time. Budgets are generous because CI
@@ -68,7 +68,7 @@ test('a full kitchen opens, edits one dimension and the cut list follows, quickl
     await enterMasterShop(win)
     await stubOpenDialog(app, file)
     const t0 = Date.now()
-    await win.getByRole('button', { name: 'Open', exact: true }).click()
+    await tool(win, 'Open')
     await expect(win).toHaveTitle('A&A Woodworking Studio — kitchen', { timeout: 60_000 })
     await frames(win, 2)
     const openMs = Date.now() - t0

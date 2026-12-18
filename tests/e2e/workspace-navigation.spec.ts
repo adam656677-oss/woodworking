@@ -14,10 +14,11 @@ test('workspace destinations do not shadow resource actions and menus retain key
     await workspace.getByRole('link', { name: 'Dashboard', exact: true }).click()
     await expect(win.getByRole('heading', { name: 'Workshop resources', exact: true })).toBeVisible()
     await enterMasterShop(win)
-    await expect(win.getByRole('button', { name: 'Library', exact: true })).toHaveCount(1)
-    await expect(workspace.getByRole('link', { name: 'Library', exact: true })).toHaveCount(1)
     const toolbar = win.getByRole('navigation', { name: 'Toolbar', exact: true })
-    for (const name of ['New ▾', 'Checks ▾']) {
+    // The toolbar's Library button (on the row, or folded into Create's "⋯" menu) and the workspace link are separate.
+    await expect(toolbar.getByRole('button', { name: 'Library', exact: true }).or(toolbar.getByRole('button', { name: 'More Create', exact: true }))).toHaveCount(1)
+    await expect(workspace.getByRole('link', { name: 'Library', exact: true })).toHaveCount(1)
+    for (const name of ['New ▾', 'More Inspect']) {
       const trigger = toolbar.getByRole('button', { name, exact: true })
       await trigger.focus()
       await trigger.press('ArrowDown')

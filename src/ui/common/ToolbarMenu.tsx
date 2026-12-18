@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 
 /** Accessible dropdown with keyboard navigation and a stable trigger name. */
-export function ToolbarMenu({ label, title, children }: { label: string; title?: string; children: (close: () => void) => ReactNode }) {
+export function ToolbarMenu({ label, title, ariaLabel, children }: { label: string; title?: string; /** A name for screen readers when the label is only a symbol. */ ariaLabel?: string; children: (close: () => void) => ReactNode }) {
   const [open, setOpen] = useState(false)
   // Placed on the screen, not inside the toolbar, so a toolbar that scrolls sideways (on a phone) doesn't cut it off.
   const [at, setAt] = useState<{ left: number; top: number } | null>(null)
@@ -34,7 +34,7 @@ export function ToolbarMenu({ label, title, children }: { label: string; title?:
     }} onKeyDown={event => {
       if (open && event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); close() }
     }}>
-      <button ref={trigger} type="button" title={title} id={`${id}-trigger`} aria-haspopup="menu" aria-expanded={open} aria-controls={open ? id : undefined}
+      <button ref={trigger} type="button" title={title} aria-label={ariaLabel} id={`${id}-trigger`} aria-haspopup="menu" aria-expanded={open} aria-controls={open ? id : undefined}
         className="rounded px-1.5 py-1 text-[13px] leading-5 hover:bg-stone-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-700"
         onClick={() => { lastFirst.current = false; setOpen(value => !value) }}
         onKeyDown={event => {
@@ -46,7 +46,7 @@ export function ToolbarMenu({ label, title, children }: { label: string; title?:
             const available = items()
             available[lastFirst.current ? available.length - 1 : 0]?.focus()
           } else setOpen(true)
-        }}>{label} <span>▾</span></button>
+        }}>{ariaLabel ? label : <>{label} <span>▾</span></>}</button>
       {open && <div ref={menu} id={id} role="menu" aria-labelledby={`${id}-trigger`} tabIndex={-1}
         style={at ? { left: at.left, top: at.top } : undefined}
         className="fixed z-40 flex max-h-[70vh] min-w-40 flex-col overflow-y-auto rounded border border-stone-300 bg-white py-1 shadow-lg"

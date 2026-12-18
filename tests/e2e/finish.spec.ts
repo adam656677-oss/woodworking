@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { enterMasterShop, kill, launch, newDirs } from './helpers'
+import { enterMasterShop, kill, launch, newDirs, tool } from './helpers'
 
 const SHOTS = process.env.AA_SHOTS
 const shot = async (win: Page, name: string) => { if (SHOTS) await win.screenshot({ path: `${SHOTS}/${name}.png` }) }
@@ -9,7 +9,7 @@ test('Finishing School: a waterborne schedule for the bookshelf shows in Shop Mo
   try {
     await enterMasterShop(win)
     await win.getByRole('button', { name: 'Bookshelf', exact: true }).click()
-    await win.getByRole('button', { name: 'Finish', exact: true }).click()
+    await tool(win, 'Finish')
     await expect(win.getByRole('heading', { name: 'Finishing School' })).toBeVisible()
     await win.getByRole('button', { name: /^Waterborne/ }).click()
     const steps = win.getByRole('list', { name: 'Finishing steps' })

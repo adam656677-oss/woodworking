@@ -118,7 +118,7 @@ export function viewsSheet(c: Ctx): Sheet {
   const room = (r: typeof above) => Math.min(r.w, r.h)
   const iso = room(beside) > room(above) ? beside : above
   if (iso.w > 1.4 && iso.h > 1.2) {
-    const l = viewLines(p, VIEWS.iso, { hidden: false, solids: c.solids })
+    const l = picture(p, c.solids)
     body += fitted(l, { ...iso, h: iso.h - 0.25 }).svg + label(iso.x + iso.w / 2, iso.y + iso.h, 'PICTURE', 'not to scale')
   }
   return sheet(c, 'Front, top and side views', scaleText(s), body)
@@ -305,12 +305,30 @@ export function drawingSheets(p: Project, set: DrawingSet, opts: SheetOpts, numb
   return out
 }
 
+/**
+ * The design's picture (iso, no hidden lines), drawn once per plan: the views sheet and the cover show the same
+ * one, and it is one of the slowest drawings in a large plan.
+ */
+let shared: WeakMap<Project, Lines> | null = null
+function picture(p: Project, solids: Map<string, THREE.BufferGeometry>): Lines {
+  let l = shared?.get(p)
+  if (!l) { l = viewLines(p, VIEWS.iso, { hidden: false, solids }); shared?.set(p, l) }
+  return l
+}
+/** Runs `make` with pictures shared between the sheets it draws (the project must not change meanwhile). */
+export function sharingPictures<T>(make: () => T): T {
+  const before = shared
+  shared = before ?? new WeakMap()
+  try { return make() } finally { shared = before }
+}
+
 /** The packet's first page: the picture, overall size and what's in the packet. */
 export function coverSheet(p: Project, opts: SheetOpts, contents: string[], sheetNo: string): Sheet {
   const A = drawArea(opts.paper)
-  const solids = localSolids(p)
-  const l = viewLines(p, VIEWS.iso, { hidden: false, solids })
-  for (const g of solids.values()) g.dispose()
+  const l = shared?.get(p) ?? (() => {
+    const solids = localSolids(p)
+    try { return viewLines(p, VIEWS.iso, { hidden: false, solids }) } finally { for (const g of solids.values()) g.dispose() }
+  })()
   const picW = A.w * 0.6
   let body = fitted(l, { x: A.x + 0.3, y: A.y + 0.3, w: picW - 0.6, h: A.h - 0.6 }).svg
   const xs = p.boards.map(worldBox)

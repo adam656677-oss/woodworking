@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { expect, test, type Page } from '@playwright/test'
-import { enterMasterShop, kill, launch, newDirs } from './helpers'
+import { enterMasterShop, kill, launch, newDirs, tool } from './helpers'
 
 const SHOTS = process.env.AA_SHOTS
 const shot = async (win: Page, name: string) => { if (SHOTS) await win.screenshot({ path: `${SHOTS}/${name}.png` }) }
@@ -33,7 +33,7 @@ test('Shop Tools: every calculator answers; a journal entry with a photo; hinges
     // A bookshelf with a pair of doors: then the journal and the inventory.
     await enterMasterShop(win)
     await win.getByRole('button', { name: 'Bookshelf', exact: true }).click()
-    await win.getByRole('button', { name: 'Shop tools' }).click()
+    await tool(win, 'Shop tools')
     await win.getByRole('tab', { name: 'Shop journal' }).click()
     await win.getByLabel('Notes').fill('Cut the sides and dadoes')
     await win.getByLabel('Minutes').fill('90')
@@ -49,7 +49,7 @@ test('Shop Tools: every calculator answers; a journal entry with a photo; hinges
     await win.getByRole('button', { name: 'Add finish' }).click()
     await expect(win.getByRole('region', { name: 'Finishes on hand' })).toContainText('Shellac (dewaxed)')
     await win.getByRole('button', { name: '← Back' }).click()
-    await win.getByRole('button', { name: 'Finish', exact: true }).click()
+    await tool(win, 'Finish')
     await win.getByRole('button', { name: /^Shellac/ }).click()
     await win.getByRole('button', { name: '← Back' }).click()
     await win.getByRole('button', { name: 'Cut List' }).click()
@@ -87,7 +87,7 @@ test('Shop Tools: the stock list survives the Inventory tab; the timer logs its 
     await enterMasterShop(win)
     await win.getByRole('button', { name: 'Bookshelf', exact: true }).click()
     await win.clock.install()
-    await win.getByRole('button', { name: 'Shop tools' }).click()
+    await tool(win, 'Shop tools')
     await win.getByRole('tab', { name: 'Shop journal' }).click()
     await win.getByRole('button', { name: 'Start timer' }).click()
     await win.getByRole('tab', { name: 'Calculators' }).click()
