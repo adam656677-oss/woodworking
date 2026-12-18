@@ -1,7 +1,7 @@
 """Build the offline photo ID model for Tree & Wood ID.
 
 Downloads BioCLIP (Imageomics, MIT licence) from Hugging Face, and writes:
-  out/wood-id/wood-id-<name>.onnx   the picture half, int8, for the app to download once
+  out/wood-id/wood-id-<name>.onnx   the picture half, mostly int8, for the app to download once
   src/identify/model/labels.json    what each Library wood "looks like" to the model (the text half, worked out here)
 and prints the name, size and SHA-256 to put in src/identify/model/info.ts.
 
@@ -23,10 +23,11 @@ import onnx
 import onnxruntime as ort
 import open_clip
 import torch
+from onnx import TensorProto, helper, numpy_helper
 from onnxruntime.quantization import QuantType, quantize_dynamic
 
 ROOT = Path(__file__).resolve().parent.parent
-NAME = 'bioclip-b16-int8-v1'
+NAME = 'bioclip-b16-mixed-v1'
 HUB = 'hf-hub:imageomics/bioclip'
 OUT = ROOT / 'out' / 'wood-id'
 
@@ -60,7 +61,40 @@ class Visual(torch.nn.Module):
         return self.model.encode_image(pixel_values)
 
 
+def shrink(full, small):
+    """int8 weights (one scale per output channel), except each block's second MLP layer, kept as float16.
+
+    Those layers take the GELU output, whose few very large values int8 can't hold: tested on 228 held-out iNaturalist
+    photos of Library trees, all-int8 dropped first-pick accuracy from 64% to 60-62% and top-3 from 87% to 81-84%;
+    this mix gets 64% / 85% for 116 MB instead of 87 MB (the full float32 file is 345 MB)."""
+    m = onnx.load(str(full), load_external_data=False)
+    weights = {i.name for i in m.graph.initializer}
+    keep = [n.name for n in m.graph.node if n.op_type == 'MatMul' and 'mlp/c_proj' in n.name and weights & set(n.input)]
+    quantize_dynamic(str(full), str(small), weight_type=QuantType.QInt8, per_channel=True, nodes_to_exclude=keep)
+    m = onnx.load(str(small))
+    inits = {i.name: i for i in m.graph.initializer}
+    casts = []
+    for n in m.graph.node:
+        if n.name not in keep:
+            continue
+        for x in n.input:
+            if x in inits and inits[x].data_type == TensorProto.FLOAT:
+                half = numpy_helper.from_array(numpy_helper.to_array(inits[x]).astype(np.float16), f'{x}_fp16')
+                m.graph.initializer.remove(inits[x])
+                m.graph.initializer.append(half)
+                casts.append(helper.make_node('Cast', [half.name], [x], to=TensorProto.FLOAT, name=f'{x}_cast'))
+    if len(casts) != 12:
+        sys.exit(f'Expected 12 MLP layers to keep, found {len(casts)}.')
+    for c in casts:
+        m.graph.node.insert(0, c)
+    onnx.save(m, str(small))
+
+
 def main():
+    # open_clip falls back to random weights (with only a log line) when the download fails, which would make a
+    # model that runs but knows nothing. Fetch the weights first so a failed download stops the build.
+    from huggingface_hub import hf_hub_download
+    hf_hub_download(HUB.removeprefix('hf-hub:'), 'open_clip_pytorch_model.bin')
     model, _, preprocess = open_clip.create_model_and_transforms(HUB)
     tokenizer = open_clip.get_tokenizer(HUB)
     model.eval()
@@ -82,7 +116,7 @@ def main():
     torch.onnx.export(Visual(model), torch.randn(1, 3, 224, 224), str(full), input_names=['pixel_values'],
                       output_names=['image_embeds'], opset_version=17, dynamo=False)
     small = OUT / f'wood-id-{NAME}.onnx'
-    quantize_dynamic(str(full), str(small), weight_type=QuantType.QInt8)
+    shrink(full, small)
     onnx.checker.check_model(str(small))
 
     # Check: the int8 file should point the same way as the full model for real-looking input.
@@ -92,7 +126,7 @@ def main():
         ref = model.encode_image(torch.from_numpy(x)).numpy()[0]
     got = ort.InferenceSession(str(small)).run(None, {'pixel_values': x})[0][0]
     cos = float(ref @ got / np.linalg.norm(ref) / np.linalg.norm(got))
-    print(f'int8 vs full model: cosine {cos:.4f}')
+    print(f'small vs full model: cosine {cos:.4f}')
     if cos < 0.97:
         sys.exit('The int8 model drifted too far from the full one.')
 

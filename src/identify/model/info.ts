@@ -17,10 +17,10 @@ export type WoodModelInfo = {
 }
 
 export const WOOD_MODEL: WoodModelInfo = {
-  name: '',
-  urls: [],
-  sha256: '',
-  bytes: 0,
+  name: 'bioclip-b16-mixed-v1',
+  urls: ['https://huggingface.co/adam6566/aa-wood-id/resolve/main/wood-id-bioclip-b16-mixed-v1.onnx'],
+  sha256: '1a4fc6a0dbfd03407ebb8c7154914cbb7f7e3919f9221fe39b32e158d71caef7',
+  bytes: 115940819,
   size: 224,
   mean: [0.48145466, 0.4578275, 0.40821073],
   std: [0.26862954, 0.26130258, 0.27577711]
