@@ -4,6 +4,25 @@ const { join, resolve } = require('node:path')
 const { tmpdir } = require('node:os')
 const { spawnSync } = require('node:child_process')
 
+// The toolbar folds less-used buttons into "More" menus on narrow windows (CI windows are 1024 wide),
+// so reach a toolbar button directly when it shows and through those menus when it doesn't.
+async function tool(win, name) {
+  const bar = win.getByRole('navigation', { name: 'Toolbar', exact: true })
+  await expect(bar).toBeVisible()
+  const direct = bar.getByRole('button', { name, exact: true })
+  if (await direct.isVisible()) return direct.click()
+  for (const more of await bar.getByRole('button', { name: /^More / }).all()) {
+    await more.click()
+    const list = win.getByRole('menu')
+    await list.waitFor()
+    const item = list.getByRole('menuitem', { name, exact: true })
+    if (await item.count()) return item.click()
+    await win.keyboard.press('Escape')
+    await list.waitFor({ state: 'detached' })
+  }
+  throw new Error(`Toolbar button not found: ${name}`)
+}
+
 async function main() {
   const executablePath = process.env.AA_INSTALLED_EXE
   if (!executablePath || !fs.existsSync(executablePath)) throw new Error('Installed executable required')
@@ -33,7 +52,7 @@ async function main() {
     const names = (await parts.textContent()) ?? ""
     await win.screenshot({ path: join(output, 'designer.png') })
     await app.evaluate(({ dialog }, filePath) => { dialog.showSaveDialog = async () => ({ canceled: false, filePath }) }, project)
-    await win.getByRole('button', { name: 'Save', exact: true }).click()
+    await tool(win, 'Save')
     await expect.poll(() => fs.existsSync(project)).toBe(true)
     await win.getByRole('button', { name: 'Create Build Plan', exact: true }).click()
     const preview = win.getByRole('dialog', { name: 'Build plan preview' })
@@ -51,7 +70,7 @@ async function main() {
     win = await launch()
     await win.getByRole('button', { name: /Master Shop/ }).click()
     await app.evaluate(({ dialog }, filePath) => { dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [filePath] }) }, project)
-    await win.getByRole('button', { name: 'Open', exact: true }).click()
+    await tool(win, 'Open')
     await expect(win.getByRole('list', { name: 'Parts', exact: true })).toHaveText(names)
     await win.screenshot({ path: join(output, 'reopened-project.png') })
     fs.writeFileSync(join(output, 'result.json'), JSON.stringify({ passed: true, checks: ['installed launch', 'template creation', 'project save', 'shopping preview', 'PDF export', 'project reopen'] }, null, 2))
