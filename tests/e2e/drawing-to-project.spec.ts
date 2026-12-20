@@ -15,7 +15,7 @@ test('lines sketched on the Front plane become a project in 3D with its blueprin
   try {
     await enterMasterShop(win)
     const tools = win.getByRole('region', { name: 'Design tools' })
-    await tools.getByRole('button', { name: 'Custom', exact: true }).click()
+    await tools.getByRole('button', { name: 'Draw in 3D', exact: true }).click()
     await bar(win).getByRole('button', { name: 'Front', exact: true }).click()
 
     // The outline, 24" wide and 30" tall, all typed: a first corner as x,y, then length@angle.
@@ -46,7 +46,7 @@ test('lines sketched on the Front plane become a project in 3D with its blueprin
     await shot(win, 'drawing-to-project-3d')
 
     // The sketch stays on the Front plane, so it can be changed and made again.
-    await tools.getByRole('button', { name: 'Custom', exact: true }).click()
+    await tools.getByRole('button', { name: 'Draw in 3D', exact: true }).click()
     await bar(win).getByRole('button', { name: 'Front', exact: true }).click()
     await expect(bar(win).getByRole('button', { name: 'Turn sketch into a project…' })).toBeVisible()
   } finally { kill(app) }

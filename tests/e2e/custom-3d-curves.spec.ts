@@ -8,7 +8,7 @@ async function typeSize(win: Page, text: string) {
   await input.press('Enter')
 }
 async function openCustom(win: Page) {
-  await win.getByRole('region', { name: 'Design tools' }).getByRole('button', { name: 'Custom', exact: true }).click()
+  await win.getByRole('region', { name: 'Design tools' }).getByRole('button', { name: 'Draw in 3D', exact: true }).click()
   await bar(win).getByRole('button', { name: 'Front', exact: true }).click()
 }
 

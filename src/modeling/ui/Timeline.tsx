@@ -117,7 +117,7 @@ export function Timeline() {
   const steps = h?.steps ?? []
   const openIndex = steps.findIndex(s => s.id === open)
   return (
-    <div role="region" aria-label="Timeline" className="absolute bottom-2 left-2 right-2 z-20 max-h-[50%] overflow-y-auto rounded-lg border border-amber-700/40 bg-white/95 shadow">
+    <div role="region" aria-label="Timeline" className="glass absolute bottom-2 left-2 right-2 z-20 max-h-[50%] overflow-y-auto rounded-2xl">
       {openIndex >= 0 && <StepEditor step={steps[openIndex]} index={openIndex} onClose={() => setOpen(null)} />}
       <div className="flex items-center gap-1 overflow-x-auto p-1">
         <span className="shrink-0 px-1 text-xs font-semibold text-stone-600">Timeline</span>

@@ -10,7 +10,8 @@ const GL = process.platform === 'linux' ? ['--use-angle=swiftshader', '--enable-
 export type Dirs = { docs: string; userData: string }
 export const newDirs = (): Dirs => ({ docs: mkdtempSync(join(tmpdir(), 'aa-docs-')), userData: mkdtempSync(join(tmpdir(), 'aa-ud-')) })
 
-export async function launch(dirs: Dirs): Promise<{ app: ElectronApplication; win: Page }> {
+/** Starts the app. It opens on the split start screen; unless atStart, this goes on into Master Shop's home. */
+export async function launch(dirs: Dirs, opts: { atStart?: boolean } = {}): Promise<{ app: ElectronApplication; win: Page }> {
   const app = await electron.launch({
     args: ['.', '--no-sandbox', ...GL],
     env: { ...process.env, AA_DOCS_DIR: dirs.docs, AA_USER_DATA: dirs.userData }
@@ -20,6 +21,7 @@ export async function launch(dirs: Dirs): Promise<{ app: ElectronApplication; wi
     // A cold start on a busy CI machine can take longer than one click's timeout; wait for the app to draw first.
     await win.waitForSelector('#root > *', { timeout: 60_000 })
     win.setDefaultTimeout(15_000)
+    if (!opts.atStart) await win.getByRole('button', { name: 'Enter Master Shop', exact: true }).click()
     return { app, win }
   } catch (error) {
     kill(app)

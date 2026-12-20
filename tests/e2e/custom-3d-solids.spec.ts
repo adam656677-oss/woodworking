@@ -21,7 +21,7 @@ async function startCustom(win: Page, narrow = false) {
     const collapse = win.getByRole('button', { name: `Collapse ${panel}` })
     if (await collapse.isVisible()) await collapse.click()
   }
-  await win.getByRole('region', { name: 'Design tools' }).getByRole('button', { name: 'Custom', exact: true }).click()
+  await win.getByRole('region', { name: 'Design tools' }).getByRole('button', { name: 'Draw in 3D', exact: true }).click()
   await expect(bar(win)).toBeVisible()
 }
 async function resize(app: ElectronApplication, width: number, height: number) {
@@ -129,10 +129,13 @@ for (const [label, w, h] of [['phone', 390, 844], ['tablet', 820, 1180], ['compu
       await win.waitForTimeout(500)
       await win.screenshot({ path: `test-results/solids-size-${label}.png` })
       const view = (await win.getByTestId('viewport').boundingBox())!
-      const b = (await bar(win).boundingBox())!, t = (await timeline(win).boundingBox())!
-      // Both stay inside the 3D view and leave most of it to see between them.
-      expect(b.x).toBeGreaterThanOrEqual(view.x - 1)
+      // The bar floats over the 3D view as glass panels: the tool palette on the left, the strip and tip on top.
+      const b = (await win.getByTestId('modeling-top').boundingBox())!, t = (await timeline(win).boundingBox())!
+      const p = (await win.getByTestId('modeling-palette').boundingBox())!
+      // All stay inside the 3D view and leave most of it to see between them.
+      expect(p.x).toBeGreaterThanOrEqual(view.x - 1)
       expect(t.x + t.width).toBeLessThanOrEqual(view.x + view.width + 1)
+      expect(p.y + p.height).toBeLessThanOrEqual(t.y + 1)
       expect(t.y - (b.y + b.height)).toBeGreaterThan(view.height * 0.4)
       // A step's numbers open above the timeline, still clear of the bar, and can be changed there.
       await timeline(win).getByRole('button', { name: '1. Pull' }).click()
@@ -154,7 +157,7 @@ test('a 1024-wide desktop window keeps the modeling tools open', async () => {
   try {
     await app.evaluate(({ BrowserWindow }) => { const x = BrowserWindow.getAllWindows()[0]; x.unmaximize(); x.setContentSize(1024, 700) })
     await enterMasterShop(win)
-    await win.getByRole('region', { name: 'Design tools' }).getByRole('button', { name: 'Custom', exact: true }).click()
+    await win.getByRole('region', { name: 'Design tools' }).getByRole('button', { name: 'Draw in 3D', exact: true }).click()
     await expect(win.getByRole('toolbar', { name: 'Custom modeling' }).getByRole('button', { name: 'Rectangle', exact: true })).toBeVisible()
   } finally { kill(app) }
 })

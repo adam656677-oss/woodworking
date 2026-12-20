@@ -93,7 +93,7 @@ export function BuildPlanAction({ disabled = false }: { disabled?: boolean }) {
   }
   return <>
     <button ref={trigger} type="button" disabled={disabled || busy || !ready} onClick={() => plan && !stale ? setOpen(true) : generate()}
-      className="ml-auto shrink-0 rounded bg-amber-800 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-900 disabled:opacity-50">{!ready ? 'Loading shop inventory…' : busy ? 'Generating…' : plan ? stale ? 'Update Build Plan' : 'View Build Plan' : 'Create Build Plan'}</button>
+      className="btn-brass ml-auto shrink-0 rounded-full px-4 py-1.5 text-sm font-semibold disabled:opacity-50">{!ready ? 'Loading shop inventory…' : busy ? 'Generating…' : plan ? stale ? 'Update Build Plan' : 'View Build Plan' : 'Create Build Plan'}</button>
     {!open && message && <p role="status">{message}</p>}
     {open && createPortal(<div role="dialog" aria-label="Build plan preview" className="drawings-print fixed inset-0 z-50 flex flex-col bg-stone-200"
       onKeyDown={event => { event.stopPropagation(); if (event.key === 'Tab') {

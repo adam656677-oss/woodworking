@@ -7,6 +7,7 @@ import { ShopMode } from '../shop/ui/ShopMode'
 import { Designer } from './designer/Designer'
 import { CommandPalette } from './designer/CommandPalette'
 import { Home } from './Home'
+import { StartScreen } from './StartScreen'
 import { FinishingSchool } from '../finish/ui/FinishingSchool'
 import { Library } from '../library/ui/Library'
 import { JointDesigner } from '../joinery/ui/JointDesigner'
@@ -58,7 +59,7 @@ export default function App() {
       <div className="flex h-full min-h-0 flex-col">
         <WorkspaceNavigation />
         <div className="min-h-0 flex-1">
-          {screen === 'kids' ? <KidsShell /> : screen === 'master' ? <Designer /> : screen === 'blocks' ? <BlockBuilder /> : screen === 'plans' ? <PlansShell /> : screen === 'draw' ? <DrawingBoard /> : screen === 'finish' ? <FinishingSchool /> : screen === 'library' ? <Library /> : screen === 'joints' ? <JointDesigner /> : screen === 'tools' ? <ShopTools /> : screen === 'scroll' ? <ScrollStudio /> : screen === 'school' ? <JoinerySchool /> : <Home />}
+          {screen === 'start' ? <StartScreen /> : screen === 'kids' ? <div className="h-full font-kids"><KidsShell /></div> : screen === 'master' ? <Designer /> : screen === 'blocks' ? <div className="h-full font-kids"><BlockBuilder /></div> : screen === 'plans' ? <PlansShell /> : screen === 'draw' ? <DrawingBoard /> : screen === 'finish' ? <FinishingSchool /> : screen === 'library' ? <Library /> : screen === 'joints' ? <JointDesigner /> : screen === 'tools' ? <ShopTools /> : screen === 'scroll' ? <ScrollStudio /> : screen === 'school' ? <JoinerySchool /> : <Home />}
         </div>
       </div>
       {screen === 'master' && !kidsMode && <CommandPalette />}

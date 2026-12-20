@@ -63,7 +63,7 @@ test('blocks Design when recovery lookup fails', async () => {
 test('blocks navigation during replacement', () => {
   mocks.state.pendingReplace = true
   render(<WorkspaceNavigation />)
-  const dashboard = screen.getByRole('link', { name: 'Dashboard' }) as HTMLButtonElement
+  const dashboard = screen.getByRole('link', { name: 'Home' }) as HTMLButtonElement
   expect(dashboard.disabled).toBe(true)
   fireEvent.click(dashboard)
   expect(mocks.goto).not.toHaveBeenCalled()

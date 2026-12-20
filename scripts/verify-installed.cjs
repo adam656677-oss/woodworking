@@ -19,6 +19,8 @@ async function main() {
     const win = await app.firstWindow()
     await win.waitForSelector('#root > *', { timeout: 60000 })
     win.setDefaultTimeout(30000)
+    // The first screen splits Kids' Workshop and Master Shop; go into Master Shop's home.
+    await win.getByRole('button', { name: 'Enter Master Shop', exact: true }).click()
     return win
   }
   try {

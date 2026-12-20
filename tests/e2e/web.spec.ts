@@ -34,6 +34,7 @@ test('web version on a phone: design a bookshelf by chatting, and save it', asyn
   page.on('pageerror', e => errors.push(String(e)))
   await page.goto(base)
   await expect(page.locator('link[rel="manifest"]')).toHaveCount(1)
+  await page.getByRole('button', { name: 'Enter Master Shop', exact: true }).click()
   await page.getByRole('navigation', { name: 'Workspace', exact: true }).getByRole('link', { name: 'Design', exact: true }).click()
   // On a phone the side panels start folded away, leaving the screen to the design.
   await expect(page.getByRole('button', { name: 'Expand Parts' })).toBeVisible()

@@ -18,7 +18,7 @@ import { pruneHardware } from '../cabinet/hardware'
 import { followMotion } from '../cabinet/motion'
 import { addNote } from '../checks/annotations'
 
-export type Screen = 'home' | 'kids' | 'master' | 'blocks' | 'plans' | 'draw' | 'finish' | 'library' | 'joints' | 'tools' | 'scroll' | 'school'
+export type Screen = 'start' | 'home' | 'kids' | 'master' | 'blocks' | 'plans' | 'draw' | 'finish' | 'library' | 'joints' | 'tools' | 'scroll' | 'school'
 export type View = '3d' | 'front' | 'side' | 'top'
 type Snapshot = { project: Project; selection: string[] }
 
@@ -204,7 +204,9 @@ export function createStudioStore() {
     }
 
     return {
-      screen: 'home',
+      // The split start screen: the Kids' Workshop on one side, Master Shop on the other.
+      // Right after a restore reloads the window, go back to Home, where the restore result shows.
+      screen: afterRestore() ? 'home' : 'start',
       project: history.current.project,
       selection: [],
       filePath: null,
@@ -469,6 +471,10 @@ export function createStudioStore() {
       set: patch => set(patch)
     }
   })
+}
+
+function afterRestore(): boolean {
+  try { return typeof sessionStorage !== 'undefined' && sessionStorage.getItem('aa:restore-result') !== null } catch { return false }
 }
 
 export const studio = createStudioStore()

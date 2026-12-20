@@ -40,7 +40,7 @@ test('the iPad joins the computer with its code; projects go both ways', async (
     await win.getByRole('navigation', { name: 'Toolbar' }).getByRole('button', { name: 'Save', exact: true }).click()
     await expect.poll(() => existsSync(join(folder, 'Box.aaw'))).toBe(true)
     const parts = (JSON.parse(readFileSync(join(folder, 'Box.aaw'), 'utf8')) as { boards: unknown[] }).boards.length
-    await win.getByRole('navigation', { name: 'Workspace' }).getByText('Dashboard', { exact: true }).click()
+    await win.getByRole('navigation', { name: 'Workspace' }).getByText('Home', { exact: true }).click()
     await expect(win.getByText(`${parts} parts in the current design`)).toBeVisible()
     await win.getByRole('button', { name: '🔄 Sync devices' }).click()
     const share = win.getByRole('dialog', { name: 'Sync devices' })
@@ -55,6 +55,7 @@ test('the iPad joins the computer with its code; projects go both ways', async (
     const errors: string[] = []
     page.on('pageerror', e => errors.push(String(e)))
     await page.goto(base)
+    await page.getByRole('button', { name: 'Enter Master Shop', exact: true }).click()
     await page.getByRole('button', { name: '🔄 Sync devices' }).click()
     const pad = page.getByRole('dialog', { name: 'Sync devices' })
     await pad.getByLabel('Computer address').fill(`127.0.0.1:${port}`)

@@ -37,7 +37,7 @@ export function KidsHome() {
   return (
     <main className="flex h-full flex-col items-center bg-gradient-to-b from-sky-100 to-sky-50 p-8 text-sky-950">
       <div className="flex w-full max-w-5xl items-center justify-between">
-        <button onClick={() => studio.getState().goto('home')} className="rounded-xl bg-white px-5 py-2 text-lg font-semibold shadow hover:bg-sky-100">← Home</button>
+        <button onClick={() => studio.getState().goto('start')} title="Back to the first screen, where grown-ups go into Master Shop" className="rounded-xl bg-white px-5 py-2 text-lg font-semibold shadow hover:bg-sky-100">← Home</button>
         <div className="flex items-center gap-3">
           <HelpButton className="rounded-xl bg-white px-5 py-2 text-lg font-semibold shadow hover:bg-sky-100" />
           <button aria-label="Parent" title="Parent settings" onClick={() => k.go({ name: 'parent' })} className="rounded-full bg-white p-3 text-2xl shadow hover:bg-sky-100">⚙️</button>

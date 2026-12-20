@@ -14,7 +14,7 @@ function Btn(props: React.ButtonHTMLAttributes<HTMLButtonElement> & { active?: b
     <button
       {...rest}
       aria-pressed={active === undefined ? undefined : active}
-      className={`rounded px-1.5 py-1 text-[13px] leading-5 disabled:opacity-40 ${active ? 'bg-amber-700 text-white' : 'hover:bg-stone-200'} ${className ?? ''}`}
+      className={`rounded-md px-1.5 py-1 text-[13px] leading-5 disabled:opacity-40 ${active ? 'bg-[#0a84ff] text-white' : 'hover:bg-black/[.06]'} ${className ?? ''}`}
     />
   )
 }
@@ -151,7 +151,7 @@ export function Toolbar() {
   )
 
   return (
-    <nav ref={nav} aria-label="Toolbar" className="relative flex flex-wrap items-stretch max-md:flex-nowrap max-md:overflow-x-auto gap-x-0.5 gap-y-1 border-b border-stone-300 bg-white px-2 py-1">
+    <nav ref={nav} aria-label="Toolbar" className="relative flex flex-wrap items-stretch max-md:flex-nowrap max-md:overflow-x-auto gap-x-0.5 gap-y-1 border-b border-black/10 bg-[#fbfbfd] px-2 py-1">
       {kidsMode && (
         <div className="flex items-center gap-1 pr-1">
           <Btn onClick={() => studio.getState().goto('kids')} title="Back to the Kids' Workshop">⌂ Kids&apos; Workshop</Btn>
