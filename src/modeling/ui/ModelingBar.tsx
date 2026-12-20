@@ -7,7 +7,7 @@ import { isBlock } from '../core'
 import { planeSketch } from '../planeSketch'
 import { modeling, useModeling, type ModelTool, type PlaneKind } from '../modelStore'
 
-type Tool = { id: ModelTool; label: string; title: string; icon: string; group: 'Draw' | 'Shape' }
+type Tool = { id: ModelTool; label: string; title: string; icon: string; group: (typeof GROUPS)[number] }
 const TOOLS: Tool[] = [
   { id: 'rect', label: 'Rectangle', group: 'Draw', icon: 'M4 6h16v12H4z', title: 'Draw a rectangle on the plane, then pull it into a solid' },
   { id: 'circle', label: 'Circle', group: 'Draw', icon: 'M20 12a8 8 0 1 1-16 0a8 8 0 1 1 16 0', title: 'Draw a circle on the plane, then pull it into a solid' },
@@ -15,9 +15,13 @@ const TOOLS: Tool[] = [
   { id: 'outline', label: 'Outline', group: 'Draw', icon: 'M4 18L7 5l9 3 4 10z', title: 'Click the corners of any shape (Arc curves an edge), then pull it into a solid' },
   { id: 'pushpull', label: 'Push/Pull', group: 'Shape', icon: 'M5 14h14v6H5zM12 11V3M8 7l4-4 4 4', title: 'Click a face of a part and move it in or out' },
   { id: 'join', label: 'Join', group: 'Shape', icon: 'M3 7h10v10H3zM11 7h10v10H11', title: 'Glue two parts into one piece of wood' },
-  { id: 'subtract', label: 'Subtract', group: 'Shape', icon: 'M3 3h12v12H3zM9 9h12v12H9', title: "Cut one part's shape out of another (a shelf cuts its own dado)" }
+  { id: 'subtract', label: 'Subtract', group: 'Shape', icon: 'M3 3h12v12H3zM9 9h12v12H9', title: "Cut one part's shape out of another (a shelf cuts its own dado)" },
+  { id: 'move', label: 'Move', group: 'Modify', icon: 'M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3', title: 'Click a part, then click where it goes or type how far' },
+  { id: 'rotate', label: 'Rotate', group: 'Modify', icon: 'M20 12a8 8 0 1 1-3-6.2M20 4v5h-5', title: 'Click a part, then type the angle to turn it' },
+  { id: 'erase', label: 'Eraser', group: 'Modify', icon: 'M8 20h12M5 15l8-8 6 6-5 5H8z', title: 'Click a part to erase it (Undo brings it back)' },
+  { id: 'tape', label: 'Tape', group: 'Measure', icon: 'M3 7h13v10H3zM16 12h5M9.5 12a2.5 2.5 0 1 1-.01 0', title: 'Click two points to measure between them' }
 ]
-const GROUPS = ['Draw', 'Shape'] as const
+const GROUPS = ['Draw', 'Shape', 'Modify', 'Measure'] as const
 const PLANES: { id: PlaneKind; label: string; view: 'top' | 'front' | 'side' | null }[] = [
   { id: 'floor', label: 'Floor', view: 'top' },
   { id: 'front', label: 'Front', view: 'front' },
@@ -41,7 +45,7 @@ export function ModelingBar() {
   }, [])
   /** In a narrow view, picking a tool folds the buttons away again. */
   const picked = () => { if (narrow.current) setFolded(true) }
-  const busy = s.pts.length > 0 || !!s.profile || !!s.face || s.picks.length > 0
+  const busy = s.pts.length > 0 || !!s.profile || !!s.face || s.picks.length > 0 || !!s.tapeFrom
   const toolName = [...PLANES, ...TOOLS].find(t => t.id === s.tool)?.label ?? 'Tools'
   const block = selection.length === 1 && boards.some(b => b.id === selection[0] && isBlock(b))
   useEffect(() => {
@@ -56,7 +60,7 @@ export function ModelingBar() {
     return () => window.removeEventListener('keydown', onKey)
   }, [])
   const btn = 'rounded-full bg-black/[.06] px-3 py-1.5 text-sm text-stone-800 hover:bg-black/10 aria-pressed:bg-white aria-pressed:font-semibold aria-pressed:shadow disabled:opacity-40'
-  const sizeLabel = s.profile || s.face ? 'Distance' : s.tool === 'rect' ? 'Size (W x H)' : s.tool === 'circle' ? 'Radius' : s.tool === 'line' ? (s.pts.length ? 'Length@angle or X,Y' : 'Start X,Y') : s.tool === 'outline' ? (s.pts.length ? 'Length@angle or X,Y (R for arc)' : 'First corner X,Y') : 'Size'
+  const sizeLabel = s.profile || s.face ? 'Distance' : s.tool === 'rect' ? 'Size (W x H)' : s.tool === 'circle' ? 'Radius' : s.tool === 'line' ? (s.pts.length ? 'Length@angle or X,Y' : 'Start X,Y') : s.tool === 'outline' ? (s.pts.length ? 'Length@angle or X,Y (R for arc)' : 'First corner X,Y') : s.tool === 'move' ? 'Move by' : s.tool === 'rotate' ? 'Angle (°)' : 'Size'
   const pickPlane = (p: (typeof PLANES)[number]) => {
     if (p.id === 'face') { modeling.getState().setTool('face'); return }
     modeling.getState().setPlane(p.id)
@@ -119,9 +123,14 @@ export function ModelingBar() {
           {s.profile && s.profile.kind !== 'circle' && <button type="button" className={btn} title="Spin the shape around its straight left edge into a turned part (a leg, a spindle, a bowl blank)" onClick={() => modeling.getState().revolve()}>Revolve</button>}
           {!folded && block && <button type="button" className={btn} title="Turn the selected block into sides, top, bottom, back and shelves" onClick={() => modeling.getState().splitSelected()}>Split into panels…</button>}
           {!folded && hasSketch && <button type="button" className={btn} title="Read the lines and shapes kept on this plane as the front of a piece, and build it with blueprints" onClick={() => modeling.getState().openToProject()}>Turn sketch into a project…</button>}
+          {s.tool === 'rotate' && s.picks.length > 0 && <>
+            <button type="button" className={btn} onClick={() => modeling.getState().turn(90)}>Turn 90°</button>
+            <button type="button" className={btn} onClick={() => modeling.getState().turn(-90)}>Turn −90°</button>
+          </>}
           {s.tool === 'subtract' && <label className="flex items-center gap-1 text-xs text-stone-700" title="Untick when the second part was drawn only to cut with">
             <input type="checkbox" checked={s.keepTool} onChange={e => modeling.getState().setKeepTool(e.target.checked)} />Keep the cutting part</label>}
         </span>
+        {s.tool !== 'tape' && s.tool !== 'erase' && (
         <form className="flex items-center gap-2" onSubmit={e => {
           e.preventDefault()
           if (modeling.getState().type(text)) setText('')
@@ -132,6 +141,7 @@ export function ModelingBar() {
           </label>
           <button type="submit" className={btn}>Enter</button>
         </form>
+        )}
       </section>
     </div>
   )

@@ -3,18 +3,19 @@
 // the studio store, so every finished step can be undone.
 import { createStore, useStore } from 'zustand'
 import { isAxisAligned, localAxes, worldBox, type Axis } from '../model/geometry'
+import { deleteBoards, moveBoard, rotateBoard } from '../model/ops'
 import { formatInches, parseInches, snap64 } from '../model/units'
 import type { Pt } from '../sketch/types'
 import { studio } from '../ui/store'
 import { newId } from '../model/ids'
-import type { FaceRef, ModelStep } from '../model/types'
-import { facePlane, FLOOR, FRONT, isBlock, offsetPlane, profileProblem, SIDE, type Profile, type WorkPlane } from './core'
+import type { FaceRef, ModelStep, Vec3 } from '../model/types'
+import { facePlane, FLOOR, FRONT, isBlock, offsetPlane, planeToWorld, profileProblem, SIDE, worldToPlane, type Profile, type WorkPlane } from './core'
 import { recordStep, runStep } from './history'
 import { bulgeForRadius, bulgeThrough } from './arcs'
 import { addLine, keepProfile, planeSketch } from './planeSketch'
 import { revolveProfile } from './revolve'
 
-export type ModelTool = 'rect' | 'circle' | 'outline' | 'line' | 'pushpull' | 'face' | 'join' | 'subtract'
+export type ModelTool = 'rect' | 'circle' | 'outline' | 'line' | 'pushpull' | 'face' | 'join' | 'subtract' | 'move' | 'rotate' | 'tape' | 'erase'
 export type PlaneKind = 'floor' | 'front' | 'side' | 'face'
 
 export type ModelState = {
@@ -26,8 +27,14 @@ export type ModelState = {
   planeBoardId: string | null
   /** Which face of it. */
   planeFace: FaceRef | null
-  /** Parts picked for Join or Subtract, in order. */
+  /** Parts picked for Join, Subtract, Move or Rotate, in order. */
   picks: string[]
+  /** Move: the point on the plane the part was picked at; it goes where the next click is. */
+  moveFrom: Pt | null
+  /** Tape: the first point, in the world. */
+  tapeFrom: Vec3 | null
+  /** Tape: the last two points measured, to show in the view. */
+  tapeLast: { a: Vec3; b: Vec3 } | null
   /** Subtract: keep the part that does the cutting (a shelf in its dado) or take it away (a block drawn to cut with). */
   keepTool: boolean
   /** Points clicked so far, on the plane. */
@@ -64,7 +71,11 @@ const HINTS: Record<ModelTool, string> = {
   pushpull: 'Click a face of a part, then drag or type how far to move it (negative pushes in).',
   face: 'Click a face of a part to sketch on it.',
   join: 'Click (or pick in the Parts list) the part to keep, then the part to glue onto it. They become one piece of wood.',
-  subtract: 'Click (or pick in the Parts list) the part to cut, then the part whose shape to cut out of it (a shelf cuts its dado).'
+  subtract: 'Click (or pick in the Parts list) the part to cut, then the part whose shape to cut out of it (a shelf cuts its dado).',
+  move: 'Click the part to move (or pick it in the Parts list), then click where it goes, or type how far (6,0 or 12@90; x,y,z for any direction).',
+  rotate: 'Click the part to turn (or pick it in the Parts list), then type the angle, like 90 or -15.',
+  tape: 'Click two points (a corner of a part, or on the plane) to measure between them.',
+  erase: 'Click a part to erase it. Undo brings it back.'
 }
 
 const planeFor = (k: Exclude<PlaneKind, 'face'>): WorkPlane => (k === 'floor' ? FLOOR : k === 'front' ? FRONT : SIDE)
@@ -72,7 +83,7 @@ const planeFor = (k: Exclude<PlaneKind, 'face'>): WorkPlane => (k === 'floor' ? 
 function initial(): ModelState {
   return {
     active: false, tool: null, planeKind: 'floor', plane: FLOOR, planeBoardId: null, planeFace: null, picks: [], keepTool: true, pts: [], bulges: [], arc: false, arcVia: null, hover: null, profile: null, pull: null,
-    face: null, woodId: 'ply-3-4', message: '', error: false, made: 0, splitId: null, toProjectId: null
+    face: null, moveFrom: null, tapeFrom: null, tapeLast: null, woodId: 'ply-3-4', message: '', error: false, made: 0, splitId: null, toProjectId: null
   }
 }
 
@@ -85,6 +96,12 @@ export function parseSigned(text: string): number | null {
 }
 
 const newPartId = () => newId('b')
+
+// A click on a part reaches both the 3D view's canvas (as a click on the plane) and the part itself. The part's
+// handler runs second and marks it, so the canvas's plane click (put off a moment) knows to stand down.
+let partClickAt = 0
+export const markPartClick = () => { partClickAt = Date.now() }
+export const partClickedRecently = () => Date.now() - partClickAt < 250
 
 export function createModelStore() {
   return createStore<ModelState & {
@@ -105,13 +122,17 @@ export function createModelStore() {
     setPull(d: number | null): void
     finishPull(d?: number): boolean
     pickFace(boardId: string, axis: Axis, side: 'min' | 'max'): void
-    pickPart(boardId: string): void
+    pickPart(boardId: string, at?: Vec3): void
+    /** Tape: a point clicked on a part (in the world). */
+    tapeAt(at: Vec3): void
+    /** Rotate: turn the picked part by this many degrees. */
+    turn(degrees: number): boolean
     setKeepTool(keep: boolean): void
     cancelStep(): void
     splitSelected(): boolean
   }>()((set, get) => {
     const say = (message: string, error = false) => set({ message, error })
-    const resetStep = () => set({ pts: [], bulges: [], arc: false, arcVia: null, hover: null, profile: null, pull: null, face: null, picks: [] })
+    const resetStep = () => set({ pts: [], bulges: [], arc: false, arcVia: null, hover: null, profile: null, pull: null, face: null, picks: [], moveFrom: null, tapeFrom: null, tapeLast: null })
     /** Does a modeling step and puts it on the timeline (one undo step). */
     const apply = (step: ModelStep): boolean => {
       let failed: string | null = null
@@ -133,6 +154,32 @@ export function createModelStore() {
       const w = studio.getState().project.woods.find(x => x.id === get().woodId)
       if (w && Math.abs(Math.abs(d) - w.thickness) <= 1 / 16 + 1e-9) return Math.sign(d) * w.thickness
       return snap64(d)
+    }
+    /** The world axis the plane faces: Rotate turns about it. */
+    const turnAxis = (): Axis => {
+      const n = get().plane.n
+      const a = [Math.abs(n.x), Math.abs(n.y), Math.abs(n.z)]
+      return a[2] >= a[0] && a[2] >= a[1] ? 'z' : a[1] >= a[0] ? 'y' : 'x'
+    }
+    const AXIS_WORDS: Record<Axis, string> = { z: 'flat, like a turntable', y: 'like a clock on the wall', x: 'end over end, front to back' }
+    /** Moves the picked part by a world offset (one undo step). */
+    const moveBy = (d: Vec3) => {
+      const s = get()
+      const id = s.picks[0]
+      const b = studio.getState().project.boards.find(x => x.id === id)
+      if (!b) return false
+      if (Math.hypot(d.x, d.y, d.z) < 1 / 128) { say('That is where it is now; click somewhere else, or type a distance.', true); return false }
+      studio.getState().apply(p => moveBoard(p, id, { x: b.position.x + d.x, y: b.position.y + d.y, z: b.position.z + d.z }))
+      set({ picks: [], moveFrom: null, hover: null })
+      studio.getState().select([id])
+      say(`Moved ${b.name} ${formatInches(snap64(Math.hypot(d.x, d.y, d.z)))}. Click another part to move it, or choose a tool.`)
+      return true
+    }
+    const tapeSay = (a: Vec3, b: Vec3) => {
+      const d = { x: b.x - a.x, y: b.y - a.y, z: b.z - a.z }
+      const f = (v: number) => formatInches(snap64(Math.abs(v)))
+      set({ tapeFrom: null, tapeLast: { a, b }, pts: [], hover: null })
+      say(`${f(Math.hypot(d.x, d.y, d.z))} apart (left to right ${f(d.x)}, front to back ${f(d.y)}, up and down ${f(d.z)}). Click two more points to measure again.`)
     }
     return {
       ...initial(),
@@ -159,6 +206,15 @@ export function createModelStore() {
       clickAt(q) {
         const s = get()
         if (s.profile) { s.finishPull(); return }
+        if (s.tool === 'move') {
+          if (!s.picks.length || !s.moveFrom) return
+          // A clicked move goes in whole sixteenths, so the part's place stays a size you can measure.
+          const from = planeToWorld(s.plane, s.moveFrom), to = planeToWorld(s.plane, q)
+          const r16 = (v: number) => Math.round(v * 16) / 16
+          moveBy({ x: r16(to.x - from.x), y: r16(to.y - from.y), z: r16(to.z - from.z) })
+          return
+        }
+        if (s.tool === 'tape') { s.tapeAt(planeToWorld(s.plane, q)); return }
         if (s.tool === 'rect') {
           if (!s.pts.length) { set({ pts: [q] }); say('Now click the opposite corner, or type the size (like 24 x 12).'); return }
           ready({ kind: 'rect', a: s.pts[0], b: q })
@@ -195,6 +251,37 @@ export function createModelStore() {
           const d = parseSigned(t)
           if (d === null || d === 0) { say('Type a distance like 3/4, 12 or -1-1/2', true); return false }
           return s.finishPull(d)
+        }
+        if (s.tool === 'rotate') {
+          const deg = Number(t.replace(/°$/, ''))
+          if (!s.picks.length) { say('Click the part to turn first', true); return false }
+          if (!Number.isFinite(deg) || !deg) { say('Type an angle in degrees, like 90 or -15', true); return false }
+          return s.turn(deg)
+        }
+        if (s.tool === 'move') {
+          if (!s.picks.length) { say('Click the part to move first', true); return false }
+          const z = (v: string) => (/^\s*-?0\s*$/.test(v) ? 0 : parseSigned(v))
+          const parts = t.split(',')
+          if (parts.length === 3) {
+            const [dx, dy, dz] = parts.map(z)
+            if (dx === null || dy === null || dz === null) { say('Type how far as x,y,z, like 0,0,12 to lift it a foot', true); return false }
+            return moveBy({ x: dx, y: dy, z: dz })
+          }
+          let off: Pt | null = null
+          if (parts.length === 2) {
+            const dx = z(parts[0]), dy = z(parts[1])
+            if (dx !== null && dy !== null) off = { x: dx, y: dy }
+          } else {
+            const [lenText, angText] = t.split('@')
+            const len = parseSigned(lenText)
+            const from = s.moveFrom
+            const ang = angText !== undefined ? Number(angText) : s.hover && from ? (Math.atan2(s.hover.y - from.y, s.hover.x - from.x) * 180) / Math.PI : 0
+            if (len !== null && Number.isFinite(ang)) off = { x: len * Math.cos((ang * Math.PI) / 180), y: len * Math.sin((ang * Math.PI) / 180) }
+          }
+          if (!off) { say('Type how far: 6,0 (along the plane), 12@90 (length@angle) or 0,0,12 (x,y,z)', true); return false }
+          const pl = s.plane
+          const o = planeToWorld(pl, { x: 0, y: 0 }), w = planeToWorld(pl, { x: snap64(off.x), y: snap64(off.y) })
+          return moveBy({ x: w.x - o.x, y: w.y - o.y, z: w.z - o.z })
         }
         if (s.tool === 'rect') {
           const m = /^\s*([^x×]+?)\s*[x×]\s*(.+?)\s*$/i.exec(t)
@@ -365,12 +452,35 @@ export function createModelStore() {
           say(`Sketching on ${b.name}'s ${thick ? 'face' : 'edge'}. Draw a shape; pull it out to add a part, or into the part (negative) to cut a pocket that deep, or through.`)
         }
       },
-      pickPart(boardId) {
+      pickPart(boardId, at) {
         const s = get()
-        if (s.tool !== 'join' && s.tool !== 'subtract') return
         const st = studio.getState()
         const b = st.project.boards.find(x => x.id === boardId)
         if (!b) return
+        if (s.tool === 'erase') {
+          st.apply(p => deleteBoards(p, [boardId]))
+          st.select([])
+          say(`${b.name} erased. Undo brings it back; click another part to erase it.`)
+          return
+        }
+        if (s.tool === 'move') {
+          // A part is already held: the next click, on any part (itself too), is where it goes, dropped onto the plane.
+          if (s.picks.length && s.moveFrom && at) { s.clickAt(worldToPlane(s.plane, at).q); return }
+          const w = worldBox(b)
+          const p0 = at ?? { x: (w.min.x + w.max.x) / 2, y: (w.min.y + w.max.y) / 2, z: (w.min.z + w.max.z) / 2 }
+          const q = worldToPlane(s.plane, p0).q
+          set({ picks: [boardId], moveFrom: { x: snap64(q.x), y: snap64(q.y) } })
+          st.select([boardId])
+          say(`${b.name}: click where it goes, or type how far (6,0 or 12@90 along the ${s.plane.label.toLowerCase()}; 0,0,12 lifts it a foot).`)
+          return
+        }
+        if (s.tool === 'rotate') {
+          set({ picks: [boardId] })
+          st.select([boardId])
+          say(`${b.name}: type the angle to turn it ${AXIS_WORDS[turnAxis()]} (like 90 or -15), or press Turn 90°.`)
+          return
+        }
+        if (s.tool !== 'join' && s.tool !== 'subtract') return
         if (!s.picks.length || s.picks[0] === boardId) {
           set({ picks: [boardId] })
           st.select([boardId])
@@ -387,10 +497,27 @@ export function createModelStore() {
         st.select([first])
         say(s.tool === 'join' ? `${b.name} is glued onto ${firstName}; they are one part now.` : `${b.name}'s shape is cut out of ${firstName}${s.keepTool ? '' : ` and ${b.name} is gone`}.`)
       },
+      tapeAt(at) {
+        const s = get()
+        const p = { x: snap64(at.x), y: snap64(at.y), z: snap64(at.z) }
+        if (!s.tapeFrom) { set({ tapeFrom: p, tapeLast: null }); say('Now click the second point.'); return }
+        tapeSay(s.tapeFrom, p)
+      },
+      turn(degrees) {
+        const s = get()
+        const id = s.picks[0]
+        const b = studio.getState().project.boards.find(x => x.id === id)
+        if (!b) { say('Click the part to turn first', true); return false }
+        const ax = turnAxis()
+        studio.getState().apply(p => rotateBoard(p, id, ax, degrees))
+        studio.getState().select([id])
+        say(`Turned ${b.name} ${Math.abs(degrees)}°. Type another angle, or click another part.`)
+        return true
+      },
       setKeepTool(keepTool) { set({ keepTool }) },
       cancelStep() {
         const s = get()
-        if (s.pts.length || s.profile || s.face || s.picks.length) { resetStep(); say(HINTS[s.tool ?? 'rect']) }
+        if (s.pts.length || s.profile || s.face || s.picks.length || s.tapeFrom || s.tapeLast) { resetStep(); say(HINTS[s.tool ?? 'rect']) }
         else set({ tool: null, message: 'Choose a tool.' })
       },
       splitSelected() {

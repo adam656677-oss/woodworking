@@ -177,3 +177,75 @@ test('Revolve: draw half a leg with Outline on the Front wall and spin it into a
   expect(b.length).toBe(28)
   expect(m().message).toMatch(/turning sheet/)
 })
+
+/** A 30 x 12 x 3/4 part at the origin on the floor. */
+function onePart() {
+  m().setTool('rect')
+  m().clickAt({ x: 0, y: 0 })
+  m().clickAt({ x: 30, y: 12 })
+  m().type('3/4')
+  return boards()[0].id
+}
+
+test('Move: pick a part, then click where it goes on the plane, or type how far', () => {
+  const id = onePart()
+  m().setTool('move')
+  m().pickPart(id, { x: 5, y: 5, z: 0.71875 })
+  expect(m().picks).toEqual([id])
+  m().clickAt({ x: 11, y: 8 })
+  expect(worldBox(boards()[0]).min).toEqual({ x: 6, y: 3, z: 0 })
+  expect(m().picks).toEqual([])
+  // Typed: along the plane, length@angle, then x,y,z to lift it.
+  m().pickPart(id)
+  expect(m().type('-6,0')).toBe(true)
+  expect(worldBox(boards()[0]).min).toEqual({ x: 0, y: 3, z: 0 })
+  m().pickPart(id)
+  expect(m().type('3@90')).toBe(true)
+  expect(worldBox(boards()[0]).min).toEqual({ x: 0, y: 6, z: 0 })
+  m().pickPart(id)
+  expect(m().type('0,0,12')).toBe(true)
+  expect(worldBox(boards()[0]).min).toEqual({ x: 0, y: 6, z: 12 })
+  expect(m().type('5,5')).toBe(false)
+  expect(m().error).toBe(true)
+  studio.getState().undo()
+  expect(worldBox(boards()[0]).min).toEqual({ x: 0, y: 6, z: 0 })
+})
+
+test('Rotate: a picked part turns about its center, about the plane it faces', () => {
+  const id = onePart()
+  const before = { ...boards()[0].rotation }
+  m().setTool('rotate')
+  expect(m().type('90')).toBe(false)
+  m().pickPart(id)
+  expect(m().type('90')).toBe(true)
+  const w = worldBox(boards()[0])
+  // 30 x 12 turned flat on the floor becomes 12 x 30, still centered on (15, 6).
+  expect(w.max.x - w.min.x).toBeCloseTo(12)
+  expect(w.max.y - w.min.y).toBeCloseTo(30)
+  expect((w.min.x + w.max.x) / 2).toBeCloseTo(15)
+  expect((w.min.y + w.max.y) / 2).toBeCloseTo(6)
+  // Turning back the other way puts it as it was.
+  expect(m().turn(-90)).toBe(true)
+  expect(boards()[0].rotation).toEqual(before)
+})
+
+test('Tape: two points give the distance and how far along each direction', () => {
+  m().setTool('tape')
+  m().clickAt({ x: 0, y: 0 })
+  expect(m().tapeFrom).toEqual({ x: 0, y: 0, z: 0 })
+  m().tapeAt({ x: 3, y: 4, z: 12 })
+  expect(m().message).toContain('13" apart')
+  expect(m().message).toContain('front to back 4"')
+  expect(m().tapeLast).toEqual({ a: { x: 0, y: 0, z: 0 }, b: { x: 3, y: 4, z: 12 } })
+  expect(m().tapeFrom).toBeNull()
+})
+
+test('Eraser: a clicked part goes, and undo brings it back', () => {
+  const id = onePart()
+  m().setTool('erase')
+  m().pickPart(id)
+  expect(boards()).toHaveLength(0)
+  expect(m().message).toContain('erased')
+  studio.getState().undo()
+  expect(boards()).toHaveLength(1)
+})

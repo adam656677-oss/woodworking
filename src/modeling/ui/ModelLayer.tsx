@@ -11,7 +11,7 @@ import type { Pt } from '../../sketch/types'
 import { studio, useStudio } from '../../ui/store'
 import { arcPoints, bulgeThrough } from '../arcs'
 import { planeToWorld, profilePolygon, pushPullFace, worldToPlane, type Profile, type WorkPlane } from '../core'
-import { modeling, useModeling } from '../modelStore'
+import { modeling, partClickedRecently, useModeling } from '../modelStore'
 
 const GRID = 1 / 4
 const SNAP_TOL = 0.35
@@ -102,7 +102,7 @@ export function ModelLayer() {
         if (t !== null) st.setPull(t)
         return
       }
-      if (st.tool === 'rect' || st.tool === 'circle' || st.tool === 'outline' || st.tool === 'line') st.hoverAt(onPlane(e))
+      if (st.tool === 'rect' || st.tool === 'circle' || st.tool === 'outline' || st.tool === 'line' || st.tool === 'tape' || (st.tool === 'move' && st.picks.length)) st.hoverAt(onPlane(e))
     }
     const press = (e: PointerEvent) => { if (e.button === 0) down = { x: e.clientX, y: e.clientY } }
     const release = (e: PointerEvent) => {
@@ -115,6 +115,11 @@ export function ModelLayer() {
       if (st.tool === 'rect' || st.tool === 'circle' || st.tool === 'outline' || st.tool === 'line') {
         const q = onPlane(e)
         if (q) st.clickAt(q)
+      }
+      // Move and Tape also take clicks on parts; wait for the part's own click, and stand down if it came.
+      if (st.tool === 'move' || st.tool === 'tape') {
+        const q = onPlane(e)
+        if (q) setTimeout(() => { if (!partClickedRecently()) modeling.getState().clickAt(q) }, 0)
       }
     }
     el.addEventListener('pointermove', move)
@@ -168,8 +173,23 @@ export function ModelLayer() {
     const b = 'error' in r ? null : r.boards.find(x => x.id === s.face!.boardId)
     if (b) { const w = worldBox(b); faceBox = new THREE.Box3(tv(w.min), tv(w.max)) }
   }
+  // Move preview: the held part where the next click would put it.
+  let moveBox: THREE.Box3 | null = null
+  if (s.tool === 'move' && s.picks.length && s.moveFrom && s.hover) {
+    const b = project.boards.find(x => x.id === s.picks[0])
+    if (b) {
+      const from = planeToWorld(pl, s.moveFrom), to = planeToWorld(pl, s.hover)
+      const w = worldBox(b), d = new THREE.Vector3(to.x - from.x, to.y - from.y, to.z - from.z)
+      moveBox = new THREE.Box3(tv(w.min).add(d), tv(w.max).add(d))
+    }
+  }
+  // Tape: the line being measured (to the pointer), or the last one measured.
+  const tapeLine = s.tool !== 'tape' ? null : s.tapeFrom && s.hover ? [tv(s.tapeFrom), W(s.hover)] : s.tapeLast ? [tv(s.tapeLast.a), tv(s.tapeLast.b)] : null
   return (
     <group name="modeling">
+      {moveBox && <box3Helper args={[moveBox, new THREE.Color('#0a84ff')]} />}
+      {tapeLine && <Line points={tapeLine} color="#0a84ff" lineWidth={2} dashed dashSize={0.5} gapSize={0.25} />}
+      {s.tool === 'tape' && s.tapeFrom && <mesh position={tv(s.tapeFrom)}><sphereGeometry args={[0.2, 12, 12]} /><meshBasicMaterial color="#0a84ff" /></mesh>}
       {grid && <>
         <lineSegments geometry={grid.fine}><lineBasicMaterial color="#d97706" transparent opacity={0.18} /></lineSegments>
         <lineSegments geometry={grid.bold}><lineBasicMaterial color="#b45309" transparent opacity={0.45} /></lineSegments>
