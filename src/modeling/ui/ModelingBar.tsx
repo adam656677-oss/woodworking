@@ -112,17 +112,17 @@ export function ModelingBar() {
         <p role="status" aria-label="Modeling hint" className={`text-sm leading-snug ${s.error ? 'text-red-700' : 'text-stone-700'}`}>
           {(s.tool === null || ['rect', 'circle', 'outline', 'line'].includes(s.tool)) && <span className="font-semibold">{s.planeKind === 'face' ? s.plane.label : `${s.plane.label} plane`}: </span>}{s.message}
         </p>
-        <span className="flex flex-wrap items-center gap-1.5">
+        <span className="flex flex-wrap items-center gap-1.5 empty:hidden">
           {s.tool === 'outline' && s.pts.length >= 1 && !s.profile && <button type="button" className={btn} aria-pressed={s.arc} title="Curve the next edge: click a point it passes through, then where it ends" onClick={() => modeling.getState().toggleArc()}>Arc</button>}
           {s.tool === 'outline' && s.pts.length >= (s.bulges.some(b => b) ? 2 : 3) && !s.profile && <button type="button" className={btn} onClick={() => modeling.getState().closeOutline()}>Close</button>}
           {s.profile && <button type="button" className={btn} title="Leave the shape flat on the plane instead of pulling it into a solid" onClick={() => modeling.getState().keepAsSketch()}>Keep as sketch</button>}
           {s.profile && s.profile.kind !== 'circle' && <button type="button" className={btn} title="Spin the shape around its straight left edge into a turned part (a leg, a spindle, a bowl blank)" onClick={() => modeling.getState().revolve()}>Revolve</button>}
-          {!folded && <button type="button" className={btn} disabled={!block} title="Turn the selected block into sides, top, bottom, back and shelves" onClick={() => modeling.getState().splitSelected()}>Split into panels…</button>}
+          {!folded && block && <button type="button" className={btn} title="Turn the selected block into sides, top, bottom, back and shelves" onClick={() => modeling.getState().splitSelected()}>Split into panels…</button>}
           {!folded && hasSketch && <button type="button" className={btn} title="Read the lines and shapes kept on this plane as the front of a piece, and build it with blueprints" onClick={() => modeling.getState().openToProject()}>Turn sketch into a project…</button>}
           {s.tool === 'subtract' && <label className="flex items-center gap-1 text-xs text-stone-700" title="Untick when the second part was drawn only to cut with">
             <input type="checkbox" checked={s.keepTool} onChange={e => modeling.getState().setKeepTool(e.target.checked)} />Keep the cutting part</label>}
         </span>
-        <form className="flex items-center gap-2 border-t border-black/10 pt-2" onSubmit={e => {
+        <form className="flex items-center gap-2" onSubmit={e => {
           e.preventDefault()
           if (modeling.getState().type(text)) setText('')
           else if (!text.trim() && (modeling.getState().profile || modeling.getState().face)) modeling.getState().finishPull()
