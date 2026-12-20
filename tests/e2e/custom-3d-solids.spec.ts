@@ -136,6 +136,10 @@ for (const [label, w, h] of [['phone', 390, 844], ['tablet', 820, 1180], ['compu
       expect(p.x).toBeGreaterThanOrEqual(view.x - 1)
       expect(t.x + t.width).toBeLessThanOrEqual(view.x + view.width + 1)
       expect(p.y + p.height).toBeLessThanOrEqual(t.y + 1)
+      // The tip card sits at the bottom right, inside the view and above the timeline.
+      const tip = (await win.getByTestId('modeling-tip').boundingBox())!
+      expect(tip.x + tip.width).toBeLessThanOrEqual(view.x + view.width + 1)
+      expect(tip.y + tip.height).toBeLessThanOrEqual(t.y + 1)
       expect(t.y - (b.y + b.height)).toBeGreaterThan(view.height * 0.4)
       // A step's numbers open above the timeline, still clear of the bar, and can be changed there.
       await timeline(win).getByRole('button', { name: '1. Pull' }).click()
