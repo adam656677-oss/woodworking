@@ -8,7 +8,7 @@ export function ProjectsView() {
   const progress = useKids(s => s.progress)
   return (
     <KidsPageFrame title="Projects">
-      <ul className="mx-auto grid max-w-5xl grid-cols-3 gap-6">
+      <ul className="mx-auto grid max-w-5xl grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-6">
         {PROJECTS.map(p => {
           const open = projectUnlocked(p, progress)
           const built = p.id in progress.builtProjects

@@ -6,7 +6,7 @@ const money = (value: number) => `$${value.toFixed(2)}`
 /** The hardware to buy and where each piece goes, from the plan's captured copy of the model. */
 export function BuildPlanHardware({ name, hardware }: { name: string; hardware: Plan['hardware'] }) {
   const none = !hardware.rows.length && !hardware.joints.length
-  return <section aria-label="Build plan hardware list" className="drawing-page flow-page w-[8.5in] bg-white p-[0.5in] shadow">
+  return <section aria-label="Build plan hardware list" className="drawing-page flow-page w-[8.5in] bg-white p-[0.5in] max-md:w-full max-md:p-4 shadow">
     <h2 className="mb-3 text-xl font-semibold">Hardware list — {name}</h2>
     {none && <p>This project needs no hardware. It has no hinges, drawer slides, pulls, shelf pins or screws listed, and none of its joints call for supplies.</p>}
     {hardware.rows.length > 0 && <table className="mb-4 w-full text-sm" style={{ tableLayout: 'fixed' }}>

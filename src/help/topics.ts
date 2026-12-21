@@ -164,7 +164,7 @@ export const MASTER_TOPICS: HelpTopic[] = [
   {
     id: 'custom-3d', group: 'Designing', title: 'How do I model a piece in 3D (like Fusion)?',
     summary: 'Custom turns on 3D modeling: sketch a shape on the floor, a wall or a part, push/pull it into a solid, and every solid is a woodworking part with a cut list.',
-    keywords: ['custom', 'model', '3d', 'fusion', 'sketchup', 'push pull', 'extrude', 'move', 'rotate', 'tape', 'measure', 'eraser', 'erase', 'sketch', 'rectangle', 'circle', 'outline', 'cut', 'hole', 'notch', 'split', 'panels', 'block', 'pocket'],
+    keywords: ['custom', 'model', '3d', 'fusion', 'sketchup', 'push pull', 'extrude', 'move', 'rotate', 'tape', 'measure', 'eraser', 'erase', 'arc', 'curve', 'offset', 'paint', 'wood', 'sketch', 'rectangle', 'circle', 'outline', 'cut', 'hole', 'notch', 'split', 'panels', 'block', 'pocket'],
     steps: [
       'In **Design**, press **Draw in 3D**. The **Custom modeling** bar opens over the 3D view.',
       'Under **Sketch on**, pick the **Floor**, the **Front** or **Side** wall, or **Part face** and then click a part.',
@@ -172,12 +172,25 @@ export const MASTER_TOPICS: HelpTopic[] = [
       'Drag to pull the shape into a solid, or type how far (3/4, 30, -1). Typing the wood\'s thickness, like 3/4 for plywood, gives the wood\'s real thickness.',
       'Sketch on a part and pull into it (a negative distance) to cut into it: less than the part is thick makes a pocket that deep, more goes right through. Sketch on an edge to cut a notch. A small circle becomes a drilled hole.',
       'Pick **Push/Pull** and click a face to make a part longer, wider or thicker.',
-      'Pick **Move** and click a part, then click where it goes or type how far (6,0 along the plane, 12@90, or 0,0,12 to lift it). **Rotate** turns a clicked part by a typed angle or **Turn 90°**. **Tape** measures between two clicked points. **Eraser** removes a clicked part (Undo brings it back).',
       'A solid at least 4" on every side is a block: select it and press **Split into panels…** to turn it into sides, top, bottom, back and shelves.',
       'Press **Done** when you are finished. Every solid is already a part in the **Parts** list, the **Cut List** and **Drawings**.'
     ],
     tip: 'Drag still turns the view while you model; a click (without dragging) places a point. Esc drops the shape you are drawing.',
-    labels: ['Design', 'Draw in 3D', 'Custom modeling', 'Sketch on', 'Floor', 'Front', 'Side', 'Part face', 'Rectangle', 'Circle', 'Outline', 'Close', 'Push/Pull', 'Move', 'Rotate', 'Turn 90°', 'Tape', 'Eraser', 'Split into panels…', 'Done', 'Parts', 'Cut List', 'Drawings']
+    labels: ['Design', 'Draw in 3D', 'Custom modeling', 'Sketch on', 'Floor', 'Front', 'Side', 'Part face', 'Rectangle', 'Circle', 'Outline', 'Close', 'Push/Pull', 'Split into panels…', 'Done', 'Parts', 'Cut List', 'Drawings']
+  },
+  {
+    id: 'custom-3d-tools', group: 'Designing', title: 'How do I use Move, Arc, Offset, Paint and the other 3D tools?',
+    summary: 'The 3D drawing tools down the left side: curves, frames and trays, moving, turning, measuring and changing the wood.',
+    keywords: ['3d', 'sketchup', 'move', 'rotate', 'tape', 'measure', 'eraser', 'erase', 'arc', 'curve', 'offset', 'frame', 'tray', 'overhang', 'paint', 'wood', 'species'],
+    steps: [
+      'In **Design**, press **Draw in 3D**, then pick a tool on the left. With a keyboard, one letter picks it: L, R, C, A, P, F, M, Q, B, E or T.',
+      'Pick **Arc** for a curved shape: click both ends, then how far it bows out (or type each one). Pull it into a solid like any other shape.',
+      'Pick **Offset** and click a face, then type how far in from the edge. Push that shape in for a tray, or right through for a frame. A negative distance goes out past the edge, for a top that hangs over.',
+      'Pick **Move** and click a part, then click where it goes or type how far (6,0 along the plane, 12@90, or 0,0,12 to lift it). **Rotate** turns a clicked part by a typed angle or **Turn 90°**. **Tape** measures between two clicked points. **Eraser** removes a clicked part (Undo brings it back).',
+      'Pick **Paint**, choose the wood at the top, then click the parts to make from it. A part cut from stock takes the new stock\'s thickness.',
+    ],
+    tip: 'The Tip card at the bottom right says what to click or type next for the tool in use.',
+    labels: ['Design', 'Draw in 3D', 'Arc', 'Offset', 'Move', 'Rotate', 'Turn 90°', 'Tape', 'Eraser', 'Paint']
   },
   {
     id: 'custom-arrange', group: 'Designing', title: 'How do I mirror, repeat or round parts in 3D?',

@@ -9,9 +9,10 @@ import { worldBox } from '../../model/geometry'
 import type { Vec3 } from '../../model/types'
 import type { Pt } from '../../sketch/types'
 import { studio, useStudio } from '../../ui/store'
-import { arcPoints, bulgeThrough } from '../arcs'
+import { arcPoints, bulgeForDepth, bulgeThrough } from '../arcs'
 import { planeToWorld, profilePolygon, pushPullFace, worldToPlane, type Profile, type WorkPlane } from '../core'
-import { modeling, partClickedRecently, useModeling } from '../modelStore'
+import { markPullClick, modeling, partClickedRecently, useModeling } from '../modelStore'
+import { insetAt, offsetOutline } from '../offset'
 
 const GRID = 1 / 4
 const SNAP_TOL = 0.35
@@ -102,7 +103,7 @@ export function ModelLayer() {
         if (t !== null) st.setPull(t)
         return
       }
-      if (st.tool === 'rect' || st.tool === 'circle' || st.tool === 'outline' || st.tool === 'line' || st.tool === 'tape' || (st.tool === 'move' && st.picks.length)) st.hoverAt(onPlane(e))
+      if (st.tool === 'rect' || st.tool === 'circle' || st.tool === 'outline' || st.tool === 'line' || st.tool === 'arc' || (st.tool === 'offset' && st.offsetFrom) || st.tool === 'tape' || (st.tool === 'move' && st.picks.length)) st.hoverAt(onPlane(e))
     }
     const press = (e: PointerEvent) => { if (e.button === 0) down = { x: e.clientX, y: e.clientY } }
     const release = (e: PointerEvent) => {
@@ -111,8 +112,8 @@ export function ModelLayer() {
       down = null
       if (moved > 4) return
       const st = modeling.getState()
-      if (st.profile || st.face) { st.finishPull(); return }
-      if (st.tool === 'rect' || st.tool === 'circle' || st.tool === 'outline' || st.tool === 'line') {
+      if (st.profile || st.face) { markPullClick(); st.finishPull(); return }
+      if (st.tool === 'rect' || st.tool === 'circle' || st.tool === 'outline' || st.tool === 'line' || st.tool === 'arc' || (st.tool === 'offset' && st.offsetFrom)) {
         const q = onPlane(e)
         if (q) st.clickAt(q)
       }
@@ -154,6 +155,7 @@ export function ModelLayer() {
     if (s.tool === 'rect' && h) draft = profilePolygon({ kind: 'rect', a, b: h }).map(W).concat(W(a))
     else if (s.tool === 'circle' && h) { const r = Math.hypot(h.x - a.x, h.y - a.y); if (r > 0) { const poly = profilePolygon({ kind: 'circle', c: a, r }); draft = poly.map(W).concat(W(poly[0])) } }
     else if (s.tool === 'line' && h) draft = [W(a), W(h)]
+    else if (s.tool === 'arc' && h) draft = s.pts.length === 1 ? [W(a), W(h)] : [...arcPoints(a, s.pts[1], bulgeForDepth(a, s.pts[1], h)), s.pts[1], a].map(W)
     else if (s.tool === 'outline') {
       // Edges so far (arcs as curves), then a live edge to the pointer: an arc through the clicked point if one is waiting.
       const done = s.pts.slice(0, -1).flatMap((p, i) => arcPoints(p, s.pts[i + 1], s.bulges[i] ?? 0))
@@ -162,6 +164,12 @@ export function ModelLayer() {
       const live = h ? [...arcPoints(last, h, liveBulge), h] : [last]
       draft = [...done, ...live].map(W)
     }
+  }
+  // Offset: the copied edge where the next click would put it.
+  if (s.offsetFrom) {
+    const at = s.hover ? offsetOutline(s.offsetFrom, insetAt(s.offsetFrom, s.hover)) : null
+    const poly = at ? profilePolygon(at) : s.offsetFrom
+    draft = [...poly, poly[0]].map(W)
   }
   const pullD = s.profile ? s.pull ?? project.woods.find(w => w.id === s.woodId)?.thickness ?? 0.75 : 0
   const solid = s.profile && Math.abs(pullD) > 1e-6 ? pullGeometry(pl, s.profile, pullD) : null

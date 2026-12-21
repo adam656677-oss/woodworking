@@ -3,7 +3,7 @@
 // the studio store, so every finished step can be undone.
 import { createStore, useStore } from 'zustand'
 import { isAxisAligned, localAxes, worldBox, type Axis } from '../model/geometry'
-import { deleteBoards, moveBoard, rotateBoard } from '../model/ops'
+import { changeWood, deleteBoards, moveBoard, rotateBoard } from '../model/ops'
 import { formatInches, parseInches, snap64 } from '../model/units'
 import type { Pt } from '../sketch/types'
 import { studio } from '../ui/store'
@@ -11,11 +11,12 @@ import { newId } from '../model/ids'
 import type { FaceRef, ModelStep, Vec3 } from '../model/types'
 import { facePlane, FLOOR, FRONT, isBlock, offsetPlane, planeToWorld, profileProblem, SIDE, worldToPlane, type Profile, type WorkPlane } from './core'
 import { recordStep, runStep } from './history'
-import { bulgeForRadius, bulgeThrough } from './arcs'
+import { bulgeForDepth, bulgeForRadius, bulgeThrough } from './arcs'
 import { addLine, keepProfile, planeSketch } from './planeSketch'
+import { insetAt, faceOutline, offsetOutline } from './offset'
 import { revolveProfile } from './revolve'
 
-export type ModelTool = 'rect' | 'circle' | 'outline' | 'line' | 'pushpull' | 'face' | 'join' | 'subtract' | 'move' | 'rotate' | 'tape' | 'erase'
+export type ModelTool = 'rect' | 'circle' | 'outline' | 'line' | 'pushpull' | 'face' | 'join' | 'subtract' | 'move' | 'rotate' | 'tape' | 'erase' | 'arc' | 'offset' | 'paint'
 export type PlaneKind = 'floor' | 'front' | 'side' | 'face'
 
 export type ModelState = {
@@ -51,6 +52,8 @@ export type ModelState = {
   pull: number | null
   /** The face picked for Push/Pull. */
   face: { boardId: string; axis: Axis; side: 'min' | 'max' } | null
+  /** Offset: the edge of the face picked, on the plane. */
+  offsetFrom: Pt[] | null
   woodId: string
   /** Plain-language hint for the next step, or what went wrong. */
   message: string
@@ -75,6 +78,9 @@ const HINTS: Record<ModelTool, string> = {
   move: 'Click the part to move (or pick it in the Parts list), then click where it goes, or type how far (6,0 or 12@90; x,y,z for any direction).',
   rotate: 'Click the part to turn (or pick it in the Parts list), then type the angle, like 90 or -15.',
   tape: 'Click two points (a corner of a part, or on the plane) to measure between them.',
+  arc: 'Click where the arc starts, then where it ends, then how far it bows out (or type each one).',
+  offset: 'Click a face of a part. Its edge is copied inside it, the same distance all the way round, ready to push in (a tray, a frame) or pull out.',
+  paint: 'Choose the wood at the top, then click each part to make from it (or pick it in the Parts list).',
   erase: 'Click a part to erase it. Undo brings it back.'
 }
 
@@ -83,7 +89,7 @@ const planeFor = (k: Exclude<PlaneKind, 'face'>): WorkPlane => (k === 'floor' ? 
 function initial(): ModelState {
   return {
     active: false, tool: null, planeKind: 'floor', plane: FLOOR, planeBoardId: null, planeFace: null, picks: [], keepTool: true, pts: [], bulges: [], arc: false, arcVia: null, hover: null, profile: null, pull: null,
-    face: null, moveFrom: null, tapeFrom: null, tapeLast: null, woodId: 'ply-3-4', message: '', error: false, made: 0, splitId: null, toProjectId: null
+    face: null, offsetFrom: null, moveFrom: null, tapeFrom: null, tapeLast: null, woodId: 'ply-3-4', message: '', error: false, made: 0, splitId: null, toProjectId: null
   }
 }
 
@@ -102,6 +108,10 @@ const newPartId = () => newId('b')
 let partClickAt = 0
 export const markPartClick = () => { partClickAt = Date.now() }
 export const partClickedRecently = () => Date.now() - partClickAt < 250
+// The click that finishes a pull also lands on whatever part is under it, which must not pick that part's face again.
+let pullClickAt = 0
+export const markPullClick = () => { pullClickAt = Date.now() }
+export const pullClickedRecently = () => Date.now() - pullClickAt < 250
 
 export function createModelStore() {
   return createStore<ModelState & {
@@ -132,7 +142,7 @@ export function createModelStore() {
     splitSelected(): boolean
   }>()((set, get) => {
     const say = (message: string, error = false) => set({ message, error })
-    const resetStep = () => set({ pts: [], bulges: [], arc: false, arcVia: null, hover: null, profile: null, pull: null, face: null, picks: [], moveFrom: null, tapeFrom: null, tapeLast: null })
+    const resetStep = () => set({ pts: [], bulges: [], arc: false, arcVia: null, hover: null, profile: null, pull: null, face: null, offsetFrom: null, picks: [], moveFrom: null, tapeFrom: null, tapeLast: null })
     /** Does a modeling step and puts it on the timeline (one undo step). */
     const apply = (step: ModelStep): boolean => {
       let failed: string | null = null
@@ -181,6 +191,30 @@ export function createModelStore() {
       set({ tapeFrom: null, tapeLast: { a, b }, pts: [], hover: null })
       say(`${f(Math.hypot(d.x, d.y, d.z))} apart (left to right ${f(d.x)}, front to back ${f(d.y)}, up and down ${f(d.z)}). Click two more points to measure again.`)
     }
+    /** Offset: the face's edge, `inward` inches in (negative = out), waiting to be pulled. */
+    const offsetBy = (inward: number): boolean => {
+      const from = get().offsetFrom
+      if (!from || Math.abs(inward) < 1 / 64) { say('Click a little way in from the edge, or type how far, like 3/4.', true); return false }
+      const profile = offsetOutline(from, inward)
+      if (!profile) { say(`${formatInches(inward)} in from every edge leaves nothing; use a smaller distance.`, true); return false }
+      set({ offsetFrom: null })
+      ready(profile)
+      if (get().profile) say(`${formatInches(Math.abs(inward))} ${inward > 0 ? 'in' : 'out'} from the edge. Type how deep to cut it (like -1/4), or pull it out to add a part.`)
+      return true
+    }
+    const arcEnd = (q: Pt): boolean => {
+      const a = get().pts[0]
+      if (Math.hypot(q.x - a.x, q.y - a.y) < 1 / 64) { say('That is where the arc starts; click somewhere else.', true); return false }
+      set({ pts: [a, q] })
+      say('Now click how far it bows out, or type it, like 3 (-3 bows the other way).')
+      return true
+    }
+    /** Arc: the bow is known, so the arc and the straight line between its ends make a shape to pull. */
+    const arcBow = (bulge: number): boolean => {
+      if (Math.abs(bulge) < 1e-6) { say('Click off to one side of the line, or type how far the arc bows out.', true); return false }
+      ready({ kind: 'poly', pts: get().pts, bulges: [bulge, 0] })
+      return true
+    }
     return {
       ...initial(),
       start() {
@@ -198,10 +232,16 @@ export function createModelStore() {
       setPlane(k, at = 0) {
         resetStep()
         set({ planeKind: k, plane: offsetPlane(planeFor(k), at), planeBoardId: null, planeFace: null })
-        if (get().tool !== 'rect' && get().tool !== 'circle' && get().tool !== 'outline') set({ tool: 'rect' })
+        // Keep the tool in use (Line on the Front, Rotate about another axis); only the face tools need a part instead.
+        const t = get().tool
+        if (!t || t === 'face' || t === 'pushpull' || t === 'offset') set({ tool: 'rect' })
         say(`Sketching on the ${planeFor(k).label.toLowerCase()}${at ? ` ${at}" out` : ''}. ${HINTS[get().tool ?? 'rect']}`)
       },
-      setWood(woodId) { set({ woodId }) },
+      setWood(woodId) {
+        set({ woodId })
+        const w = studio.getState().project.woods.find(x => x.id === woodId)
+        if (get().tool === 'paint' && w) say(`Painting with ${w.name}. Click each part to make from it.`)
+      },
       hoverAt(hover) { set({ hover }) },
       clickAt(q) {
         const s = get()
@@ -215,6 +255,13 @@ export function createModelStore() {
           return
         }
         if (s.tool === 'tape') { s.tapeAt(planeToWorld(s.plane, q)); return }
+        if (s.tool === 'offset') { if (s.offsetFrom) offsetBy(insetAt(s.offsetFrom, q)); return }
+        if (s.tool === 'arc') {
+          if (!s.pts.length) { set({ pts: [q] }); say('Now click where the arc ends, or type it (12@0 or 12,0).'); return }
+          if (s.pts.length === 1) { arcEnd(q); return }
+          arcBow(bulgeForDepth(s.pts[0], s.pts[1], q))
+          return
+        }
         if (s.tool === 'rect') {
           if (!s.pts.length) { set({ pts: [q] }); say('Now click the opposite corner, or type the size (like 24 x 12).'); return }
           ready({ kind: 'rect', a: s.pts[0], b: q })
@@ -300,7 +347,21 @@ export function createModelStore() {
           ready({ kind: 'circle', c: s.pts[0] ?? s.hover ?? { x: 0, y: 0 }, r })
           return true
         }
-        if (s.tool === 'outline' || s.tool === 'line') {
+        if (s.tool === 'offset') {
+          const d = parseSigned(t)
+          if (!s.offsetFrom) { say('Click a face of a part first', true); return false }
+          if (d === null) { say('Type how far in from the edge, like 3/4 (or -1 to go out past it)', true); return false }
+          return offsetBy(d)
+        }
+        if (s.tool === 'arc' && s.pts.length === 2) {
+          const d = parseSigned(t)
+          if (d === null || !d) { say('Type how far the arc bows out, like 3 or -3', true); return false }
+          // To the pointer's side of the line; with no pointer, up from a line drawn left to right.
+          const [a, b] = s.pts
+          const side = s.hover ? Math.sign(bulgeForDepth(a, b, s.hover)) || -1 : -1
+          return arcBow((side * 2 * d) / Math.hypot(b.x - a.x, b.y - a.y))
+        }
+        if (s.tool === 'outline' || s.tool === 'line' || s.tool === 'arc') {
           const last = s.pts.at(-1)
           if (!last) {
             // A first corner typed as x,y on the plane.
@@ -333,12 +394,14 @@ export function createModelStore() {
             s.lineTo(next)
             return true
           }
+          if (s.tool === 'arc' && radius === null) return arcEnd(next)
           let bulge = 0
           if (radius !== null) {
             const b = bulgeForRadius(last, next, radius)
             if (b === null) { say(`A ${formatInches(Math.abs(radius))} radius is too small to reach that far; use at least half the distance.`, true); return false }
             bulge = b
           }
+          if (s.tool === 'arc') { set({ pts: [last, next] }); return arcBow(bulge) }
           const first = s.pts[0]
           if (s.pts.length >= (bulge ? 2 : 3) && Math.hypot(next.x - first.x, next.y - first.y) < 1 / 64) { s.closeOutline(bulge); return true }
           set({ pts: [...s.pts, next], bulges: [...s.bulges, bulge], arc: false, arcVia: null })
@@ -445,6 +508,14 @@ export function createModelStore() {
           say(`${b.name}: drag or type how far to move that face (negative pushes in), then click or press Enter.`)
           return
         }
+        if (s.tool === 'offset') {
+          // The click that sets the distance, or finishes the pull, lands on the part too.
+          if (s.offsetFrom || s.profile) return
+          resetStep()
+          set({ planeKind: 'face', plane: facePlane(b, axis, side), planeBoardId: boardId, planeFace: { partId: boardId, axis, side }, offsetFrom: faceOutline(studio.getState().project, b, axis, side) })
+          say(`${b.name}: click how far in from the edge, or type it, like 3/4 (-1 goes out past the edge).`)
+          return
+        }
         if (s.tool === 'face' || s.tool === null) {
           resetStep()
           const thick = localAxes(b).thickness.axis === axis
@@ -461,6 +532,20 @@ export function createModelStore() {
           st.apply(p => deleteBoards(p, [boardId]))
           st.select([])
           say(`${b.name} erased. Undo brings it back; click another part to erase it.`)
+          return
+        }
+        if (s.tool === 'paint') {
+          const woods = st.project.woods
+          const to = woods.find(w => w.id === s.woodId), was = woods.find(w => w.id === b.woodId)
+          if (!to) { say('Choose a wood at the top first.', true); return }
+          st.select([boardId])
+          if (b.woodId === to.id) { say(`${b.name} is already ${to.name}. Click another part.`); return }
+          // A part cut from stock takes the new stock's thickness; a block or odd-sized part keeps the size it was drawn.
+          const stock = !!was && Math.abs(was.thickness - b.thickness) < 1e-6
+          st.apply(p => (stock ? changeWood(p, boardId, to.id) : { ...p, boards: p.boards.map(x => (x.id === boardId ? { ...x, woodId: to.id } : x)) }))
+          const now = studio.getState().project.boards.find(x => x.id === boardId)
+          if (now?.woodId !== to.id) return
+          say(`${b.name} is ${to.name} now${now.thickness !== b.thickness ? `, ${formatInches(now.thickness)} thick like that stock` : ''}. Click another part, or choose another wood.`)
           return
         }
         if (s.tool === 'move') {
@@ -517,7 +602,7 @@ export function createModelStore() {
       setKeepTool(keepTool) { set({ keepTool }) },
       cancelStep() {
         const s = get()
-        if (s.pts.length || s.profile || s.face || s.picks.length || s.tapeFrom || s.tapeLast) { resetStep(); say(HINTS[s.tool ?? 'rect']) }
+        if (s.pts.length || s.profile || s.face || s.offsetFrom || s.picks.length || s.tapeFrom || s.tapeLast) { resetStep(); say(HINTS[s.tool ?? 'rect']) }
         else set({ tool: null, message: 'Choose a tool.' })
       },
       splitSelected() {

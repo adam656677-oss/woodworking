@@ -80,21 +80,21 @@ export function HazardGame() {
   const hint = () => { const h = s.hazards.find(x => !found.includes(x.id)); if (h) { setFound([...found, h.id]); setShown(h) } }
   return (
     <GamePage title="Spot the Hazard" how="This shop has 8 dangers hiding in it. Tap each one you find to learn why it's dangerous and how to fix it.">
-      <div className="mb-3 flex items-center gap-4 text-xl">
+      <div className="mb-3 flex flex-wrap items-center gap-4 text-xl">
         <span role="status" aria-label="Found">{found.length} of {s.hazards.length} found</span>
         {!done && <button onClick={hint} className="rounded-xl bg-white px-4 py-2 shadow">Show me one</button>}
         {(done || found.length > 0) && <button onClick={() => { setFound([]); setShown(null); setMisses(0) }} className="rounded-xl bg-white px-4 py-2 shadow">Start over</button>}
         {misses > 2 && !done && <span className="text-lg text-sky-700">Look at the floor, the tools and the people.</span>}
       </div>
       {/* The card sits beside the picture (never below it, out of sight). */}
-      <div className="flex items-start gap-4">
-        <svg role="img" aria-label="Workshop picture" viewBox={`0 0 ${s.width} ${s.height}`} onClick={tap} className="min-w-0 max-w-4xl flex-1 cursor-pointer rounded-2xl border-4 border-white shadow">
+      <div className="flex items-start gap-4 max-md:flex-col">
+        <svg role="img" aria-label="Workshop picture" viewBox={`0 0 ${s.width} ${s.height}`} onClick={tap} className="min-w-0 max-w-4xl flex-1 cursor-pointer max-md:w-full max-md:flex-none rounded-2xl border-4 border-white shadow">
           <ShopPicture />
           {s.hazards.filter(h => found.includes(h.id)).map(h => (
             <circle key={h.id} cx={h.x} cy={h.y} r={h.r} fill="none" stroke="#d6453d" strokeWidth={5} strokeDasharray="10 6" />
           ))}
         </svg>
-        <div className="flex w-72 shrink-0 flex-col gap-3">
+        <div className="flex shrink-0 flex-col gap-3 max-md:w-full md:w-72">
           {!shown && !done && <p className="rounded-2xl bg-white p-4 text-lg text-sky-800 shadow">Tap something that looks dangerous.</p>}
           {shown && (
             <section aria-label="Hazard" className="rounded-2xl bg-white p-4 text-lg shadow">

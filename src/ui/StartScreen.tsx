@@ -4,7 +4,7 @@ import { studio } from './store'
 
 function Birdhouse() {
   return (
-    <svg aria-hidden viewBox="0 0 180 250" className="h-40 w-28 sm:h-56 sm:w-40">
+    <svg aria-hidden viewBox="0 0 180 250" className="hidden h-40 w-28 sm:h-56 sm:w-40 md:block">
       <path d="M18 150V78L90 22l72 56v72z" fill="#ff8a4c" stroke="#10304d" strokeWidth="5" strokeLinejoin="round" />
       <path d="M4 84 90 14l86 70" fill="none" stroke="#e2532f" strokeWidth="16" strokeLinecap="round" strokeLinejoin="round" />
       <circle cx="90" cy="92" r="22" fill="#10304d" />
@@ -16,7 +16,7 @@ function Birdhouse() {
 
 function Sun() {
   return (
-    <svg aria-hidden viewBox="0 0 200 200" className="pointer-events-none absolute bottom-24 right-6 h-24 w-24 sm:h-28 sm:w-28">
+    <svg aria-hidden viewBox="0 0 200 200" className="pointer-events-none absolute bottom-24 right-6 h-24 w-24 max-md:hidden sm:h-28 sm:w-28">
       <circle cx="100" cy="100" r="52" fill="#ffd23f" />
       <g stroke="#ffd23f" strokeWidth="10" strokeLinecap="round"><path d="M100 18V2M100 198v-16M18 100H2M198 100h-16M42 42 30 30M158 158l12 12M158 42l12-12M42 158l-12 12" /></g>
     </svg>
@@ -32,13 +32,13 @@ export function StartScreen() {
         A&amp;A Woodworking Studio
       </h1>
 
-      <section aria-labelledby="start-kids" className="relative flex min-h-[560px] flex-1 flex-col gap-4 overflow-hidden bg-[#4cb8f5] px-8 pb-10 pt-24 font-kids text-[#10304d] sm:px-14">
+      <section aria-labelledby="start-kids" className="relative flex flex-1 flex-col gap-3 overflow-hidden bg-[#4cb8f5] px-6 pb-6 pt-20 md:min-h-[560px] md:gap-4 md:px-8 md:pb-10 md:pt-24 font-kids text-[#10304d] sm:px-14">
         <Sun />
         <svg aria-hidden viewBox="0 0 640 140" preserveAspectRatio="none" className="pointer-events-none absolute inset-x-0 bottom-0 h-28 w-full">
           <path d="M0 60q160-60 320-20t320-10v110H0z" fill="#45c486" /><path d="M0 100q200-40 400 0t240 0v40H0z" fill="#2fa86c" />
         </svg>
         <p className="relative text-xl font-bold">For young makers</p>
-        <h2 id="start-kids" className="relative text-6xl font-extrabold leading-[.95] sm:text-7xl">Kids&apos; Workshop</h2>
+        <h2 id="start-kids" className="relative text-5xl font-extrabold leading-[.95] sm:text-7xl">Kids&apos; Workshop</h2>
         <p className="relative max-w-sm text-xl font-medium leading-snug">Build real things with a grown-up nearby. Big buttons, picture steps, no tricky words.</p>
         <div className="relative mt-2 flex flex-wrap items-end gap-6">
           <button type="button" onClick={() => s.goto('kids')}
@@ -52,12 +52,12 @@ export function StartScreen() {
 
       <div aria-hidden className="hidden w-3 shrink-0 bg-gradient-to-r from-brass-dark via-brass-light to-brass-dark md:block" />
 
-      <section aria-labelledby="start-shop" className="bg-planks relative flex min-h-[560px] flex-1 flex-col gap-4 px-8 pb-10 pt-24 text-walnut-cream sm:px-14">
+      <section aria-labelledby="start-shop" className="bg-planks relative flex flex-1 flex-col gap-3 px-6 pb-8 pt-6 md:min-h-[560px] md:gap-4 md:px-8 md:pb-10 md:pt-24 text-walnut-cream sm:px-14">
         <p className="text-lg font-semibold text-brass-light">For grown-ups</p>
-        <h2 id="start-shop" className="font-shop text-6xl font-bold leading-[.95] sm:text-7xl">Master Shop</h2>
+        <h2 id="start-shop" className="font-shop text-5xl font-bold leading-[.95] sm:text-7xl">Master Shop</h2>
         <p className="max-w-md text-lg leading-relaxed">Design furniture, print cut lists and build plans, and learn joinery one lesson at a time.</p>
-        <div className="mt-2 flex max-w-md flex-col gap-3 rounded-3xl bg-white p-6 text-walnut-ink shadow-2xl">
-          <ul className="flex flex-col gap-2 text-[15px] text-walnut-muted">
+        <div className="mt-2 flex max-w-md flex-col gap-3 rounded-3xl text-walnut-ink md:bg-white md:p-6 md:shadow-2xl">
+          <ul className="flex flex-col gap-2 text-[15px] max-md:hidden text-walnut-muted">
             <li><b className="text-walnut-ink">Learn:</b> joinery, finishing, scroll saw and shop safety lessons.</li>
             <li><b className="text-walnut-ink">Design:</b> draw it, pull it into boards, get the cut list.</li>
             <li><b className="text-walnut-ink">Build:</b> step-by-step plans you can take to the bench.</li>

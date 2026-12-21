@@ -19,14 +19,14 @@ export function ShopTools() {
   useEffect(() => { if (!loaded) void tools.getState().load() }, [loaded])
   return (
     <main className="flex h-full flex-col bg-stone-50">
-      <header className="flex items-center gap-4 border-b border-stone-300 bg-white px-4 py-2">
-        <button className="rounded border px-3 py-1 text-sm hover:bg-stone-100" onClick={() => studio.getState().goto(backTo)}>← Back</button>
+      <header className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-stone-300 bg-white px-4 py-2">
+        <button className="shrink-0 rounded border px-3 py-1 text-sm hover:bg-stone-100" onClick={() => studio.getState().goto(backTo)}>← Back</button>
         <h1 className="text-xl font-bold">Shop Tools</h1>
-        <nav role="tablist" className="flex gap-1">
-          {([['calc', 'Calculators'], ['journal', 'Shop journal'], ['inventory', 'Inventory'], ['safety', 'Safety']] as [Tab, string][]).map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={`px-3 py-1 text-sm ${tab === k ? 'border-b-2 border-amber-700 font-semibold' : 'text-stone-600'}`}>{l}</button>)}
+        <nav role="tablist" className="flex min-w-0 gap-1 max-md:w-full max-md:overflow-x-auto">
+          {([['calc', 'Calculators'], ['journal', 'Shop journal'], ['inventory', 'Inventory'], ['safety', 'Safety']] as [Tab, string][]).map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={`shrink-0 px-3 py-1 text-sm max-md:py-2 ${tab === k ? 'border-b-2 border-amber-700 font-semibold' : 'text-stone-600'}`}>{l}</button>)}
         </nav>
       </header>
-      <div className="flex-1 overflow-auto p-6">
+      <div className="flex-1 overflow-auto p-4 md:p-6">
         <DataAlerts />
         {tab === 'calc' && <CalcHub />}
         {tab === 'journal' && (loaded ? <Journal /> : <p>Loading…</p>)}

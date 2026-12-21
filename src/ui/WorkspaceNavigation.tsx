@@ -67,7 +67,7 @@ export function WorkspaceNavigation() {
         className="shrink-0 rounded-lg p-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brass-light disabled:opacity-50">
         <svg aria-hidden viewBox="0 0 40 40" className="h-7 w-7"><rect width="40" height="40" rx="10" fill="#f8e2a0" /><path d="M9 29 20 10l11 19M13.5 22h13" stroke="#5b331f" strokeWidth="3.4" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>
       </button>
-      <nav aria-label="Workspace" aria-busy={busy} className="flex items-center gap-1 overflow-x-auto py-2">
+      <nav aria-label="Workspace" aria-busy={busy} className="flex min-w-0 items-center gap-1 overflow-x-auto py-2 max-md:flex-1">
         {destinations.map(([target, label]) => {
           const active = target === screen || (target === 'master' && inDesign) || (target === 'school' && screen === 'joints')
           return <button key={target} type="button" role="link"

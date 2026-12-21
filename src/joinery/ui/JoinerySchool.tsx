@@ -1,5 +1,6 @@
 // The joinery school: a lesson card for every joint — a 3D model that pulls apart, when to use it, strength and glue
 // surface, tools, steps, mistakes and fixes, a quiz, and a way into the joint designer.
+import { SideList } from '../../ui/common/SideList'
 import { Canvas } from '@react-three/fiber'
 import { OrbitControls } from '@react-three/drei'
 import { useMemo, useState } from 'react'
@@ -68,15 +69,17 @@ export function JoinerySchool() {
   const card = jointById(id) ?? JOINTS[0]
   return (
     <main className="flex h-full flex-col bg-stone-50">
-      <header className="flex items-center gap-4 border-b border-stone-300 bg-white px-4 py-2">
-        <button className="rounded border px-3 py-1 text-sm hover:bg-stone-100" onClick={() => studio.getState().goto(backTo)}>← Back</button>
+      <header className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-stone-300 bg-white px-4 py-2">
+        <button className="shrink-0 rounded border px-3 py-1 text-sm hover:bg-stone-100" onClick={() => studio.getState().goto(backTo)}>← Back</button>
         <h1 className="text-xl font-bold">Joinery school</h1>
         <span className="text-sm text-stone-600">{JOINTS.length} joints in {FAMILIES.length} families</span>
-        <span className="flex-1" />
+        <span className="flex-1 max-md:hidden" />
         <button className="rounded border px-3 py-1 text-sm hover:bg-stone-100" onClick={() => openJointDesigner('school')}>Open the joint designer</button>
       </header>
-      <div className="flex min-h-0 flex-1">
-        <nav aria-label="Joints" className="flex w-64 shrink-0 flex-col gap-2 overflow-y-auto border-r border-stone-300 bg-white p-3">
+      <div className="flex min-h-0 flex-1 max-md:flex-col">
+        <div className="flex min-h-0 max-md:max-h-[60%] max-md:shrink-0 max-md:p-3 max-md:pb-0">
+        <SideList what="Joint" current={card.name} currentKey={card.id}>
+        <nav aria-label="Joints" className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto border-stone-300 bg-white p-3 md:w-64 md:border-r">
           <input type="search" aria-label="Search joints" placeholder="Search joints" value={q} onChange={e => setQ(e.target.value)} className="rounded border border-stone-300 px-2 py-1 text-sm" />
           {FAMILIES.map(f => {
             const list = shown.filter(j => j.family === f)
@@ -89,6 +92,8 @@ export function JoinerySchool() {
             )
           })}
         </nav>
+        </SideList>
+        </div>
         <Card key={card.id} j={card} />
       </div>
     </main>
@@ -100,14 +105,14 @@ function Card({ j }: { j: JointCard }) {
   const [pick, setPick] = useState<number | null>(null)
   const m = MODELS[j.model]
   return (
-    <article aria-label={j.name} className="flex min-w-0 flex-1 flex-col gap-4 overflow-y-auto p-6">
+    <article aria-label={j.name} className="flex min-h-0 min-w-0 flex-1 flex-col gap-4 overflow-y-auto p-4 md:p-6">
       <div>
         <h2 className="text-2xl font-bold">{j.name}</h2>
         <p className="text-sm text-stone-600">{j.family} · Strength {'●'.repeat(j.strength)}{'○'.repeat(5 - j.strength)} · {j.glue}</p>
       </div>
       <div className="flex flex-wrap gap-6">
-        <div className="flex flex-col gap-2">
-          <div className="h-72 w-96 overflow-hidden rounded border border-stone-300" data-testid="joint-model"><JointModelView model={j.model} apart={apart} /></div>
+        <div className="flex w-full max-w-96 flex-col gap-2">
+          <div className="h-72 w-full overflow-hidden rounded border border-stone-300" data-testid="joint-model"><JointModelView model={j.model} apart={apart} /></div>
           <label className="flex items-center gap-2 text-sm">Pull apart <input type="range" aria-label="Pull apart" min={0} max={1} step={0.05} value={apart} onChange={e => setApart(Number(e.target.value))} className="flex-1" /></label>
           <p className="max-w-96 text-xs text-stone-500">Drag to turn it. {m.note ?? 'A simplified model: the real joint is cut to the sizes in the steps.'}</p>
         </div>

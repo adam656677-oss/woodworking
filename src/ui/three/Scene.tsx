@@ -24,7 +24,7 @@ import type { WoodUniformsIn } from '../../render/woodMaterial'
 import { CAD_BACKGROUND, Camera, RealStage } from '../../render/ui/Stage'
 import { ModelLayer } from '../../modeling/ui/ModelLayer'
 import { PlaneSketches } from '../../modeling/ui/PlaneSketches'
-import { markPartClick, modeling } from '../../modeling/modelStore'
+import { markPartClick, modeling, pullClickedRecently } from '../../modeling/modelStore'
 import { faceFromNormal } from '../../modeling/core'
 
 export default function Scene() {
@@ -94,11 +94,12 @@ export default function Scene() {
     const m = modeling.getState()
     if (m.active) {
       e.stopPropagation()
-      if ((m.tool === 'face' || m.tool === 'pushpull') && e.face) {
+      if (pullClickedRecently()) return
+      if ((m.tool === 'face' || m.tool === 'pushpull' || m.tool === 'offset') && e.face) {
         const n = e.face.normal.clone().transformDirection(e.object.matrixWorld)
         const f = faceFromNormal({ x: n.x, y: n.y, z: n.z })
         m.pickFace(id, f.axis, f.side)
-      } else if (m.tool === 'join' || m.tool === 'subtract' || m.tool === 'move' || m.tool === 'rotate' || m.tool === 'erase') {
+      } else if (m.tool === 'join' || m.tool === 'subtract' || m.tool === 'move' || m.tool === 'rotate' || m.tool === 'erase' || m.tool === 'paint') {
         markPartClick()
         m.pickPart(id, { x: e.point.x, y: e.point.y, z: e.point.z })
       } else if (m.tool === 'tape') {

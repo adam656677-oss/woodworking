@@ -1,5 +1,6 @@
 // The calculator hub: one search box over every shop calculator, grouped. The first eight are the hand-built
 // everyday calculators; the rest are drawn from plain data (src/tools/hub), each showing its answer and how.
+import { SideList } from '../../ui/common/SideList'
 import { useMemo, useState } from 'react'
 import { byGroup, HUB, hubCalc, runCalc, type HubCalc } from '../hub'
 import { searchCalcs } from '../hub/search'
@@ -33,8 +34,9 @@ export function CalcHub() {
   }, [q, found])
   const item = ITEMS.find(i => i.key === key) ?? ITEMS[0]
   return (
-    <div className="flex gap-6">
-      <div className="flex w-72 shrink-0 flex-col gap-2">
+    <div className="flex gap-4 max-md:flex-col md:gap-6">
+      <SideList what="Calculator" current={item.name} currentKey={item.key}>
+      <div className="flex shrink-0 flex-col gap-2 md:w-72">
         <input type="search" aria-label="Search calculators" placeholder={`Search ${CALC_COUNT} calculators (try "stain")`} value={q} onChange={e => setQ(e.target.value)}
           onKeyDown={e => { if (e.key === 'Enter' && found[0]) setKey(found[0].key) }} className="rounded border border-stone-300 px-2 py-1 text-sm" />
         <ul aria-label="Calculators" className="max-h-[70vh] overflow-y-auto pr-1">
@@ -49,7 +51,8 @@ export function CalcHub() {
           {q.trim() && !found.length && <li className="px-2 text-sm text-stone-500">No calculator matches "{q}". Try fewer or other words.</li>}
         </ul>
       </div>
-      <section aria-label={item.name} className="max-w-3xl flex-1">
+      </SideList>
+      <section aria-label={item.name} className="min-w-0 max-w-3xl flex-1">
         <h2 className="mb-1 text-xl font-bold">{item.name}</h2>
         <p className="mb-3 text-xs text-stone-500">{item.group}</p>
         {item.key.startsWith('b:') ? <Calculator key={item.key} id={item.key.slice(2) as CalcId} /> : <HubForm key={item.key} calc={hubCalc(item.key)!} />}

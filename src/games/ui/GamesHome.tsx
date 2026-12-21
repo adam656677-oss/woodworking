@@ -16,9 +16,9 @@ const GAMES: { id: GameId; name: string; about: string; art: string; color: stri
 export function GamesHome() {
   return (
     <KidsPageFrame title="Games">
-      <div className="grid max-w-5xl grid-cols-3 gap-6">
+      <div className="grid max-w-5xl grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-6">
         {GAMES.map(g => (
-          <button key={g.id} onClick={() => kids.getState().go({ name: 'game', id: g.id })} className={`flex h-56 flex-col items-center justify-center gap-2 rounded-3xl border-4 p-4 shadow-lg hover:scale-105 ${g.color}`}>
+          <button key={g.id} onClick={() => kids.getState().go({ name: 'game', id: g.id })} className={`flex min-h-56 flex-col items-center justify-center gap-2 rounded-3xl border-4 p-4 shadow-lg hover:scale-105 ${g.color}`}>
             <Art name={g.art} className="block h-20 w-20" />
             <span className="text-2xl font-bold">{g.name}</span>
             <span className="text-base">{g.about}</span>

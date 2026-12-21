@@ -1,5 +1,5 @@
 import { expect, test as base, type ElectronApplication, type Page } from '@playwright/test'
-import { enterMasterShop, kill, launch, newDirs, openKidsWood, tool } from './helpers'
+import { enterMasterShop, kill, launch, newDirs, openKidsWood, startTemplate, tool } from './helpers'
 
 const test = base.extend<{ workspace: { app: ElectronApplication; win: Page } }>({
   workspace: async ({}, use) => {
@@ -44,6 +44,9 @@ test('dashboard preserves workshop entry points and backup area', async ({ works
 
 test('adult panels collapse, restore, and resize using the keyboard', async ({ workspace: { win } }) => {
   await enterMasterShop(win)
+  // An empty design shows only the ways to start, so the panels come up with the first shape.
+  await expect(win.getByRole('complementary', { name: 'Parts', exact: true })).toHaveCount(0)
+  await startTemplate(win, 'Bookshelf')
   const parts = win.getByRole('complementary', { name: 'Parts', exact: true })
   const resize = win.getByRole('separator', { name: 'Resize Parts' })
   await expect(resize).toHaveAttribute('aria-valuenow', '240')
@@ -61,6 +64,7 @@ test('adult panels collapse, restore, and resize using the keyboard', async ({ w
 
 test('Inspector keyboard navigation and toolbar requests expose their controls', async ({ workspace: { win } }) => {
   await enterMasterShop(win)
+  await win.getByRole('button', { name: 'Add board' }).click()
   const inspector = win.getByRole('complementary', { name: 'Inspector', exact: true })
   const properties = inspector.getByRole('tab', { name: 'Properties', exact: true })
   await properties.focus()

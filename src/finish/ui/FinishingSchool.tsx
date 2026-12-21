@@ -1,5 +1,6 @@
 // Finishing School: lessons, the finish selector, the "can I put X over Y?" checker, the project's finishing
 // schedule, and the Mohawk section.
+import { SideList } from '../../ui/common/SideList'
 import { useMemo, useState } from 'react'
 import type { FinishStep } from '../../model/types'
 import { studio, useStudio, type Screen } from '../../ui/store'
@@ -27,16 +28,16 @@ export function FinishingSchool() {
   const tabs: [Tab, string][] = [['lessons', 'Lessons'], ['select', 'Choose a finish'], ['check', 'Can I put…?'], ['schedule', 'My finishing schedule'], ['mohawk', 'Mohawk repair and products']]
   return (
     <main className="flex h-full flex-col bg-stone-50">
-      <header className="flex items-center gap-4 border-b border-stone-300 bg-white px-4 py-2">
-        <button className="rounded border px-3 py-1 text-sm hover:bg-stone-100" onClick={() => studio.getState().goto(backTo)}>← Back</button>
+      <header className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-stone-300 bg-white px-4 py-2">
+        <button className="shrink-0 rounded border px-3 py-1 text-sm hover:bg-stone-100" onClick={() => studio.getState().goto(backTo)}>← Back</button>
         <h1 className="text-xl font-bold text-stone-800">Finishing School</h1>
-        <nav role="tablist" className="flex gap-1">
+        <nav role="tablist" className="flex min-w-0 gap-1 max-md:w-full max-md:overflow-x-auto">
           {tabs.map(([k, l]) => (
-            <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={`px-3 py-1 text-sm ${tab === k ? 'border-b-2 border-amber-700 font-semibold' : 'text-stone-600'}`}>{l}</button>
+            <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={`shrink-0 px-3 py-1 text-sm max-md:py-2 ${tab === k ? 'border-b-2 border-amber-700 font-semibold' : 'text-stone-600'}`}>{l}</button>
           ))}
         </nav>
       </header>
-      <div className="flex-1 overflow-auto p-6">
+      <div className="flex-1 overflow-auto p-4 md:p-6">
         {tab === 'lessons' && <Lessons />}
         {tab === 'select' && <Selector />}
         {tab === 'check' && <Checker />}
@@ -51,8 +52,9 @@ function Lessons() {
   const [id, setId] = useState(LESSONS[0].id)
   const l = LESSONS.find(x => x.id === id)!
   return (
-    <div className="flex gap-6">
-      <aside aria-label="Lessons" className="w-64 shrink-0">
+    <div className="flex gap-4 max-md:flex-col md:gap-6">
+      <SideList what="Lesson" current={l.title} currentKey={l.id}>
+      <aside aria-label="Lessons" className="shrink-0 md:w-64">
         {GROUPS.map(g => (
           <div key={g} className="mb-3">
             <h3 className="text-xs font-bold uppercase tracking-wide text-stone-500">{g}</h3>
@@ -64,7 +66,8 @@ function Lessons() {
           </div>
         ))}
       </aside>
-      <article aria-label={l.title} className="max-w-3xl flex-1">
+      </SideList>
+      <article aria-label={l.title} className="min-w-0 max-w-3xl flex-1">
         <h2 className="mb-3 text-2xl font-bold">{l.title}</h2>
         <div className="flex flex-col gap-3">
           {l.cards.map((c, i) => (

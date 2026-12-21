@@ -59,6 +59,8 @@ export const SHORTCUTS: Shortcut[] = [
     handlers: [{ file: D, has: ["e.key === 'Escape'", 'measuring: false'] }] },
   { id: 'model-cancel', keys: ['Esc'], does: 'In Custom modeling, drop the shape you are drawing (or the face you picked); press it again to put the tool down.', area: '3D view and parts list',
     handlers: [{ file: 'src/modeling/ui/ModelingBar.tsx', has: ["e.key === 'Escape'", 'cancelStep()'] }] },
+  { id: 'model-tools', keys: ['L', 'R', 'C', 'A', 'P', 'F', 'M', 'Q', 'B', 'E', 'T'], does: 'In Custom modeling, pick a tool: Line, Rectangle, Circle, Arc, Push/Pull, Offset, Move, Rotate, Paint, Eraser or Tape (the same letters as SketchUp).', area: '3D view and parts list',
+    handlers: [{ file: 'src/modeling/ui/ModelingBar.tsx', has: ["l: 'line', r: 'rect', c: 'circle', a: 'arc', p: 'pushpull', f: 'offset', m: 'move', q: 'rotate', b: 'paint', e: 'erase', t: 'tape'"] }] },
   { id: 'model-type', keys: ['0–9', '-', 'x', '@', ','], does: 'In Custom modeling, start typing a size (24 x 12, a radius, 11-3/4@90, 3,4 or a pull distance); it goes into the size box. Enter uses it.', area: '3D view and parts list',
     handlers: [{ file: 'src/modeling/ui/ModelingBar.tsx', has: ['input.current?.focus()'] }] },
   { id: 'palette', keys: ['Ctrl+K'], does: 'Open the command finder: type a few letters, then press Enter to run a command.', area: 'Design screen',

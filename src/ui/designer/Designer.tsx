@@ -21,7 +21,7 @@ import { GroupPanel } from '../../assemblies/ui/GroupPanel'
 import { ViewTools } from '../../checks/ui/ViewTools'
 import { ChecksPanel } from '../../checks/ui/ChecksPanel'
 import { PicturesPanel } from '../../shop/ui/PicturesPanel'
-import { WorkspacePanel } from './WorkspacePanel'
+import { isNarrow, WorkspacePanel } from './WorkspacePanel'
 import { InspectorTabs } from './InspectorTabs'
 import { ModelingBar } from '../../modeling/ui/ModelingBar'
 import { ToProjectDialog } from '../../modeling/ui/ToProject'
@@ -53,6 +53,8 @@ export function Designer() {
   const checksOpen = useStudio(s => s.checksOpen)
   const picturesOpen = useStudio(s => s.picturesOpen)
   const project = useStudio(s => s.project)
+  // Nothing to list or inspect yet: the start panel gets the whole window (Pictures and Checks still open their panel).
+  const bare = empty && !modelingActive && !kidsMode && !picturesOpen && !checksOpen
   const whole = useMemo(() => (kidsMode ? null : wholeGroup(project, selection)), [kidsMode, project, selection])
 
   // A different project (opened, new, recovered) ends any modeling in progress.
@@ -117,8 +119,8 @@ export function Designer() {
         </button>
       </div>}
       <div className="relative flex min-h-0 flex-1 overflow-hidden">
-        {kidsMode ? <aside className="flex w-60 flex-col border-r border-stone-300 bg-white">{parts}</aside> :
-          <WorkspacePanel title="Parts" side="left" initialWidth={240}>{parts}</WorkspacePanel>}
+        {kidsMode && !isNarrow() ? <aside className="flex w-60 flex-col border-r border-stone-300 bg-white">{parts}</aside> :
+          !bare && <WorkspacePanel title="Parts" side="left" initialWidth={240}>{parts}</WorkspacePanel>}
         <section className="relative min-w-0 flex-1" data-testid="viewport">
           {modelingActive && <ModelingBar />}
           {toProjectSketch && <ToProjectDialog sketch={toProjectSketch} onClose={() => modeling.setState({ toProjectId: null })} />}
@@ -129,8 +131,8 @@ export function Designer() {
           {modelingActive && <Timeline />}
         </section>
         {!kidsMode && chatOpen && <WorkspacePanel title="Design chat" side="right" initialWidth={320} openOnPhone><DesignChat /></WorkspacePanel>}
-        {kidsMode ? <aside className="w-72 overflow-y-auto border-l border-stone-300 bg-white p-3">{properties}</aside> :
-          <WorkspacePanel title="Inspector" side="right" initialWidth={288}>
+        {kidsMode ? isNarrow() ? <WorkspacePanel title="Details" side="right" initialWidth={288}><div className="p-3">{properties}</div></WorkspacePanel> : <aside className="w-72 overflow-y-auto border-l border-stone-300 bg-white p-3">{properties}</aside> :
+          !bare && <WorkspacePanel title="Inspector" side="right" initialWidth={288}>
             <InspectorTabs properties={properties}
               template={project.template ? <TemplatePanel /> : <p className="text-sm text-stone-500">This project has no live template. Choose a template from New to use project-level sizes.</p>}
               references={<PicturesPanel />}

@@ -22,7 +22,7 @@ export function PathView() {
                   <h2 className="text-2xl font-bold">Level {lv.id}: {lv.name} {passed && <span className="ml-2 rounded-full bg-green-600 px-3 py-1 text-base text-white">Badge earned ✓</span>}</h2>
                   {!open && <span className="text-lg text-stone-600">🔒 Locked — pass Level {lv.id - 1} first</span>}
                 </div>
-                <ul className="grid grid-cols-2 gap-3">
+                <ul className="grid gap-3 sm:grid-cols-2">
                   {lv.lessons.map(id => {
                     const l = LESSONS[id]
                     const done = progress.openedLessons.includes(id)

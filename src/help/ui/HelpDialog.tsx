@@ -1,5 +1,6 @@
 // The Help window: "How do I…" topics you can search, the keyboard shortcuts, and a bigger, simpler version for the
 // Kids' Workshop. Opened by openHelp(); shown by HelpHost.
+import { SideList } from '../../ui/common/SideList'
 import { Fragment, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { closeHelp, help, useHelp, type HelpView } from '../helpStore'
 import { KIDS_TOPICS } from '../kidsTopics'
@@ -136,7 +137,7 @@ export function HelpDialog() {
             ) : (
               <>
                 <p className="mb-4 text-2xl">What do you want help with?</p>
-                <ul aria-label="Help topics" className="grid grid-cols-2 gap-4">
+                <ul aria-label="Help topics" className="grid gap-4 sm:grid-cols-2">
                   {topics.map(t => (
                     <li key={t.id}>
                       <button type="button" onClick={() => pick(t.id)} className="w-full rounded-2xl border-4 border-sky-200 bg-sky-50 p-4 text-left text-2xl font-bold hover:bg-sky-100">{t.title}</button>
@@ -147,8 +148,10 @@ export function HelpDialog() {
             )}
           </div>
         ) : (
-          <div role="tabpanel" aria-label="How do I…" className="flex min-h-0 flex-1">
-            <nav aria-label="Topics" className="w-72 shrink-0 overflow-y-auto border-r border-stone-200 p-2">
+          <div role="tabpanel" aria-label="How do I…" className="flex min-h-0 flex-1 max-md:flex-col">
+            <div className="flex min-h-0 max-md:max-h-[60%] max-md:shrink-0 max-md:p-3 max-md:pb-0">
+            <SideList what="Topic" current={shown?.title ?? 'Pick one'} currentKey={shown?.id ?? ''}>
+            <nav aria-label="Topics" className="min-h-0 flex-1 overflow-y-auto border-stone-200 p-2 md:w-72 md:border-r">
               {results.length === 0 ? (
                 <p role="status" className="p-3 text-stone-600">No help topics match &ldquo;{query}&rdquo;. Try fewer or different words.</p>
               ) : (
@@ -163,7 +166,9 @@ export function HelpDialog() {
                 </ul>
               )}
             </nav>
-            <div className="min-w-0 flex-1 overflow-y-auto p-5">{shown && <TopicBody topic={shown} />}</div>
+            </SideList>
+            </div>
+            <div className="min-h-0 min-w-0 flex-1 overflow-y-auto p-5">{shown && <TopicBody topic={shown} />}</div>
           </div>
         )}
       </div>

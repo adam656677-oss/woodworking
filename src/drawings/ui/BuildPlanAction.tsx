@@ -112,17 +112,17 @@ export function BuildPlanAction({ disabled = false }: { disabled?: boolean }) {
       {stale && <p role="alert" className="no-print bg-amber-100 px-4 py-2">The design or shop inventory changed. Update Plan before printing or exporting.</p>}
       {message && <p role="status" className="no-print bg-white px-4 py-2">{message}</p>}
       <div className="packet-inner flex-1 overflow-auto p-6">
-        {busy && !plan ? <p role="status">Generating the plan from your design…</p> : plan && <div className="flex flex-col items-center gap-6 print:block">
+        {busy && !plan ? <p role="status">Generating the plan from your design…</p> : plan && <div className="flex flex-col items-center gap-6 max-md:items-start print:block">
           {plan.sheets.map((sheet, index) => <div key={index} data-testid="build-plan-sheet" className="drawing-page bg-white shadow"
             style={{ width: `${PAPERS[sheet.paper].w}in`, height: `${PAPERS[sheet.paper].h}in`, page: `sheet-${sheet.paper}` }} dangerouslySetInnerHTML={{ __html: sheet.svg }} />)}
-          <section aria-label="Build plan cut list" className="drawing-page flow-page w-[8.5in] bg-white p-[0.5in] shadow">
+          <section aria-label="Build plan cut list" className="drawing-page flow-page w-[8.5in] bg-white p-[0.5in] max-md:w-full max-md:p-4 shadow">
             <h2 className="mb-3 text-xl font-semibold">Cut list — {plan.name}</h2>
             <table className="w-full text-sm"><thead><tr>{['Part', 'Qty', 'Name', 'Thickness', 'Width', 'Length'].map(label => <th key={label} className="border-b px-1 text-left">{label}</th>)}</tr></thead>
               <tbody>{plan.cutList.rows.map((row, index) => <tr key={index}><td>P{index + 1}</td><td>{row.qty}</td><td>{row.part}</td><td>{formatInches(row.thickness, { sixtyFourths: true })}</td><td>{formatInches(row.cutWidth ?? row.width, { sixtyFourths: true })}</td><td>{formatInches(row.cutLength ?? row.length, { sixtyFourths: true })}</td></tr>)}</tbody></table>
           </section>
           <BuildPlanShopping name={plan.name} snapshot={plan.shoppingSnapshot} />
           <BuildPlanHardware name={plan.name} hardware={plan.hardware} />
-          <section aria-label="Build plan assembly guidance" className="drawing-page flow-page w-[8.5in] bg-white p-[0.5in] shadow">
+          <section aria-label="Build plan assembly guidance" className="drawing-page flow-page w-[8.5in] bg-white p-[0.5in] max-md:w-full max-md:p-4 shadow">
             <h2 className="mb-3 text-xl font-semibold">Assembly guidance</h2>
             {plan.reviewNotes.map(note => <p key={note} className="mb-3 text-sm">{note}</p>)}
             <ol className="list-inside list-decimal space-y-3">{plan.steps.map(step => <li key={step.key} className="break-inside-avoid"><span className="font-semibold">{step.title}</span><p>{step.text}</p>{step.tools.length > 0 && <p className="text-sm">Tools: {step.tools.join(', ')}</p>}</li>)}</ol>

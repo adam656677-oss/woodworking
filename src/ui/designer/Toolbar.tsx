@@ -171,13 +171,15 @@ export function Toolbar() {
       ))}
       {/* Help (F1) at the right-hand end. */}
       <div ref={help} className="ml-auto flex shrink-0 items-center gap-1" data-toolbar-slot="help"><HelpButton className="rounded px-2 py-1 text-sm hover:bg-stone-200" /></div>
-      {/* The ruler: every entry at its natural width, out of sight, for fitting the row. */}
-      <div ref={sizes} aria-hidden className="pointer-events-none invisible absolute left-0 top-0 flex whitespace-nowrap">
+      {/* The ruler: every entry at its natural width, out of sight (and clipped, or it would make the page scroll sideways), for fitting the row. */}
+      <div aria-hidden className="pointer-events-none invisible absolute inset-x-0 top-0 h-0 overflow-hidden">
+      <div ref={sizes} className="flex w-max whitespace-nowrap">
         {sections.flatMap(sec => sec.entries).map(e => {
           const c = 'menu' in e ? null : byId.get(e.id)
           return <span key={entryKey(e)} data-key={entryKey(e)} className={`${btnText} ${'menu' in e ? '' : e.accent || e.strong ? 'font-semibold' : ''}`}>{'menu' in e ? <>{e.menu} <span>▾</span></> : e.name ?? (c ? name(c) : '')}</span>
         })}
         <span data-key="more" className={btnText}>⋯</span>
+      </div>
       </div>
       {sharing && <ShareDialog onClose={() => setSharing(false)} />}
       {shared && <span role="status" className="self-center rounded bg-green-100 px-2 text-xs text-green-900">{shared}<button aria-label="Dismiss" className="ml-1" onClick={() => setShared(null)}>✕</button></span>}
