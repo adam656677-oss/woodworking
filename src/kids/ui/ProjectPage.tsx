@@ -24,11 +24,11 @@ export function ProjectPage({ id }: { id: string }) {
 
   return (
     <KidsPageFrame title={proj.name} back={{ name: 'projects' }} actions={<Stars n={proj.stars} />}>
-      <div className="mx-auto grid max-w-6xl grid-cols-2 gap-6">
-        <section className="flex flex-col gap-4">
+      <div className="mx-auto grid max-w-6xl grid-cols-1 gap-6 md:grid-cols-2">
+        <section className="flex min-w-0 flex-col gap-4">
           <ProjectViewer project={design} className="h-80 overflow-hidden rounded-3xl border-4 border-amber-200" />
           <div className="flex items-start gap-3 rounded-2xl bg-white p-4 text-xl shadow">
-            <p className="flex-1">{proj.blurb} About {proj.minutes} minutes.</p>
+            <p className="min-w-0 flex-1">{proj.blurb} About {proj.minutes} minutes.</p>
             <ReadAloud text={`${proj.name}. ${proj.blurb}`} />
           </div>
           <div className="flex flex-wrap items-center gap-3">
@@ -43,10 +43,10 @@ export function ProjectPage({ id }: { id: string }) {
             <CutSheet project={design} />
           </section>
         </section>
-        <section className="flex flex-col gap-4">
+        <section className="flex min-w-0 flex-col gap-4">
           <div className="rounded-2xl bg-white p-4 shadow">
             <h2 className="mb-2 text-2xl font-bold">Tools</h2>
-            <ul className="grid grid-cols-2 gap-1 text-lg">
+            <ul className="grid gap-1 text-lg sm:grid-cols-2">
               {proj.tools.map(t => (
                 <li key={t}>
                   {TOOLS[t].name} <span className="text-sm text-stone-500">({TIER_LABEL[TOOLS[t].tier]})</span>

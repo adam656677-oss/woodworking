@@ -7,7 +7,7 @@ const sections = [['wood', 'Wood'], ['banding', 'Edge banding'], ['hardware', 'H
 /** Render only the plan's captured data, never the changing live inventory. */
 export function BuildPlanShopping({ name, snapshot }: { name: string; snapshot: Snapshot }) {
   const list = snapshot.shopping
-  return <section aria-label="Build plan shopping list" className="drawing-page flow-page w-[8.5in] bg-white p-[0.5in] shadow">
+  return <section aria-label="Build plan shopping list" className="drawing-page flow-page w-[8.5in] bg-white p-[0.5in] max-md:w-full max-md:p-4 shadow">
     <h2 className="mb-3 text-xl font-semibold">Shopping list — {name}</h2>
     <p className="mb-3 text-sm">{snapshot.inventoryIncluded ? 'Captured with shop inventory deductions.' : 'Captured without shop inventory deductions.'}</p>
     {sections.map(([key, title]) => {

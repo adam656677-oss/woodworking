@@ -9,8 +9,9 @@ async function blankWith(win: Page, names: string[]) {
   await startTemplate(win, 'Box')
   await win.getByRole('button', { name: 'New ▾' }).click()
   await win.getByRole('menuitem', { name: 'Blank project' }).click()
-  await selectInspectorTab(win, 'Properties')
+  // The side panels come up with the first board; an empty project shows only the ways to start.
   for (let i = 0; i < names.length; i++) await win.getByRole('button', { name: 'Add board' }).click()
+  await selectInspectorTab(win, 'Properties')
   for (let i = 0; i < names.length; i++) {
     await part(win, `Board ${i + 1}`).dblclick()
     await win.getByLabel('Part name').fill(names[i])

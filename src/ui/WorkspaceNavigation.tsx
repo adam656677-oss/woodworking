@@ -11,7 +11,7 @@ import { LiveBuildPlanAction } from '../drawings/ui/LiveBuildPlanAction'
 import { DesignTools } from './designer/DesignTools'
 
 const destinations = [
-  ['home', 'Dashboard'], ['master', 'Design'],
+  ['home', 'Home'], ['master', 'Design'],
   ['plans', 'My Plans'], ['library', 'Library'], ['school', 'Joinery'],
   ['finish', 'Finishing'], ['scroll', 'Scroll Saw'], ['tools', 'Shop Tools']
 ] as const
@@ -49,7 +49,7 @@ export function WorkspaceNavigation() {
   const pending = useStudio(s => s.pendingReplace)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  if (screen === 'kids' || kidsMode) return null
+  if (screen === 'kids' || screen === 'start' || kidsMode) return null
   const inDesign = screen === 'master'
   const navigate = async (target: Screen) => {
     if (target === screen || (target === 'master' && inDesign) || busy || pending) return
@@ -60,20 +60,25 @@ export function WorkspaceNavigation() {
     setBusy(false)
   }
   // Design tools share the workspace bar (wrapping only when the window is narrow) so the sketch sheet keeps its height.
-  return <div className="shrink-0 border-b border-stone-300 bg-stone-50">
+  return <div className="bg-timber shrink-0 border-b border-walnut-deep text-walnut-cream">
     <div className="flex flex-wrap items-center gap-x-2 px-3">
-      <nav aria-label="Workspace" aria-busy={busy} className="flex items-center gap-1 overflow-x-auto py-2">
+      <button type="button" title="Back to the first screen (Kids' Workshop or Master Shop)" aria-label="Back to the first screen"
+        disabled={busy || pending} onClick={() => studio.getState().goto('start')}
+        className="shrink-0 rounded-lg p-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brass-light disabled:opacity-50">
+        <svg aria-hidden viewBox="0 0 40 40" className="h-7 w-7"><rect width="40" height="40" rx="10" fill="#f8e2a0" /><path d="M9 29 20 10l11 19M13.5 22h13" stroke="#5b331f" strokeWidth="3.4" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>
+      </button>
+      <nav aria-label="Workspace" aria-busy={busy} className="flex min-w-0 items-center gap-1 overflow-x-auto py-2 max-md:flex-1">
         {destinations.map(([target, label]) => {
           const active = target === screen || (target === 'master' && inDesign) || (target === 'school' && screen === 'joints')
           return <button key={target} type="button" role="link"
             aria-current={active ? 'page' : undefined} aria-disabled={busy || pending}
             disabled={busy || pending} onClick={() => void navigate(target)}
-            className={`shrink-0 rounded px-2.5 py-2 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600 disabled:opacity-50 ${active ? 'bg-amber-800 font-semibold text-white' : 'text-stone-700 hover:bg-stone-200'}`}>{label}</button>
+            className={`shrink-0 rounded-full px-3 py-1.5 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-brass-light disabled:opacity-50 ${active ? 'btn-brass font-semibold' : 'text-walnut-cream hover:bg-white/15'}`}>{label}</button>
         })}
         {screen === 'master' && <LiveBuildPlanAction disabled={busy || pending} />}
       </nav>
       {inDesign && <DesignTools />}
     </div>
-    {error && <p role="alert" className="px-4 pb-2 text-sm text-red-700">{error}</p>}
+    {error && <p role="alert" className="px-4 pb-2 text-sm text-red-200">{error}</p>}
   </div>
 }

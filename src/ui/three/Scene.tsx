@@ -24,7 +24,7 @@ import type { WoodUniformsIn } from '../../render/woodMaterial'
 import { CAD_BACKGROUND, Camera, RealStage } from '../../render/ui/Stage'
 import { ModelLayer } from '../../modeling/ui/ModelLayer'
 import { PlaneSketches } from '../../modeling/ui/PlaneSketches'
-import { modeling } from '../../modeling/modelStore'
+import { markPartClick, modeling, pullClickedRecently } from '../../modeling/modelStore'
 import { faceFromNormal } from '../../modeling/core'
 
 export default function Scene() {
@@ -94,12 +94,29 @@ export default function Scene() {
     const m = modeling.getState()
     if (m.active) {
       e.stopPropagation()
-      if ((m.tool === 'face' || m.tool === 'pushpull') && e.face) {
+      if (pullClickedRecently()) return
+      if ((m.tool === 'face' || m.tool === 'pushpull' || m.tool === 'offset') && e.face) {
         const n = e.face.normal.clone().transformDirection(e.object.matrixWorld)
         const f = faceFromNormal({ x: n.x, y: n.y, z: n.z })
         m.pickFace(id, f.axis, f.side)
-      } else if (m.tool === 'join' || m.tool === 'subtract') m.pickPart(id)
-      else if (!m.tool) studio.getState().select([id])
+      } else if (m.tool === 'join' || m.tool === 'subtract' || m.tool === 'move' || m.tool === 'rotate' || m.tool === 'erase' || m.tool === 'paint') {
+        markPartClick()
+        m.pickPart(id, { x: e.point.x, y: e.point.y, z: e.point.z })
+      } else if (m.tool === 'tape') {
+        markPartClick()
+        // A click near a corner of the part measures from the corner itself.
+        const b = project.boards.find(x => x.id === id)
+        let at = { x: e.point.x, y: e.point.y, z: e.point.z }
+        if (b) {
+          const w = worldBox(b)
+          let best = 0.75
+          for (const x of [w.min.x, w.max.x]) for (const y of [w.min.y, w.max.y]) for (const z of [w.min.z, w.max.z]) {
+            const d = Math.hypot(x - e.point.x, y - e.point.y, z - e.point.z)
+            if (d < best) { best = d; at = { x, y, z } }
+          }
+        }
+        m.tapeAt(at)
+      } else if (!m.tool) studio.getState().select([id])
       return
     }
     // A click that only touched the cut-away half of a part in a section belongs to the next part along the ray.

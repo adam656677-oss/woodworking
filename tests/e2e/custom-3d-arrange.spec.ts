@@ -17,7 +17,7 @@ test('Custom: Mirror copy a side, Pattern a row of slats, Fillet their edges', a
   const { app, win } = await launch(newDirs())
   try {
     await enterMasterShop(win)
-    await win.getByRole('region', { name: 'Design tools' }).getByRole('button', { name: 'Custom', exact: true }).click()
+    await win.getByRole('region', { name: 'Design tools' }).getByRole('button', { name: 'Draw in 3D', exact: true }).click()
     await bar(win).getByRole('button', { name: 'Floor', exact: true }).click()
     await box(win, '0', '3/4', '12', '18')      // a side
     await box(win, '3/4', '22-1/2', '12', '3/4') // a seat between the sides' places

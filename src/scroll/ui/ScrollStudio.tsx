@@ -26,14 +26,14 @@ export function ScrollStudio() {
   const go = (t: Tab) => { setTab(t); setPattern(null); setProject(null) }
   return (
     <main className="flex h-full flex-col bg-stone-50">
-      <header className="flex items-center gap-4 border-b border-stone-300 bg-white px-4 py-2 print:hidden">
-        <button className="rounded border px-3 py-1 text-sm hover:bg-stone-100" onClick={() => studio.getState().goto(backTo)}>← Back</button>
+      <header className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-stone-300 bg-white px-4 py-2 print:hidden">
+        <button className="shrink-0 rounded border px-3 py-1 text-sm hover:bg-stone-100" onClick={() => studio.getState().goto(backTo)}>← Back</button>
         <h1 className="text-xl font-bold">Scroll Saw</h1>
-        <nav role="tablist" className="flex gap-1">
-          {tabs.map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} onClick={() => go(k)} className={`px-3 py-1 text-sm ${tab === k ? 'border-b-2 border-amber-700 font-semibold' : 'text-stone-600'}`}>{l}</button>)}
+        <nav role="tablist" className="flex min-w-0 gap-1 max-md:w-full max-md:overflow-x-auto">
+          {tabs.map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} onClick={() => go(k)} className={`shrink-0 px-3 py-1 text-sm max-md:py-2 ${tab === k ? 'border-b-2 border-amber-700 font-semibold' : 'text-stone-600'}`}>{l}</button>)}
         </nav>
       </header>
-      <div className="flex-1 overflow-auto p-6 print:overflow-visible print:p-0">
+      <div className="flex-1 overflow-auto p-4 md:p-6 print:overflow-visible print:p-0">
         {tab === 'projects' && (project ? <ProjectSheet p={SCROLL_PROJECTS.find(x => x.id === project)!} onBack={() => setProject(null)} onPattern={id => { setTab('patterns'); setPattern(id) }} /> : <Ladder onOpen={setProject} />)}
         {tab === 'patterns' && (pattern ? <PatternView pat={patternById(pattern)!} onBack={() => setPattern(null)} /> : <Library onOpen={setPattern} />)}
         {tab === 'maker' && <PatternMaker />}

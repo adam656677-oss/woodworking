@@ -35,9 +35,9 @@ export function KidsHome() {
   const [blocked, setBlocked] = useState(false)
   const k = kids.getState()
   return (
-    <main className="flex h-full flex-col items-center bg-gradient-to-b from-sky-100 to-sky-50 p-8 text-sky-950">
+    <main className="flex h-full flex-col items-center overflow-y-auto bg-gradient-to-b from-sky-100 to-sky-50 p-4 sm:p-8 text-sky-950">
       <div className="flex w-full max-w-5xl items-center justify-between">
-        <button onClick={() => studio.getState().goto('home')} className="rounded-xl bg-white px-5 py-2 text-lg font-semibold shadow hover:bg-sky-100">← Home</button>
+        <button onClick={() => studio.getState().goto('start')} title="Back to the first screen, where grown-ups go into Master Shop" className="rounded-xl bg-white px-5 py-2 text-lg font-semibold shadow hover:bg-sky-100">← Home</button>
         <div className="flex items-center gap-3">
           <HelpButton className="rounded-xl bg-white px-5 py-2 text-lg font-semibold shadow hover:bg-sky-100" />
           <button aria-label="Parent" title="Parent settings" onClick={() => k.go({ name: 'parent' })} className="rounded-full bg-white p-3 text-2xl shadow hover:bg-sky-100">⚙️</button>
@@ -53,26 +53,26 @@ export function KidsHome() {
         </p>
       )}
       {blocked && <p role="alert" className="mt-4 rounded-xl bg-amber-100 px-4 py-2 text-lg text-amber-900">Ask your grown-up to save their Master Shop project first.</p>}
-      <div className="mt-10 grid grid-cols-3 gap-6">
+      <div className="mt-6 grid w-full max-w-3xl grid-cols-2 gap-4 sm:mt-10 sm:grid-cols-3 sm:gap-6">
         {TILES.filter(t => t.page !== 'games' || !gamesOff).map(t => (
-          <button key={t.page} onClick={() => k.go({ name: t.page })} className={`flex h-48 w-60 flex-col items-center justify-center gap-3 rounded-3xl border-4 shadow-lg hover:scale-105 ${t.color}`}>
+          <button key={t.page} onClick={() => k.go({ name: t.page })} className={`flex h-44 w-full sm:h-48 flex-col items-center justify-center gap-3 rounded-3xl border-4 shadow-lg hover:scale-105 ${t.color}`}>
             <Art name={t.art} className="block h-20 w-20" />
-            <span className="text-2xl font-bold">{t.label}</span>
+            <span className="text-xl font-bold sm:text-2xl">{t.label}</span>
           </button>
         ))}
-        <button onClick={() => setBlocked(!studio.getState().enterKidsDesigner('blocks'))} className="flex h-48 w-60 flex-col items-center justify-center gap-3 rounded-3xl border-4 border-violet-400 bg-violet-100 shadow-lg hover:scale-105">
+        <button onClick={() => setBlocked(!studio.getState().enterKidsDesigner('blocks'))} className="flex h-44 w-full sm:h-48 flex-col items-center justify-center gap-3 rounded-3xl border-4 border-violet-400 bg-violet-100 shadow-lg hover:scale-105">
           <BlocksArt />
-          <span className="text-2xl font-bold">Block Builder</span>
+          <span className="text-xl font-bold sm:text-2xl">Block Builder</span>
         </button>
         <button
           onClick={() => {
             k.go({ name: 'plans' })
             void plans.getState().openLibrary(true, () => kids.getState().go({ name: 'home' }))
           }}
-          className="flex h-48 w-60 flex-col items-center justify-center gap-3 rounded-3xl border-4 border-teal-400 bg-teal-100 shadow-lg hover:scale-105"
+          className="flex h-44 w-full sm:h-48 flex-col items-center justify-center gap-3 rounded-3xl border-4 border-teal-400 bg-teal-100 shadow-lg hover:scale-105"
         >
           <Art name="toolbox" className="block h-20 w-20" />
-          <span className="text-2xl font-bold">My Plans</span>
+          <span className="text-xl font-bold sm:text-2xl">My Plans</span>
         </button>
         <button
           onClick={() => {
@@ -80,10 +80,10 @@ export function KidsHome() {
             if (!studio.getState().enterKidsDesigner()) return setBlocked(true)
             void newDrawing('freehand', 'kids')
           }}
-          className="flex h-48 w-60 flex-col items-center justify-center gap-3 rounded-3xl border-4 border-fuchsia-400 bg-fuchsia-100 shadow-lg hover:scale-105"
+          className="flex h-44 w-full sm:h-48 flex-col items-center justify-center gap-3 rounded-3xl border-4 border-fuchsia-400 bg-fuchsia-100 shadow-lg hover:scale-105"
         >
           <Art name="scroll-saw" className="block h-20 w-20" />
-          <span className="text-2xl font-bold">Draw It!</span>
+          <span className="text-xl font-bold sm:text-2xl">Draw It!</span>
         </button>
       </div>
     </main>

@@ -18,7 +18,7 @@ test('Custom: Suggest joints finds the parts that touch and adds the joints', as
   const { app, win } = await launch(newDirs())
   try {
     await enterMasterShop(win)
-    await win.getByRole('region', { name: 'Design tools' }).getByRole('button', { name: 'Custom', exact: true }).click()
+    await win.getByRole('region', { name: 'Design tools' }).getByRole('button', { name: 'Draw in 3D', exact: true }).click()
     await bar(win).getByRole('button', { name: 'Floor', exact: true }).click()
     await box(win, '0', '3/4', '12', '30')        // left side
     await box(win, '23-1/4', '3/4', '12', '30')   // right side

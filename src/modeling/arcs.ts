@@ -1,6 +1,7 @@
 // Arcs between outline corners, stored the way DXF polylines store them: a "bulge" per edge.
 // bulge = tan(sweep / 4): 0 is a straight edge, + is a counter-clockwise arc (it swings out to the right of a→b,
 // round a centre on the left), − is clockwise (swings out to the left), ±1 is a half circle.
+import { snap64 } from '../model/units'
 import type { Pt } from '../sketch/types'
 
 const EPS = 1e-9
@@ -26,6 +27,15 @@ export function bulgeForRadius(a: Pt, b: Pt, r: number): number | null {
   if (c < EPS || Math.abs(r) < c / 2 - 1e-9) return null
   const half = Math.asin(Math.min(1, c / (2 * Math.abs(r))))
   return Math.sign(r) * Math.tan(half / 2)
+}
+
+/** The bulge of the arc from `a` to `b` that bows out as far as `q` is from the straight line between them. */
+export function bulgeForDepth(a: Pt, b: Pt, q: Pt): number {
+  const chord = dist(a, b)
+  if (chord < EPS) return 0
+  // Distance to the right of a→b, the side a positive bulge swings to.
+  const depth = ((b.y - a.y) * (q.x - a.x) - (b.x - a.x) * (q.y - a.y)) / chord
+  return (2 * snap64(depth)) / chord
 }
 
 function circleThrough(a: Pt, m: Pt, b: Pt): Pt | null {

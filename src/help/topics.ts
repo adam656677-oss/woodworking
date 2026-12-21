@@ -26,13 +26,13 @@ export const MASTER_TOPICS: HelpTopic[] = [
     keywords: ['overview', 'tour', 'begin', 'first time', 'start', 'welcome', 'workflow'],
     steps: [
       'On Home, press **Master Shop** to open the designer. The bar across the top (**Dashboard**, **Design**, **My Plans**, **Library**, **Joinery**, **Finishing**, **Shop Tools**) moves you between the parts of the Studio.',
-      'Design your piece once, in **Design**. Its **Custom** button turns on the 3D modeling tools. Boards, joints, the cut list and the build plan all come from that one design, so there is nothing to draw twice.',
+      'Design your piece once, in **Design**. Its **Draw in 3D** button turns on the 3D modeling tools. Boards, joints, the cut list and the build plan all come from that one design, so there is nothing to draw twice.',
       'When it looks right, press **Create Build Plan** to get drawings, a cut list, a shopping list and building steps.',
       'At the bench, press **Shop Mode** for big-text steps you can follow with dusty hands.',
       'The **Kids\' Workshop** on Home is a separate, simpler place for young makers, with its own Help.'
     ],
     tip: 'Press F1 on any screen to open the help for that screen.',
-    labels: ['Master Shop', 'Dashboard', 'Design', 'Custom', 'My Plans', 'Library', 'Joinery', 'Finishing', 'Shop Tools', 'Create Build Plan', 'Shop Mode', "Kids' Workshop"],
+    labels: ['Master Shop', 'Dashboard', 'Design', 'Draw in 3D', 'My Plans', 'Library', 'Joinery', 'Finishing', 'Shop Tools', 'Create Build Plan', 'Shop Mode', "Kids' Workshop"],
     shortcuts: ['help']
   },
   {
@@ -66,14 +66,14 @@ export const MASTER_TOPICS: HelpTopic[] = [
     summary: 'Templates give you a finished design with sizes you can change, like a box, bookshelf or workbench.',
     keywords: ['new', 'start', 'box', 'bookshelf', 'birdhouse', 'side table', 'workbench', 'cabinet', 'cutting board', 'step stool', 'wall shelf', 'live template', 'unlock'],
     steps: [
-      'Open the **Master Shop**. An empty design shows **Start a design**: **Custom** starts modeling in 3D, and there is a button for each template: Box, Bookshelf, Birdhouse, Side table, Workbench, Base cabinet, Cutting board, Step stool and Wall shelf.',
+      'Open the **Master Shop**. An empty design asks one thing: start from scratch (**Start drawing** opens the 3D drawing tools), **Custom**, or start with a plan. Under **Custom** there is a button for each template: Box, Bookshelf, Birdhouse, Side table, Workbench, Base cabinet, Cutting board, Step stool and Wall shelf.',
       'Press one. You can also press **New** in the toolbar and choose a template there, or choose **Blank project** for an empty design.',
       'If you have unsaved work, the Studio asks first: **Save**, **Don\'t Save** or **Cancel**.',
       'Open the **Template** tab on the right and change the sizes. The parts follow the new sizes.',
       'To move boards around one by one instead, press **Unlock for free-form editing**, then **Unlock**. The template sizes stop updating, but you can **Undo** it.'
     ],
     tip: 'Not sure which template? Press **✨ Describe what you want to make…** and type it in your own words. It works without an internet connection.',
-    labels: ['Master Shop', 'Start a design', 'Custom', 'New', 'Blank project', 'Save', "Don't Save", 'Cancel', 'Template', 'Unlock for free-form editing', 'Unlock', 'Undo', '✨ Describe what you want to make…']
+    labels: ['Master Shop', 'Start drawing', 'Custom', 'New', 'Blank project', 'Save', "Don't Save", 'Cancel', 'Template', 'Unlock for free-form editing', 'Unlock', 'Undo', '✨ Describe what you want to make…']
   },
   {
     id: 'boards', group: 'Designing', title: 'How do I add a board and set its size?',
@@ -164,9 +164,9 @@ export const MASTER_TOPICS: HelpTopic[] = [
   {
     id: 'custom-3d', group: 'Designing', title: 'How do I model a piece in 3D (like Fusion)?',
     summary: 'Custom turns on 3D modeling: sketch a shape on the floor, a wall or a part, push/pull it into a solid, and every solid is a woodworking part with a cut list.',
-    keywords: ['custom', 'model', '3d', 'fusion', 'sketchup', 'push pull', 'extrude', 'sketch', 'rectangle', 'circle', 'outline', 'cut', 'hole', 'notch', 'split', 'panels', 'block', 'pocket'],
+    keywords: ['custom', 'model', '3d', 'fusion', 'sketchup', 'push pull', 'extrude', 'move', 'rotate', 'tape', 'measure', 'eraser', 'erase', 'arc', 'curve', 'offset', 'paint', 'wood', 'sketch', 'rectangle', 'circle', 'outline', 'cut', 'hole', 'notch', 'split', 'panels', 'block', 'pocket'],
     steps: [
-      'In **Design**, press **Custom**. The **Custom modeling** bar opens over the 3D view.',
+      'In **Design**, press **Draw in 3D**. The **Custom modeling** bar opens over the 3D view.',
       'Under **Sketch on**, pick the **Floor**, the **Front** or **Side** wall, or **Part face** and then click a part.',
       'Pick **Rectangle**, **Circle** or **Outline**. Click to place corners, or type sizes in the box: 24 x 12 for a rectangle, a radius for a circle, 11-3/4@90 or 3,4 for outline corners. Click the first corner or press **Close** to finish an outline.',
       'Drag to pull the shape into a solid, or type how far (3/4, 30, -1). Typing the wood\'s thickness, like 3/4 for plywood, gives the wood\'s real thickness.',
@@ -176,40 +176,54 @@ export const MASTER_TOPICS: HelpTopic[] = [
       'Press **Done** when you are finished. Every solid is already a part in the **Parts** list, the **Cut List** and **Drawings**.'
     ],
     tip: 'Drag still turns the view while you model; a click (without dragging) places a point. Esc drops the shape you are drawing.',
-    labels: ['Design', 'Custom', 'Custom modeling', 'Sketch on', 'Floor', 'Front', 'Side', 'Part face', 'Rectangle', 'Circle', 'Outline', 'Close', 'Push/Pull', 'Split into panels…', 'Done', 'Parts', 'Cut List', 'Drawings']
+    labels: ['Design', 'Draw in 3D', 'Custom modeling', 'Sketch on', 'Floor', 'Front', 'Side', 'Part face', 'Rectangle', 'Circle', 'Outline', 'Close', 'Push/Pull', 'Split into panels…', 'Done', 'Parts', 'Cut List', 'Drawings']
+  },
+  {
+    id: 'custom-3d-tools', group: 'Designing', title: 'How do I use Move, Arc, Offset, Paint and the other 3D tools?',
+    summary: 'The 3D drawing tools down the left side: curves, frames and trays, moving, turning, measuring and changing the wood.',
+    keywords: ['3d', 'sketchup', 'move', 'rotate', 'tape', 'measure', 'eraser', 'erase', 'arc', 'curve', 'offset', 'frame', 'tray', 'overhang', 'paint', 'wood', 'species'],
+    steps: [
+      'In **Design**, press **Draw in 3D**, then pick a tool on the left. With a keyboard, one letter picks it: L, R, C, A, P, F, M, Q, B, E or T.',
+      'Pick **Arc** for a curved shape: click both ends, then how far it bows out (or type each one). Pull it into a solid like any other shape.',
+      'Pick **Offset** and click a face, then type how far in from the edge. Push that shape in for a tray, or right through for a frame. A negative distance goes out past the edge, for a top that hangs over.',
+      'Pick **Move** and click a part, then click where it goes or type how far (6,0 along the plane, 12@90, or 0,0,12 to lift it). **Rotate** turns a clicked part by a typed angle or **Turn 90°**. **Tape** measures between two clicked points. **Eraser** removes a clicked part (Undo brings it back).',
+      'Pick **Paint**, choose the wood at the top, then click the parts to make from it. A part cut from stock takes the new stock\'s thickness.',
+    ],
+    tip: 'The Tip card at the bottom right says what to click or type next for the tool in use.',
+    labels: ['Design', 'Draw in 3D', 'Arc', 'Offset', 'Move', 'Rotate', 'Turn 90°', 'Tape', 'Eraser', 'Paint']
   },
   {
     id: 'custom-arrange', group: 'Designing', title: 'How do I mirror, repeat or round parts in 3D?',
     summary: 'In Custom modeling, pick parts and use Mirror copy for the other half, Pattern for a row of copies, and Fillet to round or chamfer their edges.',
     keywords: ['mirror', 'copy', 'symmetric', 'pattern', 'array', 'repeat', 'row', 'slats', 'spindles', 'fillet', 'round', 'roundover', 'chamfer', 'edges', 'fusion'],
     steps: [
-      'In **Design**, press **Custom**, then pick the parts in the **Parts** list (Ctrl-click for more than one).',
+      'In **Design**, press **Draw in 3D**, then pick the parts in the **Parts** list (Ctrl-click for more than one).',
       '**Mirror copy…**: choose the **Direction** and press **Make the mirror copy**. The copy is flipped across the middle of the design, so a left side makes the right side.',
       '**Pattern…**: choose the **Direction**, type **How many in all**, then either how far **apart** (centre to centre) or the length to **spread evenly over**, and press **Make the copies**.',
       '**Fillet…**: choose **Round over** or **Chamfer**, the **Size**, and the **Edges**, then press **Shape the edges**. It is cut with a router bit, so it shows in the cut list notes.'
     ],
     tip: 'The new parts are picked after Mirror copy or Pattern, so you can Fillet them straight away.',
-    labels: ['Design', 'Custom', 'Parts', 'Mirror copy…', 'Direction', 'Make the mirror copy', 'Pattern…', 'How many in all', 'apart', 'spread evenly over', 'Make the copies', 'Fillet…', 'Round over', 'Chamfer', 'Size', 'Edges', 'Shape the edges']
+    labels: ['Design', 'Draw in 3D', 'Parts', 'Mirror copy…', 'Direction', 'Make the mirror copy', 'Pattern…', 'How many in all', 'apart', 'spread evenly over', 'Make the copies', 'Fillet…', 'Round over', 'Chamfer', 'Size', 'Edges', 'Shape the edges']
   },
   {
     id: 'suggest-joints', group: 'Designing', title: 'How do I add joints to parts I modeled?',
     summary: 'Suggest joints finds every pair of parts that touch with no joint yet and picks a joint for each: a dado for a shelf, a rabbet for a top or a back, pocket screws for a face frame.',
     keywords: ['joint', 'joints', 'suggest', 'auto', 'dado', 'rabbet', 'pocket screw', 'butt', 'miter', 'joinery', 'touching', 'custom', '3d'],
     steps: [
-      'Model the piece with its parts touching (in **Custom**, or any other way).',
+      'Model the piece with its parts touching (with **Draw in 3D**, or any other way).',
       'Press **Suggest joints…** in the toolbar (or on the **Custom modeling** bar).',
       'Each row shows the part the joint is cut in, the part that goes in it, and the suggested joint with why. Change a **Joint**, or pick **None** to skip it.',
       'Press **Add** to add them. Grooves get cut into the parts, and every joint shows in the cut list, the drawings and the build plan.'
     ],
     tip: 'Change one later in the joint panel: select the two parts.',
-    labels: ['Custom', 'Suggest joints…', 'Custom modeling', 'Joint', 'None', 'Add']
+    labels: ['Draw in 3D', 'Suggest joints…', 'Custom modeling', 'Joint', 'None', 'Add']
   },
   {
     id: 'custom-3d-timeline', group: 'Designing', title: 'How do I join parts, cut one out of another, or change an earlier step?',
     summary: 'In Custom modeling, Join glues parts into one, Subtract cuts one part\'s shape out of another, and the Timeline lets you change any step and have the rest redone.',
     keywords: ['join', 'combine', 'glue up', 'subtract', 'boolean', 'dado', 'notch', 'timeline', 'history', 'earlier step', 'parametric', 'roll back', 'fusion'],
     steps: [
-      'In **Design**, press **Custom** to open the **Custom modeling** bar.',
+      'In **Design**, press **Draw in 3D** to open the **Custom modeling** bar.',
       'Pick **Join**, click one part and then another that touches it. They become one piece of wood (glued edge to edge, or blocks that make a bigger block); the first keeps its name.',
       'Pick **Subtract**, click the part to cut, then the part whose shape to cut out of it. A shelf running into a side cuts its own dado. Untick **Keep the cutting part** when it was drawn only to cut with.',
       'The **Timeline** along the bottom shows every step in order. Tap a step to see it.',
@@ -218,7 +232,7 @@ export const MASTER_TOPICS: HelpTopic[] = [
       'Moves, sizes and joints made with the other tools between steps are kept as **Changes** steps, so changing an earlier step keeps them.'
     ],
     tip: 'Undo (Ctrl+Z) takes back a timeline change like any other.',
-    labels: ['Design', 'Custom', 'Custom modeling', 'Join', 'Subtract', 'Keep the cutting part', 'Timeline', 'Change it', 'Roll back to here', 'Roll forward', 'Delete step', 'Changes']
+    labels: ['Design', 'Draw in 3D', 'Custom modeling', 'Join', 'Subtract', 'Keep the cutting part', 'Timeline', 'Change it', 'Roll back to here', 'Roll forward', 'Delete step', 'Changes']
   },
   {
     id: 'case-generator', group: 'Designing', title: 'How do I make a bookcase or cabinet from a few sizes?',
@@ -323,14 +337,14 @@ export const MASTER_TOPICS: HelpTopic[] = [
     summary: 'In Custom modeling, draw an outline with straight and curved edges, then pull it into a shaped part, keep it as a sketch, or spin it into a turned part.',
     keywords: ['draw', 'shape', 'curve', 'arc', 'radius', 'sketch', 'outline', 'line', 'revolve', 'turning', 'spindle', 'leg', 'pattern', 'template', 'cnc', 'laser', 'dxf', 'svg', 'project', 'front'],
     steps: [
-      'In **Design**, press **Custom**, choose a plane under **Sketch on**, and pick **Outline**.',
+      'In **Design**, press **Draw in 3D**, choose a plane under **Sketch on**, and pick **Outline**.',
       'Click the corners. To curve the next edge press **Arc**, click a point it passes through, then where it ends. Or type a corner with a radius, like 6,0 R3. Press **Close** to finish.',
       'Pull the shape into a solid to make the part. Or press **Keep as sketch** to leave it flat on the plane, or **Revolve** to spin it around its straight left edge into a turned part.',
       'Pick **Line** to draw lines that stay on the plane. On the **Front** plane, rectangles and lines kept there can become a whole piece: press **Turn sketch into a project…**.',
       'Select a part. Under **Pattern** in **Properties**, press **Print full size**, **DXF** or **SVG** for a template, a CNC or a laser. **Make it a rectangle again** undoes a shape.'
     ],
     tip: 'A turned part prints its turning sheet from Print full size.',
-    labels: ['Design', 'Custom', 'Sketch on', 'Outline', 'Arc', 'Close', 'Keep as sketch', 'Revolve', 'Line', 'Front', 'Turn sketch into a project…', 'Pattern', 'Properties', 'Print full size', 'DXF', 'SVG', 'Make it a rectangle again']
+    labels: ['Design', 'Draw in 3D', 'Sketch on', 'Outline', 'Arc', 'Close', 'Keep as sketch', 'Revolve', 'Line', 'Front', 'Turn sketch into a project…', 'Pattern', 'Properties', 'Print full size', 'DXF', 'SVG', 'Make it a rectangle again']
   },
   {
     id: 'full-size', group: 'Cut list and building', title: 'How do I print a shaped part at full size?',
@@ -549,14 +563,14 @@ export const MASTER_TOPICS: HelpTopic[] = [
     summary: 'Sketch the front of a piece on the Front plane in Custom; the app makes each board a part, builds it in 3D and opens the blueprints.',
     keywords: ['draw', 'drawing', 'sketch', 'lines', 'shapes', 'blueprints', 'front view', 'fusion', 'make a project', 'convert'],
     steps: [
-      'In **Design**, press **Custom** and choose **Front** under **Sketch on**.',
+      'In **Design**, press **Draw in 3D** and choose **Front** under **Sketch on**.',
       'Draw the front of the piece with **Line** (clicks chain; type 30@90 for 30" straight up; Esc ends the chain), or with **Rectangle** and press **Keep as sketch** to leave each one on the plane.',
       'Draw it either way: plain lines (every line becomes a board, laid inside the outline) or boards at their real thickness as thin rectangles.',
       'Press **Turn sketch into a project…**. Check the parts, type the depth front to back, and choose what each bigger rectangle is: an opening, a door or a back.',
       'Press **Make the project**. The parts appear in 3D with the blueprints open. The sketch stays on the Front plane: change it and make it again.'
     ],
     tip: 'Only level and upright straight lines count. For a curved part, draw an Outline with an Arc and pull it into a solid.',
-    labels: ['Design', 'Custom', 'Front', 'Sketch on', 'Line', 'Rectangle', 'Keep as sketch', 'Turn sketch into a project…', 'Make the project']
+    labels: ['Design', 'Draw in 3D', 'Front', 'Sketch on', 'Line', 'Rectangle', 'Keep as sketch', 'Turn sketch into a project…', 'Make the project']
   },
   {
     id: 'tree-id', group: 'Saving and sharing', title: 'How do I find out what tree or wood I have?',

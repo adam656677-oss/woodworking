@@ -66,7 +66,7 @@ test('shaping 3. roundover a tabletop\'s top edges, and an arched apron\'s outli
     // The arched apron, drawn in Custom: an outline with a curved bottom edge, pulled 3/4 thick.
     const bar = win.getByRole('toolbar', { name: 'Custom modeling' })
     const typeSize = async (t: string) => { const i = bar.getByRole('textbox'); await i.fill(t); await i.press('Enter') }
-    await win.getByRole('region', { name: 'Design tools' }).getByRole('button', { name: 'Custom', exact: true }).click()
+    await win.getByRole('region', { name: 'Design tools' }).getByRole('button', { name: 'Draw in 3D', exact: true }).click()
     await bar.getByRole('button', { name: 'Front', exact: true }).click()
     await bar.getByRole('button', { name: 'Outline', exact: true }).click()
     for (const t of ['0,0', '24,0 R30', '0,4', '-24,0', '0,-4', '3/4']) await typeSize(t)

@@ -14,7 +14,7 @@ function Btn(props: React.ButtonHTMLAttributes<HTMLButtonElement> & { active?: b
     <button
       {...rest}
       aria-pressed={active === undefined ? undefined : active}
-      className={`rounded px-1.5 py-1 text-[13px] leading-5 disabled:opacity-40 ${active ? 'bg-amber-700 text-white' : 'hover:bg-stone-200'} ${className ?? ''}`}
+      className={`rounded-md px-1.5 py-1 text-[13px] leading-5 disabled:opacity-40 ${active ? 'bg-[#0a84ff] text-white' : 'hover:bg-black/[.06]'} ${className ?? ''}`}
     />
   )
 }
@@ -151,7 +151,7 @@ export function Toolbar() {
   )
 
   return (
-    <nav ref={nav} aria-label="Toolbar" className="relative flex flex-wrap items-stretch max-md:flex-nowrap max-md:overflow-x-auto gap-x-0.5 gap-y-1 border-b border-stone-300 bg-white px-2 py-1">
+    <nav ref={nav} aria-label="Toolbar" className="relative flex flex-wrap items-stretch max-md:flex-nowrap max-md:overflow-x-auto gap-x-0.5 gap-y-1 border-b border-black/10 bg-[#fbfbfd] px-2 py-1">
       {kidsMode && (
         <div className="flex items-center gap-1 pr-1">
           <Btn onClick={() => studio.getState().goto('kids')} title="Back to the Kids' Workshop">⌂ Kids&apos; Workshop</Btn>
@@ -171,13 +171,15 @@ export function Toolbar() {
       ))}
       {/* Help (F1) at the right-hand end. */}
       <div ref={help} className="ml-auto flex shrink-0 items-center gap-1" data-toolbar-slot="help"><HelpButton className="rounded px-2 py-1 text-sm hover:bg-stone-200" /></div>
-      {/* The ruler: every entry at its natural width, out of sight, for fitting the row. */}
-      <div ref={sizes} aria-hidden className="pointer-events-none invisible absolute left-0 top-0 flex whitespace-nowrap">
+      {/* The ruler: every entry at its natural width, out of sight (and clipped, or it would make the page scroll sideways), for fitting the row. */}
+      <div aria-hidden className="pointer-events-none invisible absolute inset-x-0 top-0 h-0 overflow-hidden">
+      <div ref={sizes} className="flex w-max whitespace-nowrap">
         {sections.flatMap(sec => sec.entries).map(e => {
           const c = 'menu' in e ? null : byId.get(e.id)
           return <span key={entryKey(e)} data-key={entryKey(e)} className={`${btnText} ${'menu' in e ? '' : e.accent || e.strong ? 'font-semibold' : ''}`}>{'menu' in e ? <>{e.menu} <span>▾</span></> : e.name ?? (c ? name(c) : '')}</span>
         })}
         <span data-key="more" className={btnText}>⋯</span>
+      </div>
       </div>
       {sharing && <ShareDialog onClose={() => setSharing(false)} />}
       {shared && <span role="status" className="self-center rounded bg-green-100 px-2 text-xs text-green-900">{shared}<button aria-label="Dismiss" className="ml-1" onClick={() => setShared(null)}>✕</button></span>}

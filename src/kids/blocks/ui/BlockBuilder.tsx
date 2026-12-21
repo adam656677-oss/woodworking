@@ -8,7 +8,7 @@ import { BlockScene } from './BlockScene'
 import { BuildCards, BuildSteps } from './BuildSteps'
 import { builder, type BuilderTool } from './builderStore'
 
-const big = 'rounded-xl px-4 py-2 text-lg font-semibold shadow disabled:opacity-40'
+const big = 'rounded-xl px-4 py-2 text-lg font-semibold shadow max-md:whitespace-nowrap max-md:px-2.5 max-md:text-base disabled:opacity-40'
 
 /** A small top-down picture of a block, for its button. */
 function KindIcon({ k }: { k: BlockKind }) {
@@ -55,9 +55,9 @@ export function BlockBuilder() {
   const tools: [BuilderTool, string][] = [['build', '🧱 Build'], ['paint', '🖌 Paint'], ['erase', '🧽 Erase']]
   return (
     <main className="flex h-full flex-col bg-sky-50 text-sky-950">
-      <header className="flex flex-wrap items-center gap-2 border-b-2 border-sky-200 bg-white px-4 py-2">
+      <header className="flex flex-wrap items-center gap-2 border-b-2 border-sky-200 bg-white px-4 py-2 max-md:gap-1.5 max-md:px-2">
         <button className={`${big} bg-white hover:bg-sky-100`} onClick={() => studio.getState().goto('kids')}>⌂ Kids&apos; Workshop</button>
-        <h1 className="px-2 text-3xl font-bold">Block Builder</h1>
+        <h1 className="px-2 text-3xl font-bold max-md:text-xl">Block Builder</h1>
         <button className={`${big} bg-white hover:bg-sky-100`} disabled={!canUndo} onClick={() => studio.getState().undo()}>↶ Undo</button>
         <button className={`${big} bg-white hover:bg-sky-100`} disabled={!canRedo} onClick={() => studio.getState().redo()}>↷ Redo</button>
         <div className="relative">
@@ -80,15 +80,15 @@ export function BlockBuilder() {
         </div>
       </header>
 
-      <div className="flex min-h-0 flex-1">
-        <aside aria-label="Blocks" className="flex w-64 shrink-0 flex-col gap-3 overflow-y-auto border-r-2 border-sky-200 bg-white p-3">
+      <div className="flex min-h-0 flex-1 max-md:flex-col-reverse">
+        <aside aria-label="Blocks" className="flex shrink-0 flex-col gap-3 overflow-y-auto border-sky-200 bg-white p-3 max-md:max-h-[45%] max-md:border-t-2 md:w-64 md:border-r-2">
           <div role="group" aria-label="Tool" className="grid grid-cols-3 gap-1">
             {tools.map(([t, label]) => (
               <button key={t} aria-pressed={tool === t} onClick={() => builder.getState().setTool(t)}
                 className={`rounded-lg px-1 py-2 text-base font-semibold ${tool === t ? 'bg-sky-600 text-white' : 'bg-sky-100 hover:bg-sky-200'}`}>{label}</button>
             ))}
           </div>
-          <div role="group" aria-label="Block" className="grid grid-cols-2 gap-1">
+          <div role="group" aria-label="Block" className="grid grid-cols-4 gap-1 md:grid-cols-2">
             {KINDS.map(k => (
               <button key={k.id} aria-pressed={kind.id === k.id && tool === 'build'} title={k.h === 1 ? `${k.label}: thin, from a 1x board` : `${k.label}: thick, from a 2x4`}
                 onClick={() => builder.getState().pick(k)}
@@ -98,7 +98,7 @@ export function BlockBuilder() {
             ))}
           </div>
           <button onClick={() => builder.getState().turn()} aria-pressed={turns > 0} className="rounded-lg bg-sky-100 px-3 py-2 text-lg font-semibold hover:bg-sky-200">↻ Turn (R){kind.shape === 'slope' ? ` · rises ${['back', 'right', 'front', 'left'][turns]}` : ''}</button>
-          <div role="group" aria-label="Colour" className="grid grid-cols-4 gap-2">
+          <div role="group" aria-label="Colour" className="grid grid-cols-8 gap-2 md:grid-cols-4">
             {(Object.keys(COLORS) as BlockColor[]).map(c => (
               <button key={c} aria-label={COLORS[c].name} aria-pressed={color === c} title={COLORS[c].name} onClick={() => builder.getState().setColor(c)}
                 className={`h-10 rounded-full border-4 ${color === c ? 'border-sky-700' : 'border-white shadow'}`} style={{ background: COLORS[c].hex }} />
@@ -115,7 +115,7 @@ export function BlockBuilder() {
           ) : <button disabled={!count} onClick={() => setConfirmClear(true)} className="rounded-lg bg-white px-3 py-2 text-base font-semibold text-amber-800 shadow disabled:opacity-40">🗑 Clear all</button>}
           <p className="text-sm text-stone-600">Drag to turn the view. Click to put a block down. One square is 1-3/4&quot;; a tall block is 1-1/2&quot; high.</p>
         </aside>
-        <div className="relative min-w-0 flex-1">
+        <div className="relative min-h-0 min-w-0 flex-1">
           {steps === 'cards' ? <BuildCards /> : steps ? <BuildSteps /> : <BlockScene />}
           {(!steps || message?.error) && <p role="status" aria-label="Builder message" className={`pointer-events-none absolute bottom-3 left-3 rounded-xl px-4 py-2 text-lg empty:hidden ${message?.error ? 'bg-amber-100 text-amber-900' : 'bg-white/90'}`}>
             {message?.text ?? `${count} block${count === 1 ? '' : 's'}`}

@@ -34,6 +34,7 @@ test('family: a second child with their own progress; back up, change, restore; 
     await who.getByRole('radio', { name: 'Sam' }).click()
     await expect(win.getByText('Hi, Sam!', { exact: false })).toBeVisible()
     await win.getByRole('button', { name: '← Home' }).click()
+    await win.getByRole('button', { name: 'Enter Master Shop', exact: true }).click()
 
     // Back up everything.
     const backup = join(dirs.docs, 'family.aabackup')

@@ -70,7 +70,7 @@ function PartsTab() {
     const s = studio.getState()
     // Join and Subtract take their parts from the list too (easier than tapping a small part on a phone).
     const m = modeling.getState()
-    if (m.active && (m.tool === 'join' || m.tool === 'subtract')) { m.pickPart(id); return }
+    if (m.active && (m.tool === 'join' || m.tool === 'subtract' || m.tool === 'move' || m.tool === 'rotate' || m.tool === 'paint')) { m.pickPart(id); return }
     if (e.shiftKey && anchor) {
       const [a, b] = [order.indexOf(anchor), order.indexOf(id)].sort((x, y) => x - y)
       s.select(order.slice(a, b + 1))

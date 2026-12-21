@@ -17,9 +17,9 @@ test('Custom: sketch on the floor, pull into parts, cut through, push/pull, spli
   try {
     await enterMasterShop(win)
     const tools = win.getByRole('region', { name: 'Design tools' })
-    await tools.getByRole('button', { name: 'Custom', exact: true }).click()
+    await tools.getByRole('button', { name: 'Draw in 3D', exact: true }).click()
     await expect(bar(win)).toBeVisible()
-    await expect(tools.getByRole('button', { name: 'Custom', exact: true })).toHaveAttribute('aria-pressed', 'true')
+    await expect(tools.getByRole('button', { name: 'Draw in 3D', exact: true })).toHaveAttribute('aria-pressed', 'true')
     await expect(win.getByTestId('scene')).toBeVisible()
     const parts = win.getByRole('list', { name: 'Parts', exact: true })
     const hint = bar(win).getByRole('status', { name: 'Modeling hint' })
@@ -65,7 +65,7 @@ test('Custom: click a part face to sketch on it and cut through, and Push/Pull a
   const { app, win } = await launch(newDirs())
   try {
     await enterMasterShop(win)
-    await win.getByRole('region', { name: 'Design tools' }).getByRole('button', { name: 'Custom', exact: true }).click()
+    await win.getByRole('region', { name: 'Design tools' }).getByRole('button', { name: 'Draw in 3D', exact: true }).click()
     const hint = bar(win).getByRole('status', { name: 'Modeling hint' })
     await bar(win).getByRole('button', { name: 'Rectangle', exact: true }).click()
     await clickScene(win, 0.5, 0.5)
@@ -97,11 +97,11 @@ test('Custom: click a part face to sketch on it and cut through, and Push/Pull a
   } finally { kill(app) }
 })
 
-test('Custom on the empty-design start screen opens the modeling tools', async () => {
+test('Start from scratch on the empty-design start screen opens the modeling tools', async () => {
   const { app, win } = await launch(newDirs())
   try {
     await enterMasterShop(win)
-    await win.getByRole('button', { name: 'Custom', exact: true }).first().click()
+    await win.getByRole('button', { name: 'Start drawing', exact: true }).click()
     await expect(bar(win)).toBeVisible()
     await expect(win.getByTestId('scene')).toBeVisible()
   } finally { kill(app) }

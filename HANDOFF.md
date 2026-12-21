@@ -17,6 +17,13 @@ the move arrows sometimes need a re-pick right after Add board. (Fixed 2026-12-1
 by folding least-used tools into each group's "⋯" menu (`TOOLBAR_FOLD_ORDER` in `src/ui/commands.ts`, e2e helper
 `tool()`); on phones the View tools strip starts folded into a "👁 View" button.)
 
+**2026-12-19, new look:** the app opens on a split start screen (`src/ui/StartScreen.tsx`): Kids' Workshop (sky
+blue, Baloo 2) and Master Shop (walnut and brass, Rokkitt; fonts bundled via @fontsource). Home is a teaching-site
+page (Courses, Workshop resources). An empty design asks one thing (`src/ui/designer/StartPanel.tsx`): Start from
+scratch, Custom (template buttons) or Start with a plan. The 3D modeling tools float as iOS-style glass panels
+(`.glass` in `src/ui/index.css`): a tool palette on the left, a strip and a "Tip" card on top. E2E: `launch()` clicks
+"Enter Master Shop" unless `{ atStart: true }`; the Design tools button for 3D modeling is now "Draw in 3D".
+
 **The roadmap is complete.** All 18 pieces are built, independently reviewed, fixed and merged on `import-export`,
 released as version 1.0.0 (installer delivered in `_parts12`). Last full run: 781 unit tests and 52 e2e tests, all
 passing.

@@ -21,7 +21,7 @@ export function BadgesView() {
       {list.length === 0 ? (
         <p className="mx-auto max-w-2xl text-center text-2xl">No badges yet. Pass a level quiz or build a project with your grown-up to earn one!</p>
       ) : (
-        <ul className="mx-auto grid max-w-5xl grid-cols-3 gap-6">
+        <ul className="mx-auto grid max-w-5xl grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-6">
           {list.map(b => {
             const proj = b.kind === 'project' ? findProject(b.id.replace(/^project-/, '')) : undefined
             const photo = proj ? progress.builtProjects[proj.id]?.photo : undefined

@@ -9,9 +9,10 @@ import { worldBox } from '../../model/geometry'
 import type { Vec3 } from '../../model/types'
 import type { Pt } from '../../sketch/types'
 import { studio, useStudio } from '../../ui/store'
-import { arcPoints, bulgeThrough } from '../arcs'
+import { arcPoints, bulgeForDepth, bulgeThrough } from '../arcs'
 import { planeToWorld, profilePolygon, pushPullFace, worldToPlane, type Profile, type WorkPlane } from '../core'
-import { modeling, useModeling } from '../modelStore'
+import { markPullClick, modeling, partClickedRecently, useModeling } from '../modelStore'
+import { insetAt, offsetOutline } from '../offset'
 
 const GRID = 1 / 4
 const SNAP_TOL = 0.35
@@ -102,7 +103,7 @@ export function ModelLayer() {
         if (t !== null) st.setPull(t)
         return
       }
-      if (st.tool === 'rect' || st.tool === 'circle' || st.tool === 'outline' || st.tool === 'line') st.hoverAt(onPlane(e))
+      if (st.tool === 'rect' || st.tool === 'circle' || st.tool === 'outline' || st.tool === 'line' || st.tool === 'arc' || (st.tool === 'offset' && st.offsetFrom) || st.tool === 'tape' || (st.tool === 'move' && st.picks.length)) st.hoverAt(onPlane(e))
     }
     const press = (e: PointerEvent) => { if (e.button === 0) down = { x: e.clientX, y: e.clientY } }
     const release = (e: PointerEvent) => {
@@ -111,10 +112,15 @@ export function ModelLayer() {
       down = null
       if (moved > 4) return
       const st = modeling.getState()
-      if (st.profile || st.face) { st.finishPull(); return }
-      if (st.tool === 'rect' || st.tool === 'circle' || st.tool === 'outline' || st.tool === 'line') {
+      if (st.profile || st.face) { markPullClick(); st.finishPull(); return }
+      if (st.tool === 'rect' || st.tool === 'circle' || st.tool === 'outline' || st.tool === 'line' || st.tool === 'arc' || (st.tool === 'offset' && st.offsetFrom)) {
         const q = onPlane(e)
         if (q) st.clickAt(q)
+      }
+      // Move and Tape also take clicks on parts; wait for the part's own click, and stand down if it came.
+      if (st.tool === 'move' || st.tool === 'tape') {
+        const q = onPlane(e)
+        if (q) setTimeout(() => { if (!partClickedRecently()) modeling.getState().clickAt(q) }, 0)
       }
     }
     el.addEventListener('pointermove', move)
@@ -149,6 +155,7 @@ export function ModelLayer() {
     if (s.tool === 'rect' && h) draft = profilePolygon({ kind: 'rect', a, b: h }).map(W).concat(W(a))
     else if (s.tool === 'circle' && h) { const r = Math.hypot(h.x - a.x, h.y - a.y); if (r > 0) { const poly = profilePolygon({ kind: 'circle', c: a, r }); draft = poly.map(W).concat(W(poly[0])) } }
     else if (s.tool === 'line' && h) draft = [W(a), W(h)]
+    else if (s.tool === 'arc' && h) draft = s.pts.length === 1 ? [W(a), W(h)] : [...arcPoints(a, s.pts[1], bulgeForDepth(a, s.pts[1], h)), s.pts[1], a].map(W)
     else if (s.tool === 'outline') {
       // Edges so far (arcs as curves), then a live edge to the pointer: an arc through the clicked point if one is waiting.
       const done = s.pts.slice(0, -1).flatMap((p, i) => arcPoints(p, s.pts[i + 1], s.bulges[i] ?? 0))
@@ -157,6 +164,12 @@ export function ModelLayer() {
       const live = h ? [...arcPoints(last, h, liveBulge), h] : [last]
       draft = [...done, ...live].map(W)
     }
+  }
+  // Offset: the copied edge where the next click would put it.
+  if (s.offsetFrom) {
+    const at = s.hover ? offsetOutline(s.offsetFrom, insetAt(s.offsetFrom, s.hover)) : null
+    const poly = at ? profilePolygon(at) : s.offsetFrom
+    draft = [...poly, poly[0]].map(W)
   }
   const pullD = s.profile ? s.pull ?? project.woods.find(w => w.id === s.woodId)?.thickness ?? 0.75 : 0
   const solid = s.profile && Math.abs(pullD) > 1e-6 ? pullGeometry(pl, s.profile, pullD) : null
@@ -168,8 +181,23 @@ export function ModelLayer() {
     const b = 'error' in r ? null : r.boards.find(x => x.id === s.face!.boardId)
     if (b) { const w = worldBox(b); faceBox = new THREE.Box3(tv(w.min), tv(w.max)) }
   }
+  // Move preview: the held part where the next click would put it.
+  let moveBox: THREE.Box3 | null = null
+  if (s.tool === 'move' && s.picks.length && s.moveFrom && s.hover) {
+    const b = project.boards.find(x => x.id === s.picks[0])
+    if (b) {
+      const from = planeToWorld(pl, s.moveFrom), to = planeToWorld(pl, s.hover)
+      const w = worldBox(b), d = new THREE.Vector3(to.x - from.x, to.y - from.y, to.z - from.z)
+      moveBox = new THREE.Box3(tv(w.min).add(d), tv(w.max).add(d))
+    }
+  }
+  // Tape: the line being measured (to the pointer), or the last one measured.
+  const tapeLine = s.tool !== 'tape' ? null : s.tapeFrom && s.hover ? [tv(s.tapeFrom), W(s.hover)] : s.tapeLast ? [tv(s.tapeLast.a), tv(s.tapeLast.b)] : null
   return (
     <group name="modeling">
+      {moveBox && <box3Helper args={[moveBox, new THREE.Color('#0a84ff')]} />}
+      {tapeLine && <Line points={tapeLine} color="#0a84ff" lineWidth={2} dashed dashSize={0.5} gapSize={0.25} />}
+      {s.tool === 'tape' && s.tapeFrom && <mesh position={tv(s.tapeFrom)}><sphereGeometry args={[0.2, 12, 12]} /><meshBasicMaterial color="#0a84ff" /></mesh>}
       {grid && <>
         <lineSegments geometry={grid.fine}><lineBasicMaterial color="#d97706" transparent opacity={0.18} /></lineSegments>
         <lineSegments geometry={grid.bold}><lineBasicMaterial color="#b45309" transparent opacity={0.45} /></lineSegments>

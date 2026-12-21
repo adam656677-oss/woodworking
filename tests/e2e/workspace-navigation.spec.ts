@@ -11,7 +11,7 @@ test('workspace destinations do not shadow resource actions and menus retain key
     await shop.focus()
     await shop.press('Enter')
     await expect(workspace.getByRole('link', { name: 'Shop Tools', exact: true })).toHaveAttribute('aria-current', 'page')
-    await workspace.getByRole('link', { name: 'Dashboard', exact: true }).click()
+    await workspace.getByRole('link', { name: 'Home', exact: true }).click()
     await expect(win.getByRole('heading', { name: 'Workshop resources', exact: true })).toBeVisible()
     await enterMasterShop(win)
     const toolbar = win.getByRole('navigation', { name: 'Toolbar', exact: true })
