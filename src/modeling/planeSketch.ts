@@ -4,6 +4,7 @@ import { newId } from '../model/ids'
 import type { Project } from '../model/types'
 import { snap64 } from '../model/units'
 import type { Pt, Sketch, SketchEntity } from '../sketch/types'
+import { pointIdsOf, tidy } from '../sketch/modify'
 import { arcCircle } from './arcs'
 import type { Profile, WorkPlane } from './core'
 
@@ -70,4 +71,21 @@ export function keepProfile(p: Project, pl: WorkPlane, profile: Profile): Projec
 export function clearPlaneSketch(p: Project, pl: WorkPlane): Project {
   const old = planeSketch(p, pl)
   return old ? { ...p, sketches: (p.sketches ?? []).filter(s => s.id !== old.id) } : p
+}
+
+/** A line or shape kept in 3D, named so it can be picked and erased. */
+export type LineRef = { sketchId: string; entityId: string }
+
+/** Rubs out single lines and shapes; a sketch with nothing left goes too. */
+export function eraseLines(p: Project, refs: LineRef[]): Project {
+  if (!refs.length) return p
+  return {
+    ...p,
+    sketches: (p.sketches ?? []).flatMap(sk => {
+      const go = new Set(refs.filter(r => r.sketchId === sk.id).map(r => r.entityId))
+      if (!go.size) return [sk]
+      const entities = sk.entities.filter(e => !go.has(e.id))
+      return entities.length ? [tidy({ ...sk, entities }, sk.entities.filter(e => go.has(e.id)).flatMap(pointIdsOf))] : []
+    })
+  }
 }

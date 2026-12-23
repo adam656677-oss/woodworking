@@ -3,9 +3,11 @@ import { ArrangeTools } from './ArrangeTools'
 import { openJointSuggestions } from '../../joinery/ui/JointSuggestions'
 import { useEffect, useRef, useState } from 'react'
 import { studio, useStudio } from '../../ui/store'
+import type { Axis } from '../../model/geometry'
 import { isBlock } from '../core'
 import { planeSketch } from '../planeSketch'
-import { modeling, useModeling, type ModelTool, type PlaneKind } from '../modelStore'
+import { AXES, AXIS_COLOR, AXIS_NAME, AXIS_WAY } from '../axes'
+import { canLock, liveLine, modeling, useModeling, type ModelTool, type PlaneKind } from '../modelStore'
 
 type Tool = { id: ModelTool; label: string; title: string; icon: string; group: (typeof GROUPS)[number] }
 const TOOLS: Tool[] = [
@@ -21,7 +23,7 @@ const TOOLS: Tool[] = [
   { id: 'move', label: 'Move', group: 'Modify', icon: 'M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3', title: 'Click a part, then click where it goes or type how far' },
   { id: 'rotate', label: 'Rotate', group: 'Modify', icon: 'M20 12a8 8 0 1 1-3-6.2M20 4v5h-5', title: 'Click a part, then type the angle to turn it' },
   { id: 'paint', label: 'Paint', group: 'Modify', icon: 'M4 4h13v6H4zM17 7h3v5h-8v3M10.5 15h3v6h-3z', title: 'Click parts to make them from the wood chosen at the top' },
-  { id: 'erase', label: 'Eraser', group: 'Modify', icon: 'M8 20h12M5 15l8-8 6 6-5 5H8z', title: 'Click a part to erase it (Undo brings it back)' },
+  { id: 'erase', label: 'Eraser', group: 'Modify', icon: 'M8 20h12M5 15l8-8 6 6-5 5H8z', title: 'Click a line or a part to erase it, or drag across several (Undo brings them back)' },
   { id: 'tape', label: 'Tape', group: 'Measure', icon: 'M3 7h13v10H3zM16 12h5M9.5 12a2.5 2.5 0 1 1-.01 0', title: 'Click two points to measure between them' }
 ]
 const GROUPS = ['Draw', 'Shape', 'Modify', 'Measure'] as const
@@ -34,6 +36,9 @@ const PLANES: { id: PlaneKind; label: string; view: 'top' | 'front' | 'side' | n
 
 /** One key per tool, the same letters as SketchUp where it has the tool. */
 const TOOL_KEYS: Record<string, ModelTool> = { l: 'line', r: 'rect', c: 'circle', a: 'arc', p: 'pushpull', f: 'offset', m: 'move', q: 'rotate', b: 'paint', e: 'erase', t: 'tape' }
+/** The arrow keys lock an axis, the same ones as SketchUp. */
+const AXIS_KEYS: Record<string, Axis> = { ArrowRight: 'x', ArrowLeft: 'y', ArrowUp: 'z' }
+const ARROW: Record<Axis, string> = { x: '→', y: '←', z: '↑' }
 const keyFor = (id: ModelTool) => Object.keys(TOOL_KEYS).find(k => TOOL_KEYS[k] === id)?.toUpperCase()
 
 export function ModelingBar() {
@@ -47,6 +52,7 @@ export function ModelingBar() {
   // On a phone-sized screen the tool buttons fold away behind one button so the model shows.
   const [folded, setFolded] = useState(false)
   const narrow = useRef(false)
+  const held = useRef(false)
   useEffect(() => {
     if (window.innerWidth < 640) { narrow.current = true; setFolded(true) }
   }, [])
@@ -60,8 +66,16 @@ export function ModelingBar() {
       if (e.key === 'Escape') { modeling.getState().cancelStep(); setText('') }
       // SketchUp's keys pick the tools (R rectangle, P push/pull, M move…), unless you are typing in a box or a window is open.
       const at = document.activeElement as HTMLElement | null
-      const typing = !!at && (at.isContentEditable || ['INPUT', 'SELECT', 'TEXTAREA'].includes(at.tagName))
-      if (!typing && !e.ctrlKey && !e.metaKey && !e.altKey && !e.repeat && !document.querySelector('[role=dialog],[role=menu]')) {
+      // (The size box keeps the keyboard after each size; while it is empty the keys still work.)
+      const sizeBox = !!at && at === input.current && !input.current.value
+      const typing = !sizeBox && !!at && (at.isContentEditable || ['INPUT', 'SELECT', 'TEXTAREA'].includes(at.tagName))
+      if (!typing && !e.defaultPrevented && !e.ctrlKey && !e.metaKey && !e.altKey && !e.repeat && !document.querySelector('[role=dialog],[role=menu]')) {
+        const m = modeling.getState()
+        const axis = AXIS_KEYS[e.key]
+        if (canLock(m.tool) && !m.profile && (axis || e.key === 'ArrowDown')) { e.preventDefault(); m.setLock(axis ?? null); return }
+        // Holding Shift keeps the axis the line is following now.
+        const along = e.key === 'Shift' && !m.lock ? liveLine(m)?.axis : null
+        if (along) { held.current = true; m.setLock(along); return }
         const id = TOOL_KEYS[e.key.toLowerCase()]
         if (id) { e.preventDefault(); modeling.getState().setTool(id); return }
       }
@@ -70,8 +84,12 @@ export function ModelingBar() {
         input.current?.focus()
       }
     }
+    const letGo = () => { if (held.current) { held.current = false; if (modeling.getState().lock) modeling.getState().setLock(null) } }
+    const onUp = (e: KeyboardEvent) => { if (e.key === 'Shift') letGo() }
     window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
+    window.addEventListener('keyup', onUp)
+    window.addEventListener('blur', letGo)
+    return () => { window.removeEventListener('keydown', onKey); window.removeEventListener('keyup', onUp); window.removeEventListener('blur', letGo) }
   }, [])
   const btn = 'rounded-full bg-black/[.06] px-3 py-1.5 text-sm text-stone-800 hover:bg-black/10 aria-pressed:bg-white aria-pressed:font-semibold aria-pressed:shadow disabled:opacity-40'
   const sizeLabel = s.profile || s.face ? 'Distance' : s.tool === 'rect' ? 'Size (W x H)' : s.tool === 'circle' ? 'Radius' : s.tool === 'line' ? (s.pts.length ? 'Length@angle or X,Y' : 'Start X,Y') : s.tool === 'outline' ? (s.pts.length ? 'Length@angle or X,Y (R for arc)' : 'First corner X,Y') : s.tool === 'arc' ? (s.pts.length === 2 ? 'Bows out by' : s.pts.length ? 'Length@angle or X,Y' : 'Start X,Y') : s.tool === 'offset' ? 'In from the edge' : s.tool === 'move' ? 'Move by' : s.tool === 'rotate' ? 'Angle (°)' : 'Size'
@@ -130,6 +148,11 @@ export function ModelingBar() {
         <p role="status" aria-label="Modeling hint" className={`text-sm leading-snug ${s.error ? 'text-red-700' : 'text-stone-700'}`}>
           {(s.tool === null || ['rect', 'circle', 'outline', 'line', 'arc'].includes(s.tool)) && <span className="font-semibold">{s.planeKind === 'face' ? s.plane.label : `${s.plane.label} plane`}: </span>}{s.message}
         </p>
+        {canLock(s.tool) && !s.profile && <span role="group" aria-label="Lock axis" className="flex items-center gap-1.5">
+          <span className="text-xs font-semibold text-stone-600">Lock axis</span>
+          {AXES.map(a => <button key={a} type="button" aria-label={AXIS_NAME[a]} aria-pressed={s.lock === a} title={`${AXIS_NAME[a]}, ${AXIS_WAY[a]} (${ARROW[a]} key). Press again to unlock.`} onClick={() => modeling.getState().setLock(a)}
+            className="min-w-11 rounded-full border-2 px-3 py-1 text-sm font-bold" style={s.lock === a ? { background: AXIS_COLOR[a], borderColor: AXIS_COLOR[a], color: '#fff' } : { background: '#fff', borderColor: AXIS_COLOR[a], color: AXIS_COLOR[a] }}>{a.toUpperCase()}</button>)}
+        </span>}
         <span className="flex flex-wrap items-center gap-1.5 empty:hidden">
           {s.tool === 'outline' && s.pts.length >= 1 && !s.profile && <button type="button" className={btn} aria-pressed={s.arc} title="Curve the next edge: click a point it passes through, then where it ends" onClick={() => modeling.getState().toggleArc()}>Arc</button>}
           {s.tool === 'outline' && s.pts.length >= (s.bulges.some(b => b) ? 2 : 3) && !s.profile && <button type="button" className={btn} onClick={() => modeling.getState().closeOutline()}>Close</button>}

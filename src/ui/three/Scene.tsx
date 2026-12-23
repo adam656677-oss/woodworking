@@ -24,7 +24,7 @@ import type { WoodUniformsIn } from '../../render/woodMaterial'
 import { CAD_BACKGROUND, Camera, RealStage } from '../../render/ui/Stage'
 import { ModelLayer } from '../../modeling/ui/ModelLayer'
 import { PlaneSketches } from '../../modeling/ui/PlaneSketches'
-import { markPartClick, modeling, pullClickedRecently } from '../../modeling/modelStore'
+import { markPartClick, modeling, pullClickedRecently, useModeling } from '../../modeling/modelStore'
 import { faceFromNormal } from '../../modeling/core'
 
 export default function Scene() {
@@ -37,6 +37,7 @@ export default function Scene() {
   const explode = useStudio(s => s.explode)
   const section = useStudio(s => s.section)
   const kidsMode = useStudio(s => s.kidsMode)
+  const erasing = useModeling(m => m.active && m.tool === 'erase')
   const openAmount = useStudio(s => s.openAmount)
   const offsets = useMemo(() => explodeOffsets(project, explode), [project, explode])
   const clip = useMemo(() => {
@@ -95,11 +96,13 @@ export default function Scene() {
     if (m.active) {
       e.stopPropagation()
       if (pullClickedRecently()) return
+      // The eraser works from the press, not the click, so it can be dragged (ModelLayer).
+      if (m.tool === 'erase') return
       if ((m.tool === 'face' || m.tool === 'pushpull' || m.tool === 'offset') && e.face) {
         const n = e.face.normal.clone().transformDirection(e.object.matrixWorld)
         const f = faceFromNormal({ x: n.x, y: n.y, z: n.z })
         m.pickFace(id, f.axis, f.side)
-      } else if (m.tool === 'join' || m.tool === 'subtract' || m.tool === 'move' || m.tool === 'rotate' || m.tool === 'erase' || m.tool === 'paint') {
+      } else if (m.tool === 'join' || m.tool === 'subtract' || m.tool === 'move' || m.tool === 'rotate' || m.tool === 'paint') {
         markPartClick()
         m.pickPart(id, { x: e.point.x, y: e.point.y, z: e.point.z })
       } else if (m.tool === 'tape') {
@@ -166,7 +169,7 @@ export default function Scene() {
       frameloop={real ? 'demand' : 'always'}
       style={{ background: real ? LIGHTS[light].background : CAD_BACKGROUND }}
     >
-      <ViewControls view={view} bounds={bounds} projectKey={projectKey} boardCount={project.boards.length} />
+      <ViewControls view={view} bounds={bounds} projectKey={projectKey} boardCount={project.boards.length} erasing={erasing} />
       <Camera real={real} section={!!clip} />
       {real ? <RealStage bounds={bounds} /> : (
         <>
@@ -211,7 +214,7 @@ export default function Scene() {
           </group>
         )
       })}
-      {selectedGroup && !measuring && <MoveGizmo key={selection[0]} object={selectedGroup} boardId={selection[0]} />}
+      {selectedGroup && !measuring && !erasing && <MoveGizmo key={selection[0]} object={selectedGroup} boardId={selection[0]} />}
       <MeasureTool points={points} onKeep={kidsMode || points.length < 2 ? undefined : () => {
         const [a, b] = points
         studio.getState().apply(p => { const r = addDimension(p, a, b); return 'error' in r ? r : r.project })

@@ -186,11 +186,12 @@ export const MASTER_TOPICS: HelpTopic[] = [
       'In **Design**, press **Draw in 3D**, then pick a tool on the left. With a keyboard, one letter picks it: L, R, C, A, P, F, M, Q, B, E or T.',
       'Pick **Arc** for a curved shape: click both ends, then how far it bows out (or type each one). Pull it into a solid like any other shape.',
       'Pick **Offset** and click a face, then type how far in from the edge. Push that shape in for a tray, or right through for a frame. A negative distance goes out past the edge, for a top that hangs over.',
-      'Pick **Move** and click a part, then click where it goes or type how far (6,0 along the plane, 12@90, or 0,0,12 to lift it). **Rotate** turns a clicked part by a typed angle or **Turn 90°**. **Tape** measures between two clicked points. **Eraser** removes a clicked part (Undo brings it back).',
+      'Pick **Move** and click a part, then click where it goes or type how far (6,0 along the plane, 12@90, or 0,0,12 to lift it). **Rotate** turns a clicked part by a typed angle or **Turn 90°**. **Tape** measures between two clicked points. **Eraser** removes the line or part you click, or everything you drag across (Undo brings it back). With the Eraser on, hold the wheel button to turn the view.',
+      'Lines show which way they run: red is **X** (left to right), green is **Y** (front to back) and blue is **Z** (up and down). To stay on one, press **X**, **Y** or **Z** under **Lock axis** on the Tip card, or the Right, Left or Up arrow key. Then click, or type how far. A lock lets go after each point of a line; press it again to unlock sooner.',
       'Pick **Paint**, choose the wood at the top, then click the parts to make from it. A part cut from stock takes the new stock\'s thickness.',
     ],
     tip: 'The Tip card at the bottom right says what to click or type next for the tool in use.',
-    labels: ['Design', 'Draw in 3D', 'Arc', 'Offset', 'Move', 'Rotate', 'Turn 90°', 'Tape', 'Eraser', 'Paint']
+    labels: ['Design', 'Draw in 3D', 'Arc', 'Offset', 'Move', 'Rotate', 'Turn 90°', 'Tape', 'Eraser', 'Paint', 'X', 'Y', 'Z', 'Lock axis']
   },
   {
     id: 'custom-arrange', group: 'Designing', title: 'How do I mirror, repeat or round parts in 3D?',

@@ -12,7 +12,7 @@ const unit = (a: Pt, b: Pt): Pt => { const d = dist(a, b) || 1; return { x: (b.x
 const DIMENSIONS = new Set(['distance', 'hdistance', 'vdistance'])
 
 const live = (e: SketchEntity) => e.kind !== 'text'
-const pointIdsOf = (e: SketchEntity): string[] =>
+export const pointIdsOf = (e: SketchEntity): string[] =>
   e.kind === 'line' ? [e.a, e.b] : e.kind === 'arc' ? [e.center, e.start, e.end] : e.kind === 'circle' ? [e.center] : e.kind === 'spline' ? [...e.points] : [e.at]
 
 /** Removes the given points if no shape uses them any more, and any rules that point at something gone. */
