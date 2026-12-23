@@ -82,7 +82,7 @@ export type ModelState = {
 const HINTS: Record<ModelTool, string> = {
   rect: 'Click one corner, then the opposite corner (or type a size like 24 x 12).',
   circle: 'Click the center, then a point on the edge (or type the radius).',
-  line: 'Click where the line starts, then each point it runs to (or type 11-3/4@0 or 3,4). Esc ends the line. Lock an axis (X, Y or Z) to keep it straight. On the Front plane, Turn sketch into a project reads lines as boards.',
+  line: 'Click where the line starts, then each point it runs to (or type 11-3/4@0 or 3,4). Esc ends the line. Lines on the Front plane can become a project.',
   outline: 'Click each corner; type 11-3/4@90 or 3,4 for exact sizes (add R6 for a 6" arc). Arc curves the next edge. Click the first corner (or press Close) to finish.',
   pushpull: 'Click a face of a part, then drag or type how far to move it (negative pushes in).',
   face: 'Click a face of a part to sketch on it.',

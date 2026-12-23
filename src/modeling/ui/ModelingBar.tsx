@@ -144,15 +144,18 @@ export function ModelingBar() {
 
       {/* The tip and size box sit at the bottom right, like SketchUp's measurements box, so the middle of the model stays clear. */}
       <section aria-label="Tip" data-testid="modeling-tip" className={`glass pointer-events-auto absolute bottom-16 right-2 flex max-w-sm flex-col gap-2 rounded-2xl p-3 ${folded ? 'left-2 ml-auto' : 'w-[calc(100%-116px)]'}`}>
-        <p className="text-xs font-semibold text-verdigris">Tip{current && <strong className="ml-1.5 text-base text-stone-900">{current.label}</strong>}</p>
+        {/* The locks share the title's row, so the card stays short and the model stays clear in small windows. */}
+        <div className="flex items-center justify-between gap-2">
+          <p className="text-xs font-semibold text-verdigris">Tip{current && <strong className="ml-1.5 text-base text-stone-900">{current.label}</strong>}</p>
+        {canLock(s.tool) && !s.profile && <span role="group" aria-label="Lock axis" className="flex items-center gap-1">
+          <span className="text-xs font-semibold text-stone-600">Lock axis</span>
+          {AXES.map(a => <button key={a} type="button" aria-label={AXIS_NAME[a]} aria-pressed={s.lock === a} title={`${AXIS_NAME[a]}, ${AXIS_WAY[a]} (${ARROW[a]} key). Press again to unlock.`} onClick={() => modeling.getState().setLock(a)}
+            className="min-w-9 rounded-full border-2 px-2 text-sm leading-5 [@media(pointer:coarse)]:min-w-11 [@media(pointer:coarse)]:py-1.5 font-bold" style={s.lock === a ? { background: AXIS_COLOR[a], borderColor: AXIS_COLOR[a], color: '#fff' } : { background: '#fff', borderColor: AXIS_COLOR[a], color: AXIS_COLOR[a] }}>{a.toUpperCase()}</button>)}
+        </span>}
+        </div>
         <p role="status" aria-label="Modeling hint" className={`text-sm leading-snug ${s.error ? 'text-red-700' : 'text-stone-700'}`}>
           {(s.tool === null || ['rect', 'circle', 'outline', 'line', 'arc'].includes(s.tool)) && <span className="font-semibold">{s.planeKind === 'face' ? s.plane.label : `${s.plane.label} plane`}: </span>}{s.message}
         </p>
-        {canLock(s.tool) && !s.profile && <span role="group" aria-label="Lock axis" className="flex items-center gap-1.5">
-          <span className="text-xs font-semibold text-stone-600">Lock axis</span>
-          {AXES.map(a => <button key={a} type="button" aria-label={AXIS_NAME[a]} aria-pressed={s.lock === a} title={`${AXIS_NAME[a]}, ${AXIS_WAY[a]} (${ARROW[a]} key). Press again to unlock.`} onClick={() => modeling.getState().setLock(a)}
-            className="min-w-11 rounded-full border-2 px-3 py-1 text-sm font-bold" style={s.lock === a ? { background: AXIS_COLOR[a], borderColor: AXIS_COLOR[a], color: '#fff' } : { background: '#fff', borderColor: AXIS_COLOR[a], color: AXIS_COLOR[a] }}>{a.toUpperCase()}</button>)}
-        </span>}
         <span className="flex flex-wrap items-center gap-1.5 empty:hidden">
           {s.tool === 'outline' && s.pts.length >= 1 && !s.profile && <button type="button" className={btn} aria-pressed={s.arc} title="Curve the next edge: click a point it passes through, then where it ends" onClick={() => modeling.getState().toggleArc()}>Arc</button>}
           {s.tool === 'outline' && s.pts.length >= (s.bulges.some(b => b) ? 2 : 3) && !s.profile && <button type="button" className={btn} onClick={() => modeling.getState().closeOutline()}>Close</button>}

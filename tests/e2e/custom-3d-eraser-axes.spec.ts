@@ -7,6 +7,7 @@ async function at(win: Page, fx: number, fy: number) {
   const box = (await win.getByTestId('scene').boundingBox())!
   return { x: box.x + box.width * fx, y: box.y + box.height * fy }
 }
+// Clicks stay above the middle: in a small window the Tip card covers the lower part of the view.
 async function clickScene(win: Page, fx: number, fy: number) {
   const p = await at(win, fx, fy)
   await win.mouse.move(p.x, p.y)
@@ -19,18 +20,25 @@ async function typeSize(win: Page, text: string) {
 }
 const pick = (win: Page, name: string) => bar(win).getByRole('button', { name, exact: true }).click()
 
+async function startDrawing(win: Page) {
+  await win.getByRole('button', { name: 'Start drawing', exact: true }).click()
+  await expect(bar(win)).toBeVisible()
+  // The 3D view has just been put up; it takes clicks once it has its size and camera.
+  await win.waitForTimeout(800)
+}
+
 test('Eraser: a click removes a drawn line, and a part right after it is drawn', async () => {
   const { app, win } = await launch(newDirs())
   try {
     await enterMasterShop(win)
-    await win.getByRole('button', { name: 'Start drawing', exact: true }).click()
+    await startDrawing(win)
     const hint = hintOf(win)
     await pick(win, 'Line')
-    await clickScene(win, 0.4, 0.55)
-    await clickScene(win, 0.6, 0.55)
+    await clickScene(win, 0.4, 0.5)
+    await clickScene(win, 0.6, 0.5)
     await expect(hint).toContainText('Line added')
     await pick(win, 'Eraser')
-    await clickScene(win, 0.5, 0.55)
+    await clickScene(win, 0.5, 0.5)
     await expect(hint).toContainText('Line erased')
 
     // A new part is selected as soon as it is made; its move arrows must not take the eraser's click.
@@ -54,17 +62,17 @@ test('Eraser: a drag rubs out every line it crosses in one step', async () => {
   const { app, win } = await launch(newDirs())
   try {
     await enterMasterShop(win)
-    await win.getByRole('button', { name: 'Start drawing', exact: true }).click()
+    await startDrawing(win)
     const hint = hintOf(win)
     await pick(win, 'Line')
-    for (const y of [0.5, 0.58]) {
+    for (const y of [0.43, 0.5]) {
       await clickScene(win, 0.4, y)
       await clickScene(win, 0.6, y)
       await expect(hint).toContainText('Line added')
       await win.keyboard.press('Escape')
     }
     await pick(win, 'Eraser')
-    const a = await at(win, 0.5, 0.45), b = await at(win, 0.5, 0.63)
+    const a = await at(win, 0.5, 0.4), b = await at(win, 0.5, 0.53)
     await win.mouse.move(a.x, a.y)
     await win.mouse.down()
     await win.mouse.move(b.x, b.y, { steps: 3 })
@@ -82,13 +90,13 @@ test('Axes: lines show their axis colour, and arrow keys, Shift and the X Y Z bu
   const { app, win } = await launch(newDirs())
   try {
     await enterMasterShop(win)
-    await win.getByRole('button', { name: 'Start drawing', exact: true }).click()
+    await startDrawing(win)
     const hint = hintOf(win), label = win.getByTestId('axis-label')
     const lock = (name: string) => bar(win).getByRole('group', { name: 'Lock axis' }).getByRole('button', { name, exact: true })
     await pick(win, 'Line')
-    await clickScene(win, 0.45, 0.6)
+    await clickScene(win, 0.45, 0.52)
     // Straight up on the screen follows the blue axis without a lock.
-    const up = await at(win, 0.45, 0.45)
+    const up = await at(win, 0.45, 0.4)
     await win.mouse.move(up.x + 2, up.y)
     await expect(label).toHaveText('Blue axis (Z)')
     await win.screenshot({ path: 'test-results/axis-blue.png' })
@@ -101,7 +109,7 @@ test('Axes: lines show their axis colour, and arrow keys, Shift and the X Y Z bu
     // Locked to red, the line stays on red wherever the pointer goes.
     await win.keyboard.press('ArrowRight')
     await expect(lock('Red axis (X)')).toHaveAttribute('aria-pressed', 'true')
-    const off = await at(win, 0.65, 0.5)
+    const off = await at(win, 0.65, 0.42)
     await win.mouse.move(off.x, off.y)
     await expect(label).toHaveText('Red axis (X) locked')
     await win.screenshot({ path: 'test-results/axis-red-locked.png' })
