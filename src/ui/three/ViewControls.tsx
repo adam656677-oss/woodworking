@@ -5,11 +5,18 @@ import * as THREE from 'three'
 import type { Box } from '../../model/geometry'
 import type { View } from '../store'
 
+/** With the eraser, a drag (or one finger) erases; the wheel button (or two fingers) turns the view instead. */
+const NONE = -1 as unknown as undefined
+const DRAG = { LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.PAN }
+const ERASE_DRAG = { LEFT: NONE, MIDDLE: THREE.MOUSE.ROTATE, RIGHT: THREE.MOUSE.PAN }
+const FINGERS = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN }
+const ERASE_FINGERS = { ONE: NONE, TWO: THREE.TOUCH.DOLLY_ROTATE }
+
 const UP = new THREE.Vector3(0, 0, 1)
 let saved: { pos: THREE.Vector3; up: THREE.Vector3; zoom: number; target: THREE.Vector3 | null } | null = null
 
 /** Camera for each view: orbit 3D (perspective) or flat Front / Side / Top (orthographic, no rotation). */
-export function ViewControls({ view, bounds, projectKey, boardCount }: { view: View; bounds: Box | null; projectKey: number; boardCount: number }) {
+export function ViewControls({ view, bounds, projectKey, boardCount, erasing = false }: { view: View; bounds: Box | null; projectKey: number; boardCount: number; erasing?: boolean }) {
   const controls = useRef<any>(null)
   const { camera, size } = useThree()
 
@@ -69,7 +76,8 @@ export function ViewControls({ view, bounds, projectKey, boardCount }: { view: V
       ) : (
         <OrthographicCamera makeDefault near={-5000} far={5000} up={view === 'top' ? [0, 1, 0] : [0, 0, 1]} />
       )}
-      <OrbitControls ref={controls} makeDefault enableRotate={view === '3d'} enableDamping={false} />
+      <OrbitControls ref={controls} makeDefault enableRotate={view === '3d'} enableDamping={false}
+        mouseButtons={erasing ? ERASE_DRAG : DRAG} touches={erasing && view === '3d' ? ERASE_FINGERS : erasing ? { ...FINGERS, ONE: NONE } : FINGERS} />
     </>
   )
 }
